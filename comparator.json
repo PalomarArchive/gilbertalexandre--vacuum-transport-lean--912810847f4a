@@ -1,0 +1,31 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "VacuumTransport.Main.gammaGamma_polarization",
+    "VacuumTransport.Main.hessian_eq_neg_raise_trRev_ricci",
+    "VacuumTransport.Main.kernel_offcone_iff",
+    "VacuumTransport.Main.null_kernel_derivative",
+    "VacuumTransport.Main.transverse_norm_nonneg_eq_zero_iff",
+    "VacuumTransport.Main.projected_ricci_identity",
+    "VacuumTransport.Main.tendsto_q_Rproj_of_tendsto_Pop",
+    "VacuumTransport.Main.null_triangle_collinear",
+    "VacuumTransport.Main.antipodal_second_order",
+    "VacuumTransport.Main.lorentz_identity",
+    "VacuumTransport.Main.psi_mem_covariance_ideal",
+    "VacuumTransport.Main.null_kernel_finrank_six",
+    "VacuumTransport.Main.control1_beat",
+    "VacuumTransport.Main.control1_limits",
+    "VacuumTransport.Main.control2_gap",
+    "VacuumTransport.Main.control3_H4",
+    "VacuumTransport.Main.flat_band_limit",
+    "VacuumTransport.Main.cubic_tendsto_zero"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": true
+}

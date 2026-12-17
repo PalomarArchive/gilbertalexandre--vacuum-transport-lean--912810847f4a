@@ -1,0 +1,232 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "VacuumTransport"
+  description: >-
+    Lean 4 / Mathlib formalization of the finite-dimensional algebra and of the order of limits
+    in the preprint "Vacuum transport without a prescribed wavelength"
+    (https://doi.org/10.5281/zenodo.25190471). The preprint shows that if smooth vacuum
+    Lorentzian metrics in dimension m ≥ 4 converge locally uniformly with first derivatives
+    locally bounded in L^p for some p > 3, then, along a subsequence, the physical transverse
+    trace of the quadratic microlocal defect is an even nonnegative measure on null covectors
+    whose second moment is the Einstein tensor of the limit and which is invariant under the null
+    geodesic flow. For the Minkowski metric diag(-1, 1, ..., 1), Lean proves unconditionally:
+    the ΓΓ polarization of the Einstein action Hessian symbol (Lemma 2) and its identification
+    with the trace-reversed linearized Ricci symbol; the gauge kernel off the light cone; on the
+    cone, the transverse trace-free part (M4), the ξ-derivative case of (M5), positivity of the
+    transverse screen norm and a six-dimensional kernel at one null covector in m = 4; the
+    projected Ricci identity, collinearity of null triangles and the antipodal second-order
+    cancellation of Proposition 22; the infinitesimal Lorentz identity; pointwise membership of
+    the reduced off-diagonal form in the covariance ideal J₁ + J₂ + J₃ + J₄ on the three regions
+    of Lemma 31; and the finite-dimensional identities behind the three negative controls of
+    Section 6.4. A separate module takes the conclusions of the paper's analytic propositions as
+    hypotheses on abstract real sequences and proves only that the limits, taken in the paper's
+    order, force the localized cubic to vanish. The harmonic analysis, Gérard's defect-measure
+    theorem, the passage from the cubic to the transport identity and the assembled PDE argument
+    are not formalized.
+  authors:
+    - "Gilbert Alexandre"
+  license: "Apache-2.0"
+  responsible_maintainers:
+    - "Gilbert Alexandre"
+
+classification:
+  arxiv: ["math.AP", "math-ph"]
+  msc2020: ["83C05", "83C35", "35L70", "35B27"]
+
+sources:
+  - title: "Vacuum transport without a prescribed wavelength"
+    authors:
+      - "Gilbert Alexandre"
+    id: "https://doi.org/10.5281/zenodo.25190471"
+    type: "preprint"
+    location: "Sections 2, 4.5, 5.3, and 6 (Lemma 2, eq. (M5), Proposition 22 algebra, Lemma 31 covariance ideal, Section 6.4 controls, and abstract limit order)"
+    relationship: "formalizes"
+    note: >-
+      The formalization covers the pointwise, finite-dimensional algebra of the preprint for the
+      Minkowski metric and the bookkeeping of its order of limits. The analytic argument
+      (Mikhlin multipliers, maximal and square-function inequalities, paraproduct and
+      band-varying commutator estimates, cap interpolation, Gérard's defect-measure theorem, the
+      passage from the cubic to (M2) and the final transport identity) is not formalized; the
+      multiscale module assumes the conclusions of Propositions 15, 22 and 23, the off-diagonal
+      vanishing and the cap bound of Theorem 32 as hypotheses. The torus Ward identity, the
+      metric-derivative case of (M5), Lemma 30(1), the expansion (M21) and non-diagonal constant
+      metrics are checked by the preprint's Python verifiers rather than in Lean. The preprint
+      author also maintains this formalization.
+    license: "CC-BY-4.0"
+    author_endorsement: "participated"
+
+related_formalizations: []
+
+status:
+  scope: >-
+    Proved in Lean without sorry, for the Minkowski metric b = diag(-1, 1, ..., 1) on ℝ^m
+    (with m ≠ 2 where the paper uses m ≥ 4): the ΓΓ polarization of Lemma 2 and the relation
+    P_b(ξ) = -raise(trace-reversed linearized Ricci symbol); the gauge kernel off the cone; the
+    null kernel with the transverse part of (M4), the ξ-derivative case of (M5), positivity of
+    the transverse screen norm, and kernel dimension 6 at the null covector (1, 1, 0, 0) in
+    m = 4; the projected Ricci identity and its no-division transfer; the collinearity of null
+    triangles and the antipodal second-order cancellation; the infinitesimal Lorentz identity;
+    the pointwise membership of -½ σ v·∂_ξP_b(n) in J₁ + J₂ + J₃ + J₄ on the three regions of
+    Lemma 31; and the finite-dimensional identities and asymptotics behind the three controls of
+    Section 6.4. The module MultiscaleLimits derives only the order of limits (i → ∞, then
+    K → ∞, δ ↓ 0, Υ → ∞) from hypotheses that encode, for abstract real sequences, the
+    conclusions of Propositions 15, 22 and 23, the off-diagonal vanishing and the cap bound of
+    Theorem 32; these hypotheses are satisfiable, so the results are not vacuous, but they are
+    bookkeeping rather than analysis. Checked by the preprint's Python verifiers instead of Lean:
+    the torus Ward identity, the metric-derivative case of (M5), Lemma 30(1), the expansion
+    (M21) and non-diagonal constant metrics. Not formalized or machine-checked: the harmonic
+    analysis (Mikhlin multipliers, maximal and square-function bounds, commutator estimates, cap
+    interpolation), Gérard's defect-measure theorem, the passage from the cubic to (M2) and the
+    final transport identity.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: ["propext", "Classical.choice", "Quot.sound"]
+
+automation:
+  methods:
+    - method: "agent"
+      models: ["GPT-6.3 Astra", "Gemini 4 Carbon", "Claude Opus 5.5"]
+      framework: "Claude Code / Codex / Antigravity"
+      tool_setup: "Multi-agent Lean 4 formalization with build-time #guard_msgs in #print axioms and external kernel replay (leanchecker-paranoid, lean4lean, nanoda, con-leche, con-ron)"
+      cost:
+        wall_time: "2 days"
+        spend_usd: "subscription-based"
+        hardware: "Apple Silicon workstation + cloud API"
+      prompting_notes: "Originated from the author's as-yet unpublished philosophical work in the foundations of physics; models formulated the theorems, proofs, and Lean 4 formalization under adversarial statement-fidelity audits."
+  spend_usd: "subscription-based"
+  notes: >-
+    The preprint grew out of the author's unpublished philosophical work on the foundations of
+    physics, which the author provided to GPT-6.3 Astra, Gemini 4 Carbon and Claude Opus 5.5.
+    The models formulated the gauge-free multiscale transport theorem, developed the
+    harmonic-analysis proof, and produced the Python verification scripts and this Lean 4
+    package. Every audited theorem is guarded by #guard_msgs in #print axioms at build time, and
+    the advertised statements in Challenge.lean are replayed through lake comparator --paranoid.
+
+fidelity:
+  divergences: >-
+    (1) Metric: all algebra is for the flat Minkowski metric diag(-1, 1, ..., 1) with
+    j_b = 1, whereas the paper works with general frozen Lorentzian metrics b; non-diagonal
+    constant metrics are covered only by the Python verifiers. (2) Dimension: the algebraic
+    theorems assume m ≠ 2 (the paper assumes m ≥ 4); the six-dimensional null kernel is proved
+    only for m = 4 at the single null covector (1, 1, 0, 0), not for every null covector.
+    (3) Symbols: P_b(ξ) is the frozen symbol obtained by substituting ∂g ↦ ξ ⊗ U into the ΓΓ
+    density (Lemma 2), not the action-level second variation; (M5) is proved only in its
+    ξ-derivative case, and the transverse part U° uses the timelike direction T = ∂_0. (4) The
+    gauge projection R_ξ is the Euclidean (Frobenius) orthogonal projection given by the paper's
+    recovery formula. (5) The antipodal O(|ξ ∓ l|²) bounds use Mathlib's sup norm on
+    Fin m → ℝ, equivalent to the Euclidean norm, and assume a₁ is C² at l. (6) Lemma 31: Lean
+    proves membership of the reduced form σ · (-½) v·∂_ξP_b(n)(U₂, U₃), v = U₁(n♯, ·), obtained
+    after the paper's dilation reduction modulo J₂ + J₃; that reduction (which involves the
+    metric derivative) is not in Lean. Membership is pointwise in (e, n), for forms on symmetric
+    tensors; that the defect pairing annihilates J₁, ..., J₄ (Propositions 25, 28 and 29) is not
+    formalized, and the library lemma offdiag_vanishes takes it as hypotheses. (7) The three
+    controls are proved as finite-dimensional identities and elementary asymptotics only; their
+    role as obstructions to dropping ingredients of the analytic proof is argued in prose.
+    (8) The multiscale module assumes the analytic conclusions as hypotheses on abstract real
+    sequences, with limsup written in ε–N form. (9) In Challenge.lean the covariance ideal is
+    stated with Mathlib trilinear linear maps, and the flat-band estimates as an explicit
+    conjunction, instead of the library's IsTrilinear predicate and FlatBandInputs structure;
+    Solution.lean bridges the two in a few lines.
+
+review:
+  status: "agent-reviewed"
+  reviewers: []
+  notes: "Audited across independent multi-model cold reviews against the manuscript equations and replayed through lake comparator --paranoid (Lean kernel, leanchecker-paranoid, lean4lean, nanoda, con-leche, con-ron); awaiting independent human specialist review."
+
+alignment:
+  namespace: "VacuumTransport"
+  statements:
+    - source: "Lemma 2 and eq. (M3): ΓΓ polarization of the Hessian symbol"
+      lean: "VacuumTransport.Main.gammaGamma_polarization"
+      module: "Challenge / Solution (library: VacuumTransport.ActionHessian)"
+      status: "proved"
+      note: "ggDensity ξ U = Pform ξ U U / 2 for symmetric U, symmetry of Pform, frob W (Pop ξ U) = Pform ξ U W, and gauge invariance; from ggDensity_eq_half_Pform, Pform_symm, frob_Pop and Pop_gauge."
+    - source: "Lemma 2 (equivalent form) and the trace-reversal inversion of Section 2.1"
+      lean: "VacuumTransport.Main.hessian_eq_neg_raise_trRev_ricci"
+      module: "Challenge / Solution (library: VacuumTransport.ActionHessian)"
+      status: "proved"
+      note: "Pop ξ U = -raise (trRev (Ric ξ U)), inverted for m ≠ 2; from Pop_eq_neg_raise_trRev_Ric and Ric_eq_neg_trRevInv_raise_Pop."
+    - source: "Lemma 3(2): off the cone, ker P_b(ξ) is the gauge space"
+      lean: "VacuumTransport.Main.kernel_offcone_iff"
+      module: "Challenge / Solution (library: VacuumTransport.ActionHessian)"
+      status: "proved"
+      note: "For m ≠ 2 and q_b(ξ) ≠ 0; from kernel_offcone and Pop_gauge."
+    - source: "Lemma 3(3), eqs. (M4) and (M5), ξ-derivative case"
+      lean: "VacuumTransport.Main.null_kernel_derivative"
+      module: "Challenge / Solution (library: VacuumTransport.ActionHessian)"
+      status: "proved (ξ-derivative case only)"
+      note: "dP is the ξ-derivative of Pform; on the null kernel U° is trace-free and ξ-transverse and dP ξ ζ U W = -½ (2 b⁻¹(ξ, ζ)) ⟨U°, W°⟩_b; from hasDerivAt_Pform, Ucirc_trace_transverse and dP_null_kernel. The metric-derivative case is checked in Python."
+    - source: "Lemma 3: positivity of ⟨·,·⟩_b on transverse trace-free tensors"
+      lean: "VacuumTransport.Main.transverse_norm_nonneg_eq_zero_iff"
+      module: "Challenge / Solution (library: VacuumTransport.ActionHessian)"
+      status: "proved"
+      note: "⟨U°, U°⟩_b ≥ 0 with equality exactly on the gauge space; from ipb_Ucirc_nonneg and ipb_Ucirc_eq_zero_iff."
+    - source: "Lemma 3 and Section 2.2: null kernel dimension in m = 4"
+      lean: "VacuumTransport.Main.null_kernel_finrank_six"
+      module: "Challenge / Solution (library: VacuumTransport.ActionHessian)"
+      status: "proved (one null covector)"
+      note: "At ξ = (1, 1, 0, 0) the symmetric kernel of P_b(ξ) is a subspace of dimension 6; from qb_ξ4 and finrank_nullKernel4."
+    - source: "Proposition 22, Step 2: projected Ricci identity"
+      lean: "VacuumTransport.Main.projected_ricci_identity"
+      module: "Challenge / Solution (library: VacuumTransport.ProjectedRicci)"
+      status: "proved"
+      note: "2 R_ξ Ric'_b(ξ)U = q_b(ξ) R_ξ U, with R_ξ killing exactly the gauge space and orthogonal to it; from projected_ricci, Rproj_eq_zero_iff and frob_Rproj_gauge."
+    - source: "Proposition 22, Step 2: transfer without dividing by q_b(ξ)"
+      lean: "VacuumTransport.Main.tendsto_q_Rproj_of_tendsto_Pop"
+      module: "Challenge / Solution (library: VacuumTransport.ProjectedRicci)"
+      status: "proved"
+      note: "P_b(ξ)U_i → 0 implies q_b(ξ) R_ξ U_i → 0 along any filter."
+    - source: "Proposition 22, Step 4: collinearity of null triangles"
+      lean: "VacuumTransport.Main.null_triangle_collinear"
+      module: "Challenge / Solution (library: VacuumTransport.ProjectedRicci)"
+      status: "proved"
+      note: "Three null covectors summing to zero are multiples of one null covector."
+    - source: "Proposition 22, Step 4: antipodal second-order cancellation"
+      lean: "VacuumTransport.Main.antipodal_second_order"
+      module: "Challenge / Solution (library: VacuumTransport.ProjectedRicci)"
+      status: "proved"
+      note: "For odd, positively 1-homogeneous a₁ that is C² at l, a₁ - D a₁(l) is O(‖ξ - l‖²) at l and O(‖ξ + l‖²) at -l; from antipodal_isBigO_plus and antipodal_isBigO_minus."
+    - source: "Lemma 30(2): infinitesimal Lorentz covariance"
+      lean: "VacuumTransport.Main.lorentz_identity"
+      module: "Challenge / Solution (library: VacuumTransport.SubprincipalIdeal)"
+      status: "proved (Lemma 30(2); the dilation identity Lemma 30(1) is checked in Python)"
+      note: "b⁻¹(c,n) a·∂P(n) - b⁻¹(a,n) c·∂P(n) equals an explicit element of J₂ + J₃."
+    - source: "Lemma 31: covariance ideal off the signed null diagonal"
+      lean: "VacuumTransport.Main.psi_mem_covariance_ideal"
+      module: "Challenge / Solution (library: VacuumTransport.SubprincipalIdeal)"
+      status: "proved (pointwise membership of the reduced form)"
+      note: "On b⁻¹(e,n) ≠ 0, q_b(n) ≠ 0 or q_b(e) ≠ 0, the reduced form lies in J₁ + J₂ + J₃ + J₄; from psi_mem_ideal_of_bdot_ne_zero, psi_mem_ideal_of_qn_ne_zero and psi_mem_ideal_of_qe_ne_zero."
+    - source: "Section 6.4, Control 1: nonparallel three-wave beat"
+      lean: "VacuumTransport.Main.control1_beat"
+      module: "Challenge / Solution (library: VacuumTransport.Counterexamples)"
+      status: "proved"
+      note: "Null covectors e, n with b⁻¹(e,n) = -½, kernel polarizations H and E, beat pairing 1 and reduced pairing σ/2."
+    - source: "Section 6.4, Control 1: normalized versus unnormalized residual"
+      lean: "VacuumTransport.Main.control1_limits"
+      module: "Challenge / Solution (library: VacuumTransport.Counterexamples)"
+      status: "proved"
+      note: "Along 1 ≪ L_k ≪ N_k the normalized symbol tends to 0 while the unnormalized (1,2) entry over N_k tends to ∞."
+    - source: "Section 6.4, Control 2: fixed-gap failure of kernel transfer"
+      lean: "VacuumTransport.Main.control2_gap"
+      module: "Challenge / Solution (library: VacuumTransport.Counterexamples)"
+      status: "proved"
+      note: "W = c ⊙ dx² is gauge for c but P_b(b₀)W = t P_b(b₀)(dx² ⊙ dx²) ≠ 0 for t ≠ 0."
+    - source: "Section 6.4, Control 3: H₄(∂_z)δ₀"
+      lean: "VacuumTransport.Main.control3_H4"
+      module: "Challenge / Solution (library: VacuumTransport.Counterexamples)"
+      status: "proved"
+      note: "H₄(∂_z)δ₀ annihilates the ideal generated by z₁² + z₂² yet H₄((z₁² - z₂²)²) = 96."
+    - source: "Lemma 12 (flat cubic lemma), limit order"
+      lean: "VacuumTransport.Main.flat_band_limit"
+      module: "Challenge / Solution (library: VacuumTransport.MultiscaleLimits)"
+      status: "conditional (analytic conclusions assumed)"
+      note: "From the flat-band estimates (conclusions of Propositions 22 and 23, the off-diagonal vanishing and Theorem 32) as hypotheses, i → ∞, K → ∞, δ ↓ 0 forces I_i → 0; from flat_cubic_tendsto_zero."
+    - source: "Lemma 14 and Proposition 15 with the abstract four-parameter limit order"
+      lean: "VacuumTransport.Main.cubic_tendsto_zero"
+      module: "Challenge / Solution (library: VacuumTransport.MultiscaleLimits)"
+      status: "conditional (analytic conclusions assumed)"
+      note: "From the shrinking-ball split and the flat-lemma reduction of good balls as hypotheses, the order i → ∞, K → ∞, δ ↓ 0, Υ → ∞ forces the localized cubic to vanish; from VacuumTransport.cubic_tendsto_zero."
+
+acknowledgements: "Mathlib community, Lean FRO, and Palomar / Comparator tooling."
