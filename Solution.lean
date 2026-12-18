@@ -51,8 +51,9 @@ open Finset Filter Topology Asymptotics
 variable {m : ℕ} [NeZero m]
 
 /-- **Lemma 2 / `(M3)`.** Substituting `∂_α g_cd ↦ ξ_α U_cd` into the Einstein `ΓΓ` density gives
-`½ P_b(ξ)(U, U)` for symmetric `U`; the polarized symbol is symmetric; the operator `Pop` represents
-it under the Frobenius pairing; and it annihilates the gauge tensors `ξ ⊙ v`. -/
+`½ P_b(ξ)(U, U)` for symmetric `U`; the polarized symbol `Pform` is symmetric on all two-tensors;
+the operator `Pop` represents it under the Frobenius pairing against symmetric `W`
+(`frob W (Pop ξ U) = Pform ξ U W`); and it annihilates the gauge tensors `ξ ⊙ v`. -/
 theorem gammaGamma_polarization (ξ : Cov m) :
     (∀ U : Mat m, IsSymmM U → ggDensity ξ U = Pform ξ U U / 2) ∧
     (∀ U W : Mat m, Pform ξ U W = Pform ξ W U) ∧
@@ -100,8 +101,9 @@ theorem transverse_norm_nonneg_eq_zero_iff {ξ : Cov m} (h0 : ξ 0 ≠ 0) {U : M
   exact ⟨ipb_Ucirc_nonneg h0 hU, ipb_Ucirc_eq_zero_iff h0 hU⟩
 
 /-- **Projected Ricci identity (Proposition 22, Step 2).** For `ξ ≠ 0`,
-`2 R_ξ Ric'_b(ξ) U = q_b(ξ) R_ξ U`; `R_ξ` kills exactly the gauge space, and for symmetric `U` the
-image `R_ξ U` is Frobenius-orthogonal to `𝒢_ξ`. -/
+`2 R_ξ Ric'_b(ξ) U = q_b(ξ) R_ξ U`; `R_ξ` kills exactly the gauge space `𝒢_ξ = {ξ ⊙ v}` on all
+matrices, and for symmetric `U` the image `R_ξ U` is Frobenius-orthogonal to `𝒢_ξ` (so `R_ξ` is the
+Euclidean orthogonal complement projection on the symmetric matrix subspace). -/
 theorem projected_ricci_identity {ξ : Cov m} (hξ : ξ ≠ 0) (U : Mat m) :
     (2 : ℝ) • Rproj ξ (Ric ξ U) = qb ξ • Rproj ξ U ∧
     (Rproj ξ U = 0 ↔ ∃ v : Cov m, U = sym ξ v) ∧
@@ -134,9 +136,10 @@ theorem antipodal_second_order {a₁ : Cov m → ℝ} {l : Cov m}
     (fun x => a₁ x - fderiv ℝ a₁ l x) =O[𝓝 (-l)] (fun x => ‖x + l‖ ^ 2) := by
   exact ⟨antipodal_isBigO_plus hhom hc, antipodal_isBigO_minus hodd hhom hc⟩
 
-/-- **Infinitesimal Lorentz identity.** For symmetric `U, W`,
-`b⁻¹(c,n) (a·∂_ξ P_b)(n)(U,W) − b⁻¹(a,n) (c·∂_ξ P_b)(n)(U,W)` equals an explicit element of
-`𝒥₂ + 𝒥₃`, namely `−⟨δ_B U, P_b(n) W⟩_F − ⟨δ_B W, P_b(n) U⟩_F`. -/
+/-- **Infinitesimal Lorentz identity (Lemma 30(2)).** For symmetric `U, W`,
+`b⁻¹(c,n) (a·∂_ξ P_b)(n)(U,W) − b⁻¹(a,n) (c·∂_ξ P_b)(n)(U,W)` factors bilinearly as
+`−⟨δ_B U, P_b(n) W⟩_F − ⟨δ_B W, P_b(n) U⟩_F` (inducing trilinear membership in `𝒥₂ + 𝒥₃` once a
+linear first-slot direction `a = w(U₁)` is substituted). -/
 theorem lorentz_identity (a c n : Cov m) {U W : Mat m} (hU : IsSymmM U) (hW : IsSymmM W) :
     bdot c n * dP n a U W - bdot a n * dP n c U W
       = -frob (lvar a c U) (Pop n W) - frob (lvar a c W) (Pop n U) := by
@@ -144,7 +147,8 @@ theorem lorentz_identity (a c n : Cov m) {U W : Mat m} (hU : IsSymmM U) (hW : Is
 
 /-- **Lemma 31 (covariance ideal).** For `m ≠ 2`, on each of the three off-diagonal regions
 `b⁻¹(e, n) ≠ 0`, `q_b(n) ≠ 0`, `q_b(e) ≠ 0`, the reduced form
-`Ψ = σ · (−½)(v·∂_ξ P_b)(n)`, `v = U₁(n♯, ·)`, lies in `𝒥₁ + 𝒥₂ + 𝒥₃ + 𝒥₄`. -/
+`Ψ = σ · (−½)(v·∂_ξ P_b)(n)`, `v = U₁(n♯, ·)`, lies in `𝒥₁ + 𝒥₂ + 𝒥₃ + 𝒥₄` as trilinear forms on
+symmetric tensors. -/
 theorem psi_mem_covariance_ideal (hm : (m : ℝ) ≠ 2) (e n : Cov m) (σ : ℝ)
     (hreg : bdot e n ≠ 0 ∨ qb n ≠ 0 ∨ qb e ≠ 0) :
     Spec.InCovarianceIdeal e n (PsiRed n σ) := by
@@ -172,8 +176,10 @@ theorem null_kernel_finrank_six :
   exact ⟨qb_ξ4, nullKernel4, rfl, finrank_nullKernel4⟩
 
 /-- **Control 1 (nonparallel three-wave beat), algebra.** `e` and `n` are null with
-`b⁻¹(e, n) = −½`; `H ∈ ker P_b(e)` and `E ∈ ker P_b(n)`; the mixed-test beat pairing
-`(e·∂_ξ P_b)(n)(E, E)` equals `1`, and the reduced `(M15)` pairing equals `σ/2`. -/
+`b⁻¹(e, n) = −½` (Region (i) of Lemma 31); `H ∈ ker P_b(e)` and `E ∈ ker P_b(n)` annihilate
+`𝒥₁, 𝒥₂, 𝒥₃` on `(H, E, E)`, yet `(e·∂_ξ P_b)(n)(E, E) = 1` and `PsiRed n σ H E E = σ/2`,
+witnessing that at this nonparallel null pair `PsiRed n σ ∉ 𝒥₁ + 𝒥₂ + 𝒥₃` for every `σ ≠ 0` (so `𝒥₄`
+cannot be dropped from the general theorem `psi_mem_covariance_ideal`). -/
 theorem control1_beat :
     qb Control1.e = 0 ∧ qb Control1.n = 0 ∧ bdot Control1.e Control1.n = -(1 / 2) ∧
     Pop Control1.e Control1.H = 0 ∧ Pop Control1.n Control1.E = 0 ∧
@@ -184,7 +190,8 @@ theorem control1_beat :
 
 /-- **Control 1, asymptotics.** Along `0 ≤ L_k ≤ N_k` with `L_k → ∞` and `L_k / N_k → 0`, every
 entry of the normalized exact symbol `|P_b(N_k n + L_k e) E| / |N_k n + L_k e|²` tends to `0`,
-while the unnormalized `(1, 2)` entry divided by `N_k` tends to `∞`. -/
+while the unnormalized `(1, 2)` entry divided by `N_k` tends to `∞` (witnessing that vanishing of
+the `|ξ|⁻²`-normalized symbol under two-scale shifts does not bound `N_k⁻¹ P_b(ξ_k) E`). -/
 theorem control1_limits {N L : ℕ → ℝ} (hNpos : ∀ k, 0 < N k) (hLpos : ∀ k, 0 ≤ L k)
     (hLN : ∀ k, L k ≤ N k) (hL : Tendsto L atTop atTop)
     (hratio : Tendsto (fun k => L k / N k) atTop (𝓝 0)) :
@@ -195,62 +202,24 @@ theorem control1_limits {N L : ℕ → ℝ} (hNpos : ∀ k, 0 < N k) (hLpos : �
   exact Control1.control1_limits hNpos hLpos hLN hL hratio
 
 /-- **Control 2 (fixed-gap failure of high-slot kernel transfer).** `W = c ⊙ dx²` is pure gauge
-for `c = b₀ + t dx²`, yet `P_b(b₀) W = t · P_b(b₀)(dx² ⊙ dx²)`, which is nonzero for `t ≠ 0`. -/
+for `c = b₀ + t dx²` (`P_b(c) W = 0`), yet `P_b(b₀) W = t · P_b(b₀)(dx² ⊙ dx²)`, which is nonzero
+for `t ≠ 0` (witnessing that `ker P_b(b₀ + a)` does not transfer to `ker P_b(b₀)` at fixed nonzero
+frequency ratio `|a|/|b₀| = |t|`). -/
 theorem control2_gap (t : ℝ) :
     Pop (Control2.c t) (Control2.W t) = 0 ∧
     Pop Control2.b₀ (Control2.W t) = t • Pop Control2.b₀ (sym Control2.dx2 Control2.dx2) ∧
     (t ≠ 0 → Pop Control2.b₀ (Control2.W t) ≠ 0) := by
   exact ⟨Control2.Pop_c_W t, Control2.Pop_b0_W_linear t, Control2.Pop_b0_W_ne_zero⟩
 
-/-- **Control 3 (`H₄(∂_z)δ₀`).** `H₄(∂_z)δ₀` annihilates the whole ideal generated by
-`|z|² = z₁² + z₂²`, yet `H₄((z₁² − z₂²)²) = 96 ≠ 0`. -/
+/-- **Control 3 (`H₄(∂_z)δ₀`).** `H₄(∂_z)δ₀` annihilates the whole polynomial ideal generated by
+`|z|² = z₁² + z₂²`, yet `H₄((z₁² − z₂²)²) = 96 ≠ 0` (witnessing that annihilating `(|z|²)` in
+`ℝ[z₁, z₂]` does not kill fourth-order point functionals on homogeneous quartics). -/
 theorem control3_H4 :
     (∀ Q : MvPolynomial (Fin 2) ℝ, Control3.H4 ((X 0 ^ 2 + X 1 ^ 2) * Q) = 0) ∧
     Control3.H4 ((X 0 ^ 2 - X 1 ^ 2) ^ 2) = 96 := by
   exact ⟨Control3.H4_kills_ideal, Control3.H4_obstruction⟩
 
 end Four
-
-section Limits
-
-open Filter Topology
-
-/-- **Flat lemma limit.** If the flat-band estimates hold (`m ≥ 1`, `q > m + 1`), then taking
-`i → ∞`, then the gap `K → ∞` at fixed cap scale `δ`, then `δ ↓ 0`, forces `I_i → 0`. -/
-theorem flat_band_limit {m : ℕ} {q : ℝ} (hm : 1 ≤ m) (hq : (m : ℝ) + 1 < q)
-    (I : ℕ → ℝ) (Comp : ℕ → ℕ → ℝ) (Off Diag : ℕ → ℕ → ℝ → ℝ) (Ccomp : ℕ → ℝ) (Cdir Cdiag : ℝ)
-    (h : Spec.FlatBandEstimates m q I Comp Off Diag Ccomp Cdir Cdiag) :
-    Tendsto I atTop (𝓝 0) := by
-  exact flat_cubic_tendsto_zero hm hq
-    ⟨I, Comp, Off, Diag, Ccomp, Cdir, Cdiag, h.1, h.2.1, h.2.2.1, h.2.2.2⟩
-
-/-- **Four-parameter limit order (abstract assembly).** For `m ≥ 4`, `p > 3`, `q > m + 1`: suppose
-the localized cubic splits, with error `C_bad D^{3/p−1} + C_freeze(D) ρ`, into a good-ball part
-`GB D ρ i` at bad-ball threshold `D` (the paper's `Υ`) and radius `ρ`; and suppose every diagonal
-good-ball sequence (`ρ_k → 0`, `i_k → ∞` past a threshold) has a subsequence dominated by a flat
-cubic satisfying the flat-band estimates. Then `Cubic_i → 0`. The limits are taken in the order
-`i → ∞`, then `K → ∞`, then `δ ↓ 0`, then `D → ∞`. -/
-theorem cubic_tendsto_zero {m : ℕ} {p q : ℝ} (hm : 4 ≤ m) (hp : 3 < p) (hq : (m : ℝ) + 1 < q)
-    (Cubic : ℕ → ℝ) (GB : ℝ → ℝ → ℕ → ℝ) (Cbad : ℝ) (Cfreeze : ℝ → ℝ)
-    (ball_split : ∀ D > 0, ∀ ρ > 0,
-      LimsupLE (fun i => |Cubic i| - |GB D ρ i|) (Cbad * D ^ (3 / p - 1) + Cfreeze D * ρ))
-    (good_ball_flat : ∀ D > 0, ∃ Nthr : ℝ → ℕ, ∀ (ρ : ℕ → ℝ) (i : ℕ → ℕ), (∀ k, 0 < ρ k) →
-      Tendsto ρ atTop (𝓝 0) → (∀ k, Nthr (ρ k) ≤ i k) → Tendsto i atTop atTop →
-      ∃ (φ : ℕ → ℕ) (I : ℕ → ℝ) (Comp : ℕ → ℕ → ℝ) (Off Diag : ℕ → ℕ → ℝ → ℝ)
-        (Ccomp : ℕ → ℝ) (Cdir Cdiag C : ℝ),
-        Spec.FlatBandEstimates m q I Comp Off Diag Ccomp Cdir Cdiag ∧ StrictMono φ ∧
-        ∀ k, |GB D (ρ (φ k)) (i (φ k))| ≤ C * |I k|) :
-    Tendsto Cubic atTop (𝓝 0) := by
-  refine _root_.VacuumTransport.cubic_tendsto_zero
-    { hm, hp, hq, Cubic, GB, Cbad, Cfreeze, ball_split, good_ball_flat := ?_ }
-  intro D hD
-  obtain ⟨Nthr, hN⟩ := good_ball_flat D hD
-  refine ⟨Nthr, fun ρ i h₁ h₂ h₃ h₄ => ?_⟩
-  obtain ⟨φ, I, Comp, Off, Diag, Ccomp, Cdir, Cdiag, C, hF, hφ, hdom⟩ := hN ρ i h₁ h₂ h₃ h₄
-  exact ⟨φ, ⟨I, Comp, Off, Diag, Ccomp, Cdir, Cdiag, hF.1, hF.2.1, hF.2.2.1, hF.2.2.2⟩, C, hφ,
-    hdom⟩
-
-end Limits
 
 end Main
 

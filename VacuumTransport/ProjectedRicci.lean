@@ -5,10 +5,13 @@ public import VacuumTransport.ActionHessian
 /-!
 # Euclidean gauge projection, the projected-Ricci identity, and null triangles (Prop. comparable)
 
-* `Gproj ξ` is the Euclidean (Frobenius) orthogonal projection onto `𝒢_ξ = {ξ ⊙ v}`, given by the
-  paper's recovery formula `v = |ξ|⁻²(Uξ − ½|ξ|⁻²(ξ·Uξ)ξ)`; `Rproj ξ = 1 − Gproj ξ`.
-* `projected_ricci`: `2 R_ξ Ric'_b(ξ) U = q_b(ξ) R_ξ U`, and `q_b(ξ) R_ξ U` is an explicit linear
-  function of `P_b(ξ) U` (no division by `q_b(ξ)`), hence `P_b(ξ)U_i → 0 ⇒ q_b(ξ) R_ξ U_i → 0`.
+* For `ξ ≠ 0`, `Gproj ξ U = ξ ⊙ vRec ξ U` is defined on all matrices by the paper's normal-equation
+  recovery formula `v = |ξ|⁻²(Uξ − ½|ξ|⁻²(ξ·Uξ)ξ)`, with `Rproj ξ = 1 − Gproj ξ`; on symmetric
+  matrices `U`, `Gproj ξ` and `Rproj ξ` are the Euclidean (Frobenius) orthogonal projections onto
+  `𝒢_ξ = {ξ ⊙ v}` and its orthogonal complement.
+* `projected_ricci`: for `ξ ≠ 0`, `2 R_ξ Ric'_b(ξ) U = q_b(ξ) R_ξ U`, and for `m ≠ 2` the product
+  `q_b(ξ) R_ξ U` is an explicit linear function of `P_b(ξ) U` (no division by `q_b(ξ)`), hence
+  `P_b(ξ)U_i → 0 ⇒ q_b(ξ) R_ξ U_i → 0`.
 * `null_triangle_collinear`: three null covectors summing to zero lie on one null line.
 * `antipodal_*`: subtracting `L = D a₁(l)` from an odd, positively 1-homogeneous `a₁` kills the
   value and the first differential at both `±l`, and (for `C²` `a₁`) leaves an `O(|ξ ∓ l|²)`
@@ -66,7 +69,7 @@ lemma emv_sym (x y z : Cov m) : emv (sym x y) z = edot y z • x + edot x z • 
 lemma nsq_pos {ξ : Cov m} (hξ : ξ ≠ 0) : 0 < nsq ξ := by
   have hnn : ∀ i ∈ (univ : Finset (Fin m)), 0 ≤ ξ i * ξ i := fun i _ => mul_self_nonneg _
   obtain ⟨i, hi⟩ : ∃ i, ξ i ≠ 0 := by
-    by_contra h; push_neg at h; exact hξ (funext h)
+    by_contra h; push Not at h; exact hξ (funext h)
   exact lt_of_lt_of_le (mul_self_pos.mpr hi)
     (single_le_sum hnn (mem_univ i))
 
@@ -150,8 +153,9 @@ theorem emv_Rproj (hξ : ξ ≠ 0) (U : Mat m) : emv (Rproj ξ U) ξ = 0 := by
 lemma Rproj_isSymm {U : Mat m} (hU : IsSymmM U) : IsSymmM (Rproj ξ U) :=
   isSymm_sub hU (sym_isSymm _ _)
 
-/-- **Orthogonality**: `R_ξ U ⊥ 𝒢_ξ` in the Frobenius inner product, so `G_ξ` is the orthogonal
-projection onto `𝒢_ξ`. -/
+/-- **Orthogonality on symmetric tensors**: for `ξ ≠ 0` and symmetric `U`, `R_ξ U ⊥ 𝒢_ξ` in the
+Frobenius inner product, so on the symmetric matrix subspace `G_ξ` is the orthogonal projection onto
+`𝒢_ξ`. -/
 theorem frob_Rproj_gauge (hξ : ξ ≠ 0) {U : Mat m} (hU : IsSymmM U) (w : Cov m) :
     frob (Rproj ξ U) (sym ξ w) = 0 := by
   rw [frob_sym_right (Rproj_isSymm hU), emv_Rproj hξ]; simp [edot]

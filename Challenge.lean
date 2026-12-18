@@ -6,15 +6,19 @@ public import Mathlib
 # VacuumTransport: advertised statements
 
 Trusted statement surface of `VacuumTransport`, formalizing the finite-dimensional symbol/ideal
-algebra and four-parameter limit order of *Vacuum transport without a prescribed wavelength*
-(<https://doi.org/10.5281/zenodo.25190471>). Imports only Mathlib.
+algebra and algebraic counterexample witnesses of *Vacuum transport without a prescribed wavelength*
+(<https://doi.org/10.5281/zenodo.25190471>, Hexagon `2612.03419`
+<https://hexagonmath.org/abs/2612.03419>). Imports only Mathlib.
 
 Everything is stated for the flat Minkowski metric `b = b⁻¹ = diag(-1, +1, …, +1)` (`j_b = 1`) on
-`ℝ^m`, with covectors `Fin m → ℝ` and two-tensors `Matrix (Fin m) (Fin m) ℝ`. Every definition
-repeats `VacuumTransport.Defs` verbatim (plus Mathlib-only `Spec` helpers for the covariance ideal
-and flat-band estimates) and is checked against `Solution.lean` by `lake comparator`. Harmonic
-analysis, Gérard's defect-measure theorem, and H-measure transport remain in the paper; the final
-limit theorems take the paper's band bounds as explicit hypotheses and prove `Cubic_i → 0`.
+`ℝ^m`, with covectors `Fin m → ℝ` and two-tensors `Matrix (Fin m) (Fin m) ℝ`. Metric contractions
+(`bdot`, `qb`, `contr`, `trb`, `ipb`) use `b⁻¹ = diag η`, whereas `frob` and the normal-equation
+gauge recovery (`edot`, `nsq`, `emv`, `Gproj`, `Rproj`) use the Euclidean/Frobenius inner product.
+Every definition repeats `VacuumTransport.Defs` verbatim (including the Mathlib-only `Spec`
+covariance-ideal helpers) and is checked against `Solution.lean` by `lake comparator`. Harmonic
+analysis, Gérard's defect-measure theorem, and H-measure transport remain in the paper (and the
+abstract limit-order bookkeeping in `VacuumTransport.MultiscaleLimits` is kept in the library
+outside `Challenge.lean`).
 -/
 
 @[expose] public section
@@ -69,7 +73,8 @@ def Ric (ξ : Cov m) (U : Mat m) : Mat m := Matrix.of fun a c =>
 def trRev (X : Mat m) : Mat m := X - (trb X / 2) • bmat
 def trRevInv (X : Mat m) : Mat m := X - (trb X / ((m : ℝ) - 2)) • bmat
 
-/-- Gauge vector `V` and transverse representative `U° = U − ξ ⊙ V` of `(M4)` (`T = ∂_0`). -/
+/-- Gauge vector `V` and transverse representative `U° = U − ξ ⊙ V` of `(M4)` (`T = ∂_0`; kills the
+time row for `ξ 0 ≠ 0`, and also the time column when `U` is symmetric). -/
 def Vg (ξ : Cov m) (U : Mat m) : Cov m := fun c => U 0 c / ξ 0 - ξ c * U 0 0 / (2 * ξ 0 ^ 2)
 def Ucirc (ξ : Cov m) (U : Mat m) : Mat m := U - sym ξ (Vg ξ U)
 
@@ -82,12 +87,13 @@ def ξ4 : Cov 4 := ![1, 1, 0, 0]
 
 end ActionHessian
 
-/-! ## Euclidean gauge projection, subprincipal form, negative controls, and limsup -/
+/-! ## Euclidean gauge projection, subprincipal form, negative controls, and covariance ideal -/
 section ProjectedRicci
 open Finset Filter Topology
 variable {m : ℕ} [NeZero m]
 
-/-- Euclidean pairing/norm/contraction, normal-equation gauge vector, and projections `G_ξ`, `R_ξ`. -/
+/-- Euclidean pairing/norm/contraction, normal-equation gauge vector, and projections `G_ξ`, `R_ξ`
+(Frobenius-orthogonal on the symmetric matrix subspace when `ξ ≠ 0`). -/
 def edot (x y : Cov m) : ℝ := ∑ i, x i * y i
 def nsq (x : Cov m) : ℝ := edot x x
 def emv (U : Mat m) (x : Cov m) : Cov m := fun a => ∑ c, U a c * x c
@@ -101,7 +107,7 @@ section SubprincipalIdeal
 open Finset
 variable {m : ℕ} [NeZero m]
 
-/-- Trilinear forms, infinitesimal Lorentz variation `δ_B U`, and reduced off-diagonal `(M15)` form. -/
+/-- Real-valued three-tensor functions (trilinearity is imposed by `𝒥₁..𝒥₄`), Lorentz variation `δ_B U`, and reduced `(M15)` form. -/
 abbrev Tri (m : ℕ) := Mat m → Mat m → Mat m → ℝ
 def lvar (a c : Cov m) (U : Mat m) : Mat m := sym a (contr U c) - sym c (contr U a)
 def PsiRed (n : Cov m) (σ : ℝ) : Tri m := fun U₁ U₂ U₃ =>
@@ -133,12 +139,6 @@ def H4 (P : MvPolynomial (Fin 2) ℝ) : ℝ :=
 end Control3
 end Counterexamples
 
-section MultiscaleLimits
-open Filter Topology
-/-- `limsup_{i→∞} x_i ≤ c` in `ε`–`N` filter form. -/
-def LimsupLE (x : ℕ → ℝ) (c : ℝ) : Prop := ∀ ε > 0, ∀ᶠ i in atTop, x i ≤ c + ε
-end MultiscaleLimits
-
 namespace Spec
 section Ideal
 variable {m : ℕ} [NeZero m]
@@ -157,20 +157,6 @@ def InCovarianceIdeal (e n : Cov m) (Ψ : Tri m) : Prop :=
     ∀ U₁ U₂ U₃, IsSymmM U₁ → IsSymmM U₂ → IsSymmM U₃ →
       Ψ U₁ U₂ U₃ = F₁ U₁ U₂ U₃ + F₂ U₁ U₂ U₃ + F₃ U₁ U₂ U₃ + F₄ U₁ U₂ U₃
 end Ideal
-
-section Flat
-open Filter Topology
-/-- Flat-lemma band hypotheses (comparable bands, `(BA1)` split, off-diagonal ideal, diagonal cap). -/
-def FlatBandEstimates (m : ℕ) (q : ℝ) (I : ℕ → ℝ) (Comp : ℕ → ℕ → ℝ)
-    (Off Diag : ℕ → ℕ → ℝ → ℝ) (Ccomp : ℕ → ℝ) (Cdir Cdiag : ℝ) : Prop :=
-  (∀ K, 8 ≤ K → ∀ δ, 0 < δ → δ ≤ 1 →
-    LimsupLE (fun i => |Comp i K|) (Ccomp K * δ ^ (2 - ((m : ℝ) - 1) / (q - 2)))) ∧
-  (∀ K, 8 ≤ K → ∀ δ, 0 < δ → δ ≤ 1 →
-    LimsupLE (fun i => |I i - Comp i K - (Off i K δ + Diag i K δ)|) (Cdir * (1 / 2) ^ K)) ∧
-  (∀ δ, 0 < δ → δ ≤ 1 → ∀ ε > 0, ∃ K₀ : ℕ, ∀ K ≥ K₀, LimsupLE (fun i => |Off i K δ|) ε) ∧
-  (∀ K δ, 0 < δ → δ ≤ 1 → 8 * (1 / 2 : ℝ) ^ K ≤ δ → ∀ i,
-    |Diag i K δ| ≤ Cdiag * δ ^ (1 - ((m : ℝ) - 1) / (q - 2)))
-end Flat
 end Spec
 
 /-! ## Advertised theorems -/
@@ -179,7 +165,8 @@ section Algebra
 open Finset Filter Topology Asymptotics
 variable {m : ℕ} [NeZero m]
 
-/-- **Lemma 2 / `(M3)`:** `ΓΓ` polarization `½ P_b(ξ)(U, U)`, symmetry, `Pop` pairing, gauge kernel. -/
+/-- **Lemma 2 / `(M3)`:** `ΓΓ` polarization `½ P_b(ξ)(U, U)` (symmetric `U`), symmetry of `Pform`,
+`frob W (Pop ξ U) = Pform ξ U W` (symmetric `W`), and gauge invariance `Pop ξ (ξ ⊙ v) = 0`. -/
 theorem gammaGamma_polarization (ξ : Cov m) :
     (∀ U : Mat m, IsSymmM U → ggDensity ξ U = Pform ξ U U / 2) ∧ (∀ U W : Mat m, Pform ξ U W = Pform ξ W U) ∧
     (∀ U W : Mat m, IsSymmM W → frob W (Pop ξ U) = Pform ξ U W) ∧ (∀ v : Cov m, Pop ξ (sym ξ v) = 0) := by sorry
@@ -189,16 +176,17 @@ theorem hessian_eq_neg_raise_trRev_ricci (ξ : Cov m) (U : Mat m) :
 /-- **Off-cone kernel (`m ≠ 2`, `q_b(ξ) ≠ 0`):** `ker P_b(ξ)` is exactly `{ξ ⊙ v}`. -/
 theorem kernel_offcone_iff (hm : (m : ℝ) ≠ 2) {ξ : Cov m} (hq : qb ξ ≠ 0) (U : Mat m) :
     Pop ξ U = 0 ↔ ∃ v : Cov m, U = sym ξ v := by sorry
-/-- **Null kernel derivative `(M5)`:** at nonzero null `ξ` (`m ≠ 2`), `U°` is transverse-traceless and
-`(ζ·∂_ξ P_b)(ξ)(U, W) = −½ (2 b⁻¹(ξ, ζ)) ⟨U°, W°⟩_b` on `ker P_b(ξ)`. -/
+/-- **Null kernel derivative `(M5)`:** for `m ≠ 2`, nonzero null `ξ`, and symmetric `U, W ∈ ker P_b(ξ)`,
+`U°` is transverse-traceless and `(ζ·∂_ξ P_b)(ξ)(U, W) = −½ (2 b⁻¹(ξ, ζ)) ⟨U°, W°⟩_b`. -/
 theorem null_kernel_derivative (hm : (m : ℝ) ≠ 2) {ξ : Cov m} (hq : qb ξ = 0) (hξ : ξ ≠ 0)
     {U W : Mat m} (hU : IsSymmM U) (hW : IsSymmM W) (hPU : Pop ξ U = 0) (hPW : Pop ξ W = 0) (ζ : Cov m) :
     HasDerivAt (fun t : ℝ => Pform (ξ + t • ζ) U W) (dP ξ ζ U W) 0 ∧ trb (Ucirc ξ U) = 0 ∧
     contr (Ucirc ξ U) ξ = 0 ∧ dP ξ ζ U W = -(1 / 2) * (2 * bdot ξ ζ) * ipb (Ucirc ξ U) (Ucirc ξ W) := by sorry
-/-- **Positive transverse screen norm** (`⟨U°, U°⟩_b ≥ 0`, vanishing iff `U = ξ ⊙ v`). -/
+/-- **Positive transverse screen norm (`ξ 0 ≠ 0`, symmetric `U`):** `⟨U°, U°⟩_b ≥ 0`, vanishing iff `U = ξ ⊙ v`. -/
 theorem transverse_norm_nonneg_eq_zero_iff {ξ : Cov m} (h0 : ξ 0 ≠ 0) {U : Mat m} (hU : IsSymmM U) :
     0 ≤ ipb (Ucirc ξ U) (Ucirc ξ U) ∧ (ipb (Ucirc ξ U) (Ucirc ξ U) = 0 ↔ ∃ v : Cov m, U = sym ξ v) := by sorry
-/-- **Projected Ricci identity (Prop. 22, Step 2):** `2 R_ξ Ric'_b(ξ) U = q_b(ξ) R_ξ U` and gauge kernel. -/
+/-- **Projected Ricci identity (Prop. 22, Step 2):** for `ξ ≠ 0`, `2 R_ξ Ric'_b(ξ) U = q_b(ξ) R_ξ U`,
+`ker R_ξ = {ξ ⊙ v}`, and `R_ξ U ⊥_F {ξ ⊙ w}` for symmetric `U`. -/
 theorem projected_ricci_identity {ξ : Cov m} (hξ : ξ ≠ 0) (U : Mat m) :
     (2 : ℝ) • Rproj ξ (Ric ξ U) = qb ξ • Rproj ξ U ∧ (Rproj ξ U = 0 ↔ ∃ v : Cov m, U = sym ξ v) ∧
     (IsSymmM U → ∀ w : Cov m, frob (Rproj ξ U) (sym ξ w) = 0) := by sorry
@@ -210,16 +198,18 @@ theorem tendsto_q_Rproj_of_tendsto_Pop (hm : (m : ℝ) ≠ 2) {ξ : Cov m} (hξ 
 theorem null_triangle_collinear {ξ₁ ξ₂ ξ₃ : Cov m} (h₁ : qb ξ₁ = 0) (h₂ : qb ξ₂ = 0)
     (h₃ : qb ξ₃ = 0) (hs : ξ₁ + ξ₂ + ξ₃ = 0) :
     ∃ l : Cov m, qb l = 0 ∧ ∃ c₁ c₂ c₃ : ℝ, ξ₁ = c₁ • l ∧ ξ₂ = c₂ • l ∧ ξ₃ = c₃ • l := by sorry
-/-- **Antipodal second-order cancellation** `O(‖ξ ∓ l‖²)` for odd `1`-homogeneous `C²` symbols. -/
+/-- **Antipodal second-order cancellation** `O(‖ξ ∓ l‖²)` for odd `1`-homogeneous `a₁` that is `C²` at `l`. -/
 theorem antipodal_second_order {a₁ : Cov m → ℝ} {l : Cov m}
     (hodd : ∀ x, a₁ (-x) = -a₁ x) (hhom : ∀ t : ℝ, 0 < t → ∀ x, a₁ (t • x) = t * a₁ x)
     (hc : ContDiffAt ℝ 2 a₁ l) :
     (fun x => a₁ x - fderiv ℝ a₁ l x) =O[𝓝 l] (fun x => ‖x - l‖ ^ 2) ∧
     (fun x => a₁ x - fderiv ℝ a₁ l x) =O[𝓝 (-l)] (fun x => ‖x + l‖ ^ 2) := by sorry
-/-- **Infinitesimal Lorentz identity** expressing `(b⁻¹(c,n) a − b⁻¹(a,n) c)·∂_ξ P_b(n)` in `𝒥₂ + 𝒥₃`. -/
+/-- **Infinitesimal Lorentz identity (Lemma 30(2)):** explicit bilinear factorization of
+`b⁻¹(c,n) (a·∂_ξ P_b)(n)(U,W) − b⁻¹(a,n) (c·∂_ξ P_b)(n)(U,W)` for symmetric `U, W`. -/
 theorem lorentz_identity (a c n : Cov m) {U W : Mat m} (hU : IsSymmM U) (hW : IsSymmM W) :
     bdot c n * dP n a U W - bdot a n * dP n c U W = -frob (lvar a c U) (Pop n W) - frob (lvar a c W) (Pop n U) := by sorry
-/-- **Lemma 31 (covariance ideal):** `Ψ ∈ 𝒥₁ + 𝒥₂ + 𝒥₃ + 𝒥₄` on `b⁻¹(e,n) ≠ 0 ∨ q_b(n) ≠ 0 ∨ q_b(e) ≠ 0`. -/
+/-- **Lemma 31 (covariance ideal):** for `m ≠ 2` and `b⁻¹(e,n) ≠ 0 ∨ q_b(n) ≠ 0 ∨ q_b(e) ≠ 0`,
+`Ψ ∈ 𝒥₁ + 𝒥₂ + 𝒥₃ + 𝒥₄` as trilinear forms on symmetric tensors. -/
 theorem psi_mem_covariance_ideal (hm : (m : ℝ) ≠ 2) (e n : Cov m) (σ : ℝ)
     (hreg : bdot e n ≠ 0 ∨ qb n ≠ 0 ∨ qb e ≠ 0) : Spec.InCovarianceIdeal e n (PsiRed n σ) := by sorry
 
@@ -233,14 +223,15 @@ theorem null_kernel_finrank_six :
     qb ξ4 = 0 ∧ ∃ S : Submodule ℝ (Mat 4),
       (S : Set (Mat 4)) = {U | IsSymmM U ∧ Pop ξ4 U = 0} ∧ Module.finrank ℝ S = 6 := by sorry
 
-/-- **Control 1 (nonparallel three-wave beat, Section 6.4):** algebraic beat pairing `σ / 2`. -/
+/-- **Control 1 (nonparallel three-wave beat, §6.4):** at null `e, n` (`b⁻¹(e,n) = −½`), `(H, E, E)`
+kills `𝒥₁, 𝒥₂, 𝒥₃` yet `dP n e E E = 1` and `PsiRed = σ / 2` (`∉ 𝒥₁ + 𝒥₂ + 𝒥₃` for `σ ≠ 0`). -/
 theorem control1_beat :
     qb Control1.e = 0 ∧ qb Control1.n = 0 ∧ bdot Control1.e Control1.n = -(1 / 2) ∧
     Pop Control1.e Control1.H = 0 ∧ Pop Control1.n Control1.E = 0 ∧
     dP Control1.n Control1.e Control1.E Control1.E = 1 ∧
     ∀ σ : ℝ, PsiRed Control1.n σ Control1.H Control1.E Control1.E = σ / 2 := by sorry
 
-/-- **Control 1 asymptotics:** normalized symbol `→ 0` while `|P_b(N_k n + L_k e) E_{12}| / N_k → ∞`. -/
+/-- **Control 1 asymptotics:** `|ξ_k|⁻² P_b(ξ_k) E → 0` while `|P_b(ξ_k) E_{12}| / N_k → ∞` (`ξ_k = N_k n + L_k e`). -/
 theorem control1_limits {N L : ℕ → ℝ} (hNpos : ∀ k, 0 < N k) (hLpos : ∀ k, 0 ≤ L k)
     (hLN : ∀ k, L k ≤ N k) (hL : Tendsto L atTop atTop)
     (hratio : Tendsto (fun k => L k / N k) atTop (𝓝 0)) :
@@ -249,43 +240,19 @@ theorem control1_limits {N L : ℕ → ℝ} (hNpos : ∀ k, 0 < N k) (hLpos : �
     Tendsto (fun k => |Pop (N k • Control1.n + L k • Control1.e) Control1.E 1 2| / N k)
       atTop atTop := by sorry
 
-/-- **Control 2 (fixed-gap kernel transfer failure):** `W = c ⊙ dx² ∈ ker P_b(c)` has `P_b(b₀) W ≠ 0`. -/
+/-- **Control 2 (fixed-gap kernel transfer failure):** `W = c ⊙ dx² ∈ ker P_b(c)` has
+`P_b(b₀) W = t · P_b(b₀)(dx² ⊙ dx²)`, nonzero for `t ≠ 0`. -/
 theorem control2_gap (t : ℝ) :
     Pop (Control2.c t) (Control2.W t) = 0 ∧
     Pop Control2.b₀ (Control2.W t) = t • Pop Control2.b₀ (sym Control2.dx2 Control2.dx2) ∧
     (t ≠ 0 → Pop Control2.b₀ (Control2.W t) ≠ 0) := by sorry
 
-/-- **Control 3 (`H₄(∂_z)δ₀`):** kills `(z₁² + z₂²) ℝ[z₁, z₂]` yet `H₄((z₁² − z₂²)²) = 96 ≠ 0`. -/
+/-- **Control 3 (`H₄(∂_z)δ₀`):** kills the ideal `(z₁² + z₂²) ℝ[z₁, z₂]` yet `H₄((z₁² − z₂²)²) = 96 ≠ 0`. -/
 theorem control3_H4 :
     (∀ Q : MvPolynomial (Fin 2) ℝ, Control3.H4 ((X 0 ^ 2 + X 1 ^ 2) * Q) = 0) ∧
     Control3.H4 ((X 0 ^ 2 - X 1 ^ 2) ^ 2) = 96 := by sorry
 
 end Four
-
-section Limits
-open Filter Topology
-
-/-- **Flat-band limit:** taking `i → ∞`, then `K → ∞`, then `δ ↓ 0` forces `I_i → 0` (`q > m + 1`). -/
-theorem flat_band_limit {m : ℕ} {q : ℝ} (hm : 1 ≤ m) (hq : (m : ℝ) + 1 < q)
-    (I : ℕ → ℝ) (Comp : ℕ → ℕ → ℝ) (Off Diag : ℕ → ℕ → ℝ → ℝ) (Ccomp : ℕ → ℝ) (Cdir Cdiag : ℝ)
-    (h : Spec.FlatBandEstimates m q I Comp Off Diag Ccomp Cdir Cdiag) :
-    Tendsto I atTop (𝓝 0) := by sorry
-
-/-- **Four-parameter limit order (`m ≥ 4`, `p > 3`, `q > m + 1`):** `i → ∞`, `K → ∞`, `δ ↓ 0`, `D → ∞`
-forces `Cubic_i → 0`. -/
-theorem cubic_tendsto_zero {m : ℕ} {p q : ℝ} (hm : 4 ≤ m) (hp : 3 < p) (hq : (m : ℝ) + 1 < q)
-    (Cubic : ℕ → ℝ) (GB : ℝ → ℝ → ℕ → ℝ) (Cbad : ℝ) (Cfreeze : ℝ → ℝ)
-    (ball_split : ∀ D > 0, ∀ ρ > 0,
-      LimsupLE (fun i => |Cubic i| - |GB D ρ i|) (Cbad * D ^ (3 / p - 1) + Cfreeze D * ρ))
-    (good_ball_flat : ∀ D > 0, ∃ Nthr : ℝ → ℕ, ∀ (ρ : ℕ → ℝ) (i : ℕ → ℕ), (∀ k, 0 < ρ k) →
-      Tendsto ρ atTop (𝓝 0) → (∀ k, Nthr (ρ k) ≤ i k) → Tendsto i atTop atTop →
-      ∃ (φ : ℕ → ℕ) (I : ℕ → ℝ) (Comp : ℕ → ℕ → ℝ) (Off Diag : ℕ → ℕ → ℝ → ℝ)
-        (Ccomp : ℕ → ℝ) (Cdir Cdiag C : ℝ),
-        Spec.FlatBandEstimates m q I Comp Off Diag Ccomp Cdir Cdiag ∧ StrictMono φ ∧
-        ∀ k, |GB D (ρ (φ k)) (i (φ k))| ≤ C * |I k|) :
-    Tendsto Cubic atTop (𝓝 0) := by sorry
-
-end Limits
 end Main
 end VacuumTransport
 end

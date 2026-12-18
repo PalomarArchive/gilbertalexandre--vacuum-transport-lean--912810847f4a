@@ -11,8 +11,9 @@ public import VacuumTransport.ProjectedRicci
 * `exch_mixed_even` / `mixed_even_vanishes`: for even `r`, high-slot exchange maps the mixed
   integrand to its negative because `D P_b(−n) = −D P_b(n)`, so every exchange-symmetric pairing
   annihilates it; `exch_mixed_odd`: for odd `r` it is exchange-invariant.
-* `lorentz_identity`: the infinitesimal Lorentz covariance
-  `b⁻¹(c,n) a·∂P(n) − b⁻¹(a,n) c·∂P(n) ≡ 0 (mod 𝒥₂ + 𝒥₃)`, proved algebraically.
+* `lorentz_identity`: the infinitesimal Lorentz covariance bilinear factorization
+  `b⁻¹(c,n) (a·∂_ξ P_b)(n)(U,W) − b⁻¹(a,n) (c·∂_ξ P_b)(n)(U,W) = −⟨δ_BU, P_b(n)W⟩_F − ⟨δ_BW, P_b(n)U⟩_F`
+  for symmetric `U, W`, inducing trilinear membership in `𝒥₂ + 𝒥₃` once `a` depends linearly on `U₁`.
 * `psi_mem_ideal_of_bdot_ne_zero`, `psi_mem_ideal_of_qn_ne_zero`, `psi_mem_ideal_of_qe_ne_zero`:
   on each of the three open conditions, `Ψ ∈ 𝒥₁ + 𝒥₂ + 𝒥₃ + 𝒥₄`; `pairing_vanishes` then gives
   `T(Ψ) = 0` for any pairing annihilating the four relations.
@@ -137,7 +138,9 @@ theorem lorentz_invariance (n : Cov m) {U W : Mat m} (hU : IsSymmM U) (hW : IsSy
   linear_combination hU1 + (trb U * trb W - ipb U W) * h0 - qb n / 2 * hI
     - trb W / 2 * hU2 - trb U / 2 * hW2
 
-/-- **Lorentz identity** `b⁻¹(c,n) a·∂P(n) − b⁻¹(a,n) c·∂P(n) ∈ 𝒥₂ + 𝒥₃`, in explicit form. -/
+/-- **Lorentz identity (Lemma 30(2))**: for symmetric `U, W`,
+`b⁻¹(c,n) (a·∂_ξ P_b)(n)(U,W) − b⁻¹(a,n) (c·∂_ξ P_b)(n)(U,W)` factors bilinearly through `Pop n W`
+and `Pop n U` (inducing trilinear membership in `𝒥₂ + 𝒥₃` when `a` is linear in `U₁`). -/
 theorem lorentz_identity (n : Cov m) {U W : Mat m} (hU : IsSymmM U) (hW : IsSymmM W) :
     bdot c n * dP n a U W - bdot a n * dP n c U W
       = - frob (lvar a c U) (Pop n W) - frob (lvar a c W) (Pop n U) := by

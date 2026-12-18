@@ -62,7 +62,7 @@ def Pform (ξ : Cov m) (U W : Mat m) : ℝ :=
   bdot (contr U ξ) (contr W ξ) - qb ξ * ipb U W / 2 - bdot ξ (contr U ξ) * trb W / 2
     - bdot ξ (contr W ξ) * trb U / 2 + qb ξ * trb U * trb W / 2
 
-/-- The Hessian operator `P_b(ξ) U`, a contravariant tensor characterized by
+/-- The Hessian operator `P_b(ξ) U`, a contravariant tensor satisfying
 `frob W (Pop ξ U) = Pform ξ U W` for symmetric `W` (advertised in `gammaGamma_polarization`). -/
 def Pop (ξ : Cov m) (U : Mat m) : Mat m := Matrix.of fun d c =>
   η d * η c * ((ξ d * contr U ξ c + ξ c * contr U ξ d) / 2 - qb ξ * U d c / 2
@@ -97,7 +97,8 @@ def trRevInv (X : Mat m) : Mat m := X - (trb X / ((m : ℝ) - 2)) • bmat
 `V = U(T, ·)/ξ(T) − ξ U(T, T)/(2 ξ(T)²)`. -/
 def Vg (ξ : Cov m) (U : Mat m) : Cov m := fun c => U 0 c / ξ 0 - ξ c * U 0 0 / (2 * ξ 0 ^ 2)
 
-/-- The transverse part `U° = U − ξ ⊙ V` of `(M4)`; for `ξ 0 ≠ 0` its time row and column vanish. -/
+/-- The transverse part `U° = U − ξ ⊙ V` of `(M4)`; for `ξ 0 ≠ 0` its time row vanishes (and its
+time column also vanishes when `U` is symmetric). -/
 def Ucirc (ξ : Cov m) (U : Mat m) : Mat m := U - sym ξ (Vg ξ U)
 
 /-- The frozen Christoffel symbol `Γ^c_{ad} = ½ b^{ce}(∂_a g_{ed} + ∂_d g_{ea} − ∂_e g_{ad})` after
@@ -135,10 +136,12 @@ def emv (U : Mat m) (x : Cov m) : Cov m := fun a => ∑ c, U a c * x c
 def vRec (ξ : Cov m) (U : Mat m) : Cov m :=
   (nsq ξ)⁻¹ • (emv U ξ - (edot ξ (emv U ξ) / (2 * nsq ξ)) • ξ)
 
-/-- The Euclidean gauge projection `G_ξ U = ξ ⊙ vRec ξ U` onto `𝒢_ξ = {ξ ⊙ v}`. -/
+/-- The Euclidean gauge projection `G_ξ U = ξ ⊙ vRec ξ U` onto `𝒢_ξ = {ξ ⊙ v}` (Frobenius-orthogonal
+on the symmetric matrix subspace when `ξ ≠ 0`). -/
 def Gproj (ξ : Cov m) (U : Mat m) : Mat m := sym ξ (vRec ξ U)
 
-/-- The complementary projection `R_ξ = 1 − G_ξ`. -/
+/-- The complementary projection `R_ξ = 1 − G_ξ` (Frobenius-orthogonal to `𝒢_ξ` on symmetric `U`
+when `ξ ≠ 0`). -/
 def Rproj (ξ : Cov m) (U : Mat m) : Mat m := U - Gproj ξ U
 
 end ProjectedRicci
@@ -216,18 +219,7 @@ end Control3
 
 end Counterexamples
 
-/-! ## The `ε`–`N` limsup bound (library module `MultiscaleLimits`) -/
-
-section MultiscaleLimits
-
-open Filter Topology
-
-/-- `limsup_{i→∞} x_i ≤ c`, in `ε`–`N` form: for every `ε > 0`, eventually `x i ≤ c + ε`. -/
-def LimsupLE (x : ℕ → ℝ) (c : ℝ) : Prop := ∀ ε > 0, ∀ᶠ i in atTop, x i ≤ c + ε
-
-end MultiscaleLimits
-
-/-! ## Mathlib-only formulations of the covariance ideal and the flat-band hypotheses -/
+/-! ## Mathlib-only formulation of the covariance ideal -/
 
 namespace Spec
 
@@ -258,27 +250,6 @@ def InCovarianceIdeal (e n : Cov m) (Ψ : Tri m) : Prop :=
       Ψ U₁ U₂ U₃ = F₁ U₁ U₂ U₃ + F₂ U₁ U₂ U₃ + F₃ U₁ U₂ U₃ + F₄ U₁ U₂ U₃
 
 end Ideal
-
-section Flat
-
-open Filter Topology
-
-/-- The flat-lemma band estimates (conclusions of the paper's propositions for comparable bands,
-the separated split `(BA1)`, off-diagonal ideal vanishing, and the diagonal cap bound), for a flat
-cubic `I`, comparable part `Comp i K`, off-diagonal part `Off i K δ`, diagonal collar
-`Diag i K δ`, and constants `Ccomp K`, `Cdir`, `Cdiag`, in dimension `m` with exponent `q`. -/
-def FlatBandEstimates (m : ℕ) (q : ℝ) (I : ℕ → ℝ) (Comp : ℕ → ℕ → ℝ)
-    (Off Diag : ℕ → ℕ → ℝ → ℝ) (Ccomp : ℕ → ℝ) (Cdir Cdiag : ℝ) : Prop :=
-  (∀ K, 8 ≤ K → ∀ δ, 0 < δ → δ ≤ 1 →
-    LimsupLE (fun i => |Comp i K|) (Ccomp K * δ ^ (2 - ((m : ℝ) - 1) / (q - 2)))) ∧
-  (∀ K, 8 ≤ K → ∀ δ, 0 < δ → δ ≤ 1 →
-    LimsupLE (fun i => |I i - Comp i K - (Off i K δ + Diag i K δ)|) (Cdir * (1 / 2) ^ K)) ∧
-  (∀ δ, 0 < δ → δ ≤ 1 → ∀ ε > 0, ∃ K₀ : ℕ, ∀ K ≥ K₀,
-    LimsupLE (fun i => |Off i K δ|) ε) ∧
-  (∀ K δ, 0 < δ → δ ≤ 1 → 8 * (1 / 2 : ℝ) ^ K ≤ δ → ∀ i,
-    |Diag i K δ| ≤ Cdiag * δ ^ (1 - ((m : ℝ) - 1) / (q - 2)))
-
-end Flat
 
 end Spec
 

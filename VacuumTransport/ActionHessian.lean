@@ -7,19 +7,20 @@ public import VacuumTransport.Defs
 
 We work on `ℝ^m` with the flat Minkowski metric `b = diag(-1, +1, …, +1)` (so `b = b⁻¹` and
 `j_b = √|det b| = 1`).  Covectors are `Fin m → ℝ`, covariant two-tensors are `m × m` real
-matrices.  All contractions are written with the inverse metric `b⁻¹ = diag(η)`:
+matrices.  Metric contractions are written with the inverse metric `b⁻¹ = diag(η)`, alongside the
+Euclidean Frobenius pairing `frob`:
 
 * `bdot x y = b⁻¹(x, y)`, `qb ξ = q_b(ξ)`;
 * `contr U ξ = U(ξ♯, ·) = U_ξ`, `bdot ξ (contr U ξ) = U_{ξξ}`;
 * `trb U = tr_b U`, `ipb U W = ⟨U, W⟩_b`;
 * `sym ξ v = ξ ⊙ v = ξ ⊗ v + v ⊗ ξ`;
-* `frob U W = Σ U_ab W_ab` (Frobenius pairing).
+* `frob U W = Σ U_ab W_ab` (Euclidean Frobenius pairing).
 
 The bilinear symbol (`Pform`) is exactly the displayed polarisation of `(M3)` in the paper:
 `j_b⁻¹ P_b(ξ)(U,W) = ⟨U_ξ,W_ξ⟩_b − ½ q ⟨U,W⟩_b − ½ U_{ξξ} tr W − ½ W_{ξξ} tr U + ½ q tr U tr W`,
 and `ggDensity` proves that it is the polarisation of the `ΓΓ` density with
-`∂_α g_cd ↦ ξ_α U_cd`.  `Pop ξ U` is the (contravariant) operator with
-`frob W (Pop ξ U) = Pform ξ U W`.
+`∂_α g_cd ↦ ξ_α U_cd`.  `Pop ξ U` is the (contravariant) operator satisfying
+`frob W (Pop ξ U) = Pform ξ U W` for symmetric `W`.
 
 The definitions themselves live in `VacuumTransport.Defs`.
 -/
@@ -571,6 +572,7 @@ lemma time_ne_zero_of_null {ξ : Cov m} (hq : qb ξ = 0) (hξ : ξ ≠ 0) : ξ 0
   have := (sum_eq_zero_iff_of_nonneg (fun i _ => sq_nonneg (ξ i))).mp hs i (mem_univ i)
   simpa using this
 
+/-- For `ξ 0 ≠ 0`, the time row of `U°` vanishes (without assuming `U` is symmetric). -/
 lemma Ucirc_row {ξ : Cov m} (h0 : ξ 0 ≠ 0) (U : Mat m) (c : Fin m) : Ucirc ξ U 0 c = 0 := by
   simp only [Ucirc, Vg, sym, Matrix.sub_apply, Matrix.of_apply]
   field_simp; ring
@@ -578,6 +580,7 @@ lemma Ucirc_row {ξ : Cov m} (h0 : ξ 0 ≠ 0) (U : Mat m) (c : Fin m) : Ucirc �
 lemma Ucirc_isSymm (ξ : Cov m) {U : Mat m} (hU : IsSymmM U) : IsSymmM (Ucirc ξ U) :=
   isSymm_sub hU (sym_isSymm _ _)
 
+/-- For `ξ 0 ≠ 0` and symmetric `U`, the time column of `U°` also vanishes. -/
 lemma Ucirc_col {ξ : Cov m} (h0 : ξ 0 ≠ 0) {U : Mat m} (hU : IsSymmM U) (c : Fin m) :
     Ucirc ξ U c 0 = 0 := by
   rw [Ucirc_isSymm ξ hU]; exact Ucirc_row h0 U c
@@ -646,7 +649,8 @@ theorem dP_null_kernel (hm : (m : ℝ) ≠ 2) {ξ : Cov m} (hq : qb ξ = 0) (hξ
     rw [dP_add_right, g2, add_zero]
   rw [step1, step2, key]; ring
 
-/-- The physical transverse norm is a sum of squares (`U°` has vanishing `T`-row and column). -/
+/-- For `ξ 0 ≠ 0` and symmetric `U`, the physical transverse norm is a sum of squares (`U°` has
+vanishing `T`-row and `T`-column). -/
 theorem ipb_Ucirc_eq_sum_sq {ξ : Cov m} (h0 : ξ 0 ≠ 0) {U : Mat m} (hU : IsSymmM U) :
     ipb (Ucirc ξ U) (Ucirc ξ U) = ∑ a, ∑ c, (Ucirc ξ U a c) ^ 2 := by
   unfold ipb
@@ -879,7 +883,7 @@ theorem range_kerParam : LinearMap.range kerParam = nullKernel4 := by
       ext i j
       fin_cases i <;> fin_cases j <;>
         simp [TT₁, TT₂, hrow, hcol, hc', htr'] <;>
-        first | rw [hsym]; simp [hrow, hc'] | (rw [hsym])
+        first | rw [hsym]; simp [hc'] | (rw [hsym])
     refine ⟨(Vg ξ4 U, V 2 2, V 2 3), ?_⟩
     simp only [kerParam, LinearMap.coe_mk, AddHom.coe_mk]
     rw [add_assoc, ← hVeq, hV, add_comm]
@@ -889,7 +893,7 @@ theorem range_kerParam : LinearMap.range kerParam = nullKernel4 := by
 null covector — four gauge directions `ξ ⊙ v` plus the two transverse trace-free polarisations. -/
 theorem finrank_nullKernel4 : Module.finrank ℝ nullKernel4 = 6 := by
   rw [← range_kerParam, LinearMap.finrank_range_of_inj kerParam_injective]
-  simp [Module.finrank_prod, Module.finrank_fin_fun]
+  simp [Module.finrank_prod]
 
 end four
 

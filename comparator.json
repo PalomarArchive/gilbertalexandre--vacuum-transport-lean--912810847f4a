@@ -17,9 +17,7 @@
     "VacuumTransport.Main.control1_beat",
     "VacuumTransport.Main.control1_limits",
     "VacuumTransport.Main.control2_gap",
-    "VacuumTransport.Main.control3_H4",
-    "VacuumTransport.Main.flat_band_limit",
-    "VacuumTransport.Main.cubic_tendsto_zero"
+    "VacuumTransport.Main.control3_H4"
   ],
   "definition_names": [],
   "permitted_axioms": [
