@@ -3,7 +3,7 @@ module
 public import VacuumTransport.SeparatedSubprincipal
 
 /-!
-# Cotangent invariance of `{q_g, a}` and the assembly of Theorem 1
+# Cotangent invariance of `{q_g, a}` and physical null stress
 
 * **The canonical Poisson bracket** `poissonBracket F H = Σ_a (∂_{ξ_a}F ∂_{x_a}H − ∂_{x_a}F ∂_{ξ_a}H)`
   on `T*ℝ^m = ℝ^m × ℝ^m`, with all derivatives taken from `fderiv`.
@@ -18,16 +18,10 @@ public import VacuumTransport.SeparatedSubprincipal
   differ by the weight `|Dψᵀη|²` (the Remark after Theorem 1).
 * **`bracket_integral_chart_invariant`**: `∫{F∘Φ, H∘Φ} dν = ∫{F, H} d(Φ_*ν)`, the chart patching of
   the transport functional.
-* **The stress form** (first identity of `(M2)`, Prop. stress): on the null cosphere the effective
-  stress density `¼ ξ_α ξ_β` is symmetric, `g⁻¹`-trace-free, and satisfies the dominant energy
-  condition `T(v, w) ≥ 0` for future causal `v, w` (`nullDust_dominant`, `stress_dominant_integral`).
-* **`HarmonicMicrolocalHypothesis`**: the external analytic inputs of Section 2 (the measure
-  `μ = ¼ j_g trp M` of Gérard's theorem with the `(M5)` trace, supported on `{q_g = 0}`, and the
-  two-variation identity of Prop. M8 with the localized cubics of Section 3).
-  **`transport_equation`** (second identity of `(M2)`): `∫ {q_g, a} dμ = 0`.
-* **Non-vacuity**: a geometric-optics null-dust measure — Lebesgue measure along the null ray of the
-  Euclidean unit null covector `(1, 1, 0, 0)/√2` of Minkowski space — satisfies every field, has
-  `T₀₀ > 0`, and has `∫{q_η, a} dμ = 0` by the fundamental theorem of calculus.
+* The physical stress density `ξ_α ξ_β` is symmetric and trace-free on the null cone.
+  It pairs nonnegatively with all future causal vector fields.
+* A geometric-optics example has positive energy and satisfies transport
+  along a null ray by the fundamental theorem of calculus.
 -/
 
 @[expose] public section
@@ -377,21 +371,25 @@ lemma measurable_poissonBracket (F H : (Fin m → ℝ) × (Fin m → ℝ) → �
 
 /-- **Chart patching of the transport functional**: for a `C²` chart transition `φ` with inverse
 `ψ`, `∫ {F ∘ Φ, H ∘ Φ} dν = ∫ {F, H} d(Φ_* ν)` whenever `F`, `H` are differentiable on the image of
-`ν`-almost every covector. -/
+`ν`-almost every covector and the bracket is integrable for the pushforward. -/
 theorem bracket_integral_chart_invariant {φ ψ : (Fin m → ℝ) → (Fin m → ℝ)} (hφ : ContDiff ℝ 2 φ)
     (hψ : ContDiff ℝ 2 ψ) (hψφ : ∀ y, ψ (φ y) = y) (hφψ : ∀ x, φ (ψ x) = x)
     {F H : (Fin m → ℝ) × (Fin m → ℝ) → ℝ} (ν : Measure ((Fin m → ℝ) × (Fin m → ℝ)))
     (hdiff : ∀ᵐ z ∂ν, DifferentiableAt ℝ F (cotangentLift φ ψ z) ∧
-      DifferentiableAt ℝ H (cotangentLift φ ψ z)) :
+      DifferentiableAt ℝ H (cotangentLift φ ψ z))
+    (hi : Integrable (poissonBracket F H) (ν.map (cotangentLift φ ψ))) :
+    Integrable (poissonBracket (F ∘ cotangentLift φ ψ) (H ∘ cotangentLift φ ψ)) ν ∧
     ∫ z, poissonBracket (F ∘ cotangentLift φ ψ) (H ∘ cotangentLift φ ψ) z ∂ν
       = ∫ w, poissonBracket F H w ∂(ν.map (cotangentLift φ ψ)) := by
-  rw [integral_map (continuous_cotangentLift hφ hψ).aemeasurable
-    (measurable_poissonBracket F H).aestronglyMeasurable]
-  refine integral_congr_ae ?_
-  filter_upwards [hdiff] with z hz
-  obtain ⟨y, η⟩ := z
-  exact poissonBracket_cotangentLift (hφ.differentiable (by norm_num) y) hψ.contDiffAt (hψφ y)
-    (Eventually.of_forall hφψ) hz.1 hz.2
+  have he : poissonBracket (F ∘ cotangentLift φ ψ) (H ∘ cotangentLift φ ψ) =ᵐ[ν]
+      (poissonBracket F H) ∘ cotangentLift φ ψ := by
+    filter_upwards [hdiff] with z hz
+    obtain ⟨y, η⟩ := z
+    exact poissonBracket_cotangentLift (hφ.differentiable (by norm_num) y) hψ.contDiffAt (hψφ y)
+      (Eventually.of_forall hφψ) hz.1 hz.2
+  have hc := continuous_cotangentLift hφ hψ
+  rw [integral_map hc.aemeasurable hi.aestronglyMeasurable]
+  exact ⟨(hi.comp_measurable hc.measurable).congr he.symm, integral_congr_ae he⟩
 
 /-- **The transport functional is chart invariant**: with `μ = Φ_* ν`, the bracket of the pulled
 back null form `q_{φ^*g} = q_g ∘ Φ` with the transformed symbol `a ∘ Φ` integrates against `ν` to
@@ -401,13 +399,15 @@ theorem transport_chart_invariant {φ ψ : (Fin m → ℝ) → (Fin m → ℝ)} 
     {ginv : (Fin m → ℝ) → Fin m → Fin m → ℝ} {a : (Fin m → ℝ) × (Fin m → ℝ) → ℝ}
     (ν : Measure ((Fin m → ℝ) × (Fin m → ℝ)))
     (hdiff : ∀ᵐ z ∂ν, DifferentiableAt ℝ (qForm ginv) (cotangentLift φ ψ z) ∧
-      DifferentiableAt ℝ a (cotangentLift φ ψ z)) :
+      DifferentiableAt ℝ a (cotangentLift φ ψ z))
+    (hi : Integrable (poissonBracket (qForm ginv) a) (ν.map (cotangentLift φ ψ))) :
+    Integrable (poissonBracket (qForm (pullbackInv φ ψ ginv)) (a ∘ cotangentLift φ ψ)) ν ∧
     ∫ z, poissonBracket (qForm (pullbackInv φ ψ ginv)) (a ∘ cotangentLift φ ψ) z ∂ν
       = ∫ w, poissonBracket (qForm ginv) a w ∂(ν.map (cotangentLift φ ψ)) := by
   have hq : qForm (pullbackInv φ ψ ginv) = qForm ginv ∘ cotangentLift φ ψ :=
     funext fun z => (qForm_cotangentLift φ ψ ginv z).symm
   rw [hq]
-  exact bracket_integral_chart_invariant hφ hψ hψφ hφψ ν hdiff
+  exact bracket_integral_chart_invariant hφ hψ hψφ hφψ ν hdiff hi
 
 end Charts
 
@@ -419,13 +419,13 @@ open Matrix
 
 variable {m : ℕ} [NeZero m]
 
-/-- The effective stress density `¼ ξ_α ξ_β` carried by a null covector. -/
-def effStress (ξ : Cov m) (α β : Fin m) : ℝ := (1 / 4) * ξ α * ξ β
+/-- The effective stress density `ξ_α ξ_β` carried by a null covector. -/
+def physStress (ξ : Cov m) (α β : Fin m) : ℝ := ξ α * ξ β
 
-/-- `T(v, w) = Σ_{α,β} ¼ ξ_α ξ_β v^α w^β = ¼ ξ(v) ξ(w)`. -/
-lemma effStress_pair (ξ v w : Cov m) :
-    ∑ α, ∑ β, effStress ξ α β * v α * w β = (1 / 4) * (ξ ⬝ᵥ v) * (ξ ⬝ᵥ w) := by
-  simp only [effStress, dotProduct, Finset.mul_sum, Finset.sum_mul]
+/-- `T(v, w) = Σ_{α,β} ξ_α ξ_β v^α w^β = ξ(v) ξ(w)`. -/
+lemma physStress_pair (ξ v w : Cov m) :
+    ∑ α, ∑ β, physStress ξ α β * v α * w β = (ξ ⬝ᵥ v) * (ξ ⬝ᵥ w) := by
+  simp only [physStress, dotProduct, Finset.mul_sum, Finset.sum_mul]
   rw [Finset.sum_comm]
   refine Finset.sum_congr rfl fun β _ => Finset.sum_congr rfl fun α _ => by ring
 
@@ -488,39 +488,26 @@ lemma minkowski_dominant {x V W : Cov m} (hx : qb x = 0) (hV : qb V ≤ 0) (hW :
     nlinarith
 
 /-- **The null-dust stress (first identity of `(M2)`, pointwise form)**: for a `b`-null covector
-`ξ`, the stress density `¼ ξ_α ξ_β` is symmetric, trace-free with respect to `b⁻¹`, and satisfies
+`ξ`, the stress density `ξ_α ξ_β` is symmetric, trace-free with respect to `b⁻¹`, and satisfies
 the dominant energy condition `T(v, w) ≥ 0` for all future causal `v`, `w`. -/
 theorem nullDust_stress (b : LorentzMetric m) {ξ : Cov m} (hq : qb_g b ξ = 0) :
-    (∀ α β, effStress ξ α β = effStress ξ β α) ∧
-      ∑ α, ∑ β, b.inv α β * effStress ξ α β = 0 ∧
+    (∀ α β, physStress ξ α β = physStress ξ β α) ∧
+      ∑ α, ∑ β, b.inv α β * physStress ξ α β = 0 ∧
       ∀ v w, IsFutureCausal b v → IsFutureCausal b w →
-        0 ≤ ∑ α, ∑ β, effStress ξ α β * v α * w β := by
-  refine ⟨fun α β => by simp only [effStress]; ring, ?_, fun v w hv hw => ?_⟩
-  · have : ∑ α, ∑ β, b.inv α β * effStress ξ α β = (1 / 4) * qb_g b ξ := by
-      simp only [effStress, qb_g, qbI, bdotI, Finset.mul_sum]
+        0 ≤ ∑ α, ∑ β, physStress ξ α β * v α * w β := by
+  refine ⟨fun α β => by simp only [physStress]; ring, ?_, fun v w hv hw => ?_⟩
+  · have : ∑ α, ∑ β, b.inv α β * physStress ξ α β = qb_g b ξ := by
+      simp only [physStress, qb_g, qbI, bdotI]
       exact Finset.sum_congr rfl fun α _ => Finset.sum_congr rfl fun β _ => by ring
-    rw [this, hq, mul_zero]
-  · rw [effStress_pair, pairing_frame b ξ v, pairing_frame b ξ w]
+    rw [this, hq]
+  · rw [physStress_pair, pairing_frame b ξ v, pairing_frame b ξ w]
     rw [isFutureCausal_iff_frame] at hv hw
     have hx : qb (b.frame⁻¹ᵀ *ᵥ ξ) = 0 := by rw [← qb_g_frame]; exact hq
-    have := minkowski_dominant hx hv.1 hw.1 hv.2 hw.2
-    nlinarith
-
-/-- **Integrated dominant energy condition**: for a measure supported on the null cone of the
-metric field `g` and future causal vector fields `v`, `w`,
-`∫ ¼ ξ(v) ξ(w) dμ ≥ 0`. -/
-theorem stress_dominant_integral (g : (Fin m → ℝ) → LorentzMetric m)
-    (μ : Measure ((Fin m → ℝ) × (Fin m → ℝ))) (hnull : ∀ᵐ z ∂μ, qb_g (g z.1) z.2 = 0)
-    (v w : (Fin m → ℝ) → (Fin m → ℝ)) (hv : ∀ x, IsFutureCausal (g x) (v x))
-    (hw : ∀ x, IsFutureCausal (g x) (w x)) :
-    0 ≤ ∫ z, ∑ α, ∑ β, effStress z.2 α β * v z.1 α * w z.1 β ∂μ := by
-  refine integral_nonneg_of_ae ?_
-  filter_upwards [hnull] with z hz
-  exact (nullDust_stress (g z.1) hz).2.2 _ _ (hv z.1) (hw z.1)
+    exact minkowski_dominant hx hv.1 hw.1 hv.2 hw.2
 
 end Stress
 
-/-! ### Theorem 1 -/
+/-! ### Test symbols for the transport equation -/
 
 section Main
 
@@ -530,62 +517,6 @@ structure IsTransportSymbol {m : ℕ} (a : (Fin m → ℝ) × (Fin m → ℝ) �
   smooth : ContDiffOn ℝ ∞ a {z | z.2 ≠ 0}
   homog : ∀ x ξ (t : ℝ), 0 < t → a (x, t • ξ) = t * a (x, ξ)
   compact_x : ∃ R, ∀ x ξ, R < ‖x‖ → a (x, ξ) = 0
-
-/-- **The external analytic inputs of Theorem 1** in one chart: the smooth limit metric `g`; the
-scalar measure `μ = ¼ j_g trp M` obtained from Gérard's `L²` defect measure `M` of `Λh` by the
-`(M5)` trace (Prop. stress), carried by Euclidean unit covectors on the null cone `{q_g = 0}`
-and finite on compacts; and, for every transport symbol `a`, the two-variation identity
-`(M8)` of Prop. M8: the cubic term converges to `2∫{q_g, a} dμ` (because
-`½⟨[L_g, 𝒜]h, h⟩ → −∫{q_g, a} dμ`), and by Lemma M11(1),(3) it is the difference
-`I_i(ζ₁) − I_i(ζ₂) + o(1)` of two localized cubics, each with shrinking-ball data and the flat
-extraction of Prop. good. -/
-structure HarmonicMicrolocalHypothesis (m : ℕ) [NeZero m] (p q : ℝ) where
-  g : (Fin m → ℝ) → LorentzMetric m
-  inv_smooth : ContDiff ℝ ∞ fun x => matVec (g x).inv
-  μ : Measure ((Fin m → ℝ) × (Fin m → ℝ))
-  finite_compact : ∀ K, IsCompact K → μ K < ⊤
-  euclid_unit : ∀ᵐ z ∂μ, ∑ a, z.2 a ^ 2 = 1
-  null_support : ∀ᵐ z ∂μ, qb_g (g z.1) z.2 = 0
-  two_variations : ∀ a, IsTransportSymbol a →
-    ∃ (cubic : ℕ → ℝ) (S₁ S₂ : ShrinkingBallData m p q),
-      Nonempty (GoodBallExtraction S₁) ∧ Nonempty (GoodBallExtraction S₂) ∧
-      Tendsto cubic atTop (𝓝 (2 * ∫ z, poissonBracket (qForm fun x => (g x).inv) a z ∂μ)) ∧
-      Tendsto (fun i => cubic i - (S₁.Cubic i - S₂.Cubic i)) atTop (𝓝 0)
-
-namespace HarmonicMicrolocalHypothesis
-
-variable {m : ℕ} [NeZero m] {p q : ℝ} (Hy : HarmonicMicrolocalHypothesis m p q)
-
-/-- **Theorem 1, `(M2)`, transport**: `∫ {q_g, a} dμ = 0` for every transport symbol `a`. The
-cubic of `(M8)` tends to `2∫{q_g, a} dμ` and, being `I_i(ζ₁) − I_i(ζ₂) + o(1)`, also to `0` by
-`shrinkingBall_cubic_tendsto_zero` (bad balls, freezing, Prop. good and the flat lemma). -/
-theorem transport_equation {a : (Fin m → ℝ) × (Fin m → ℝ) → ℝ} (ha : IsTransportSymbol a) :
-    ∫ z, poissonBracket (qForm fun x => (Hy.g x).inv) a z ∂Hy.μ = 0 := by
-  obtain ⟨cubic, S₁, S₂, ⟨X₁⟩, ⟨X₂⟩, hlim, hdiff⟩ := Hy.two_variations a ha
-  have h₁ := S₁.shrinkingBall_cubic_tendsto_zero X₁
-  have h₂ := S₂.shrinkingBall_cubic_tendsto_zero X₂
-  have h0 : Tendsto cubic atTop (𝓝 0) := by
-    have := hdiff.add (h₁.sub h₂)
-    simp only [sub_zero, add_zero, sub_add_cancel] at this
-    exact this
-  have := tendsto_nhds_unique hlim h0
-  linarith
-
-/-- **Theorem 1, `(M2)`, stress side**: `μ`-almost every covector is null, and the null-dust stress
-`¼ ξ_α ξ_β` is symmetric, `g⁻¹`-trace-free and satisfies the dominant energy condition; the
-integrated stress paired with future causal fields is nonnegative. -/
-theorem stress_form :
-    (∀ᵐ z ∂Hy.μ, (∀ α β, effStress z.2 α β = effStress z.2 β α) ∧
-      ∑ α, ∑ β, (Hy.g z.1).inv α β * effStress z.2 α β = 0 ∧
-      ∀ v w, IsFutureCausal (Hy.g z.1) v → IsFutureCausal (Hy.g z.1) w →
-        0 ≤ ∑ α, ∑ β, effStress z.2 α β * v α * w β) ∧
-    ∀ v w : (Fin m → ℝ) → (Fin m → ℝ), (∀ x, IsFutureCausal (Hy.g x) (v x)) →
-      (∀ x, IsFutureCausal (Hy.g x) (w x)) →
-      0 ≤ ∫ z, ∑ α, ∑ β, effStress z.2 α β * v z.1 α * w z.1 β ∂Hy.μ :=
-  ⟨by filter_upwards [Hy.null_support] with z hz; exact nullDust_stress _ hz,
-    fun v w hv hw => stress_dominant_integral Hy.g Hy.μ Hy.null_support v w hv hw⟩
-
-end HarmonicMicrolocalHypothesis
 
 end Main
 
@@ -715,7 +646,8 @@ lemma rayMeasure_finite_compact (K : Set ((Fin 4 → ℝ) × (Fin 4 → ℝ))) (
 /-- **`∫ {q_η, a} dμ = 0` along the null ray**: the bracket is `2 d/dt a(γ(t))`, whose integral
 vanishes because `a` has compact support in `x`. -/
 theorem rayMeasure_bracket_zero {a : (Fin 4 → ℝ) × (Fin 4 → ℝ) → ℝ} (ha : IsTransportSymbol a) :
-    ∫ z, poissonBracket (qForm fun _ => (bmat : Mat 4)) a z ∂rayMeasure = 0 := by
+    Integrable (poissonBracket (qForm fun _ => (bmat : Mat 4)) a) rayMeasure ∧
+      (∫ z, poissonBracket (qForm fun _ => (bmat : Mat 4)) a z ∂rayMeasure) = 0 := by
   have hopen : IsOpen {z : (Fin 4 → ℝ) × (Fin 4 → ℝ) | z.2 ≠ 0} :=
     isOpen_ne_fun continuous_snd continuous_const
   have hmem : ∀ t, rayCurve t ∈ {z : (Fin 4 → ℝ) × (Fin 4 → ℝ) | z.2 ≠ 0} :=
@@ -759,30 +691,18 @@ theorem rayMeasure_bracket_zero {a : (Fin 4 → ℝ) × (Fin 4 → ℝ) → ℝ}
   have hfi : Integrable fun t => a (rayCurve t) := hfc.integrable_of_hasCompactSupport
     (HasCompactSupport.intro (isCompact_closedBall 0 T) hzero)
   have hFTC := integral_eq_zero_of_hasDerivAt_of_integrable hderiv hf'i hfi
-  rw [rayMeasure, integral_map continuous_rayCurve.aemeasurable
-    (measurable_poissonBracket _ _).aestronglyMeasurable]
   have hpt : ∀ t, poissonBracket (qForm fun _ => (bmat : Mat 4)) a (rayCurve t) = 2 * f' t :=
     fun t => by
       rw [poissonBracket_qForm_const (fun a c => bmat_symM a c)]
       rfl
+  have hi : Integrable (poissonBracket (qForm fun _ => (bmat : Mat 4)) a) rayMeasure := by
+    rw [rayMeasure, integrable_map_measure (measurable_poissonBracket _ _).aestronglyMeasurable
+      continuous_rayCurve.aemeasurable]
+    exact (hf'i.const_mul 2).congr (Eventually.of_forall fun t => (hpt t).symm)
+  refine ⟨hi,?_⟩
+  rw [rayMeasure, integral_map continuous_rayCurve.aemeasurable hi.aestronglyMeasurable]
   simp only [hpt]
   rw [integral_const_mul, hFTC, mul_zero]
-
-/-- **The null-dust witness of Theorem 1**: Minkowski space, the null-ray measure, and for every
-transport symbol the trivially vanishing cubic split into two copies of `witnessBallData`. -/
-def nullDustHypothesis : HarmonicMicrolocalHypothesis 4 4 6 where
-  g := fun _ => minkowskiMetric
-  inv_smooth := contDiff_const
-  μ := rayMeasure
-  finite_compact := rayMeasure_finite_compact
-  euclid_unit := rayMeasure_snd.mono fun z hz => by rw [hz]; exact xiHat_euclid
-  null_support := rayMeasure_snd.mono fun z hz => by rw [hz]; exact qb_g_xiHat
-  two_variations := fun a ha => ⟨fun _ => 0, witnessBallData, witnessBallData,
-    ⟨witnessExtraction⟩, ⟨witnessExtraction⟩, by
-      have h := rayMeasure_bracket_zero ha
-      rw [show (qForm fun x => ((fun _ => (minkowskiMetric : LorentzMetric 4)) x).inv)
-        = qForm fun _ => (bmat : Mat 4) from rfl, h, mul_zero]
-      exact tendsto_const_nhds, by simp⟩
 
 /-- A nonzero transport symbol: `a(x, ξ) = χ(x) ξ₀` with a bump `χ`. -/
 theorem exists_transport_symbol :
@@ -797,23 +717,18 @@ theorem exists_transport_symbol :
     simp [this]
   · simp [χ.one_of_mem_closedBall (Metric.mem_closedBall_self zero_le_one)]
 
-/-- **`HarmonicMicrolocalHypothesis` is satisfiable by a genuine null dust**: the null-ray measure
-is nonzero, every covector in its support is the null covector `ξ̂` with `T₀₀ = ¼ ξ̂₀² = 1/8 > 0`,
-and `transport_equation` holds for it (here also checked directly). -/
-theorem exists_null_dust_witness :
-    ∃ Hy : HarmonicMicrolocalHypothesis 4 4 6, Hy.μ ≠ 0 ∧
-      (∀ᵐ z ∂Hy.μ, qb_g (Hy.g z.1) z.2 = 0 ∧ effStress z.2 0 0 = 1 / 8) ∧
-      ∀ a, IsTransportSymbol a → ∫ z, poissonBracket (qForm fun x => (Hy.g x).inv) a z ∂Hy.μ = 0 := by
-  refine ⟨nullDustHypothesis, ?_, ?_, fun a ha => nullDustHypothesis.transport_equation ha⟩
+/-- The ray measure is nonzero and its time-time stress component
+is strictly positive almost everywhere. -/
+theorem rayMeasure_positive :
+    rayMeasure ≠ 0 ∧ ∀ᵐ z ∂rayMeasure, qb_g minkowskiMetric z.2 = 0 ∧
+      physStress z.2 0 0 = 1 / 2 := by
+  constructor
   · show Measure.map rayCurve volume ≠ 0
     rw [Measure.map_ne_zero_iff continuous_rayCurve.aemeasurable]
     exact NeZero.ne volume
   · filter_upwards [rayMeasure_snd] with z hz
-    refine ⟨by rw [hz]; exact qb_g_xiHat, ?_⟩
-    rw [hz, effStress, xiHat_zero]
-    have := sqrt_two_inv_sq
-    rw [sq] at this
-    rw [mul_assoc, this]; norm_num
+    rw [hz, physStress, xiHat_zero, ← sq, sqrt_two_inv_sq]
+    exact ⟨qb_g_xiHat,rfl⟩
 
 end Witness
 

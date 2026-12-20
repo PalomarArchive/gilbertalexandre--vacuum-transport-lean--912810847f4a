@@ -7,8 +7,8 @@ public import VacuumTransport.CotangentAndMain
 /-!
 # Symmetrized defect symbols, the coordinate Einstein functional and genuine transport symbols
 
-This file repairs the statement-fidelity findings `[C1]`, `[C2]`, `[C5]`, `[M2]`, `[M4]` and
-Palomar finding 3 of the blind reviews of the gauge-free route, without editing any existing file.
+The symmetric-tensor identities here apply to abstract fields. The local vacuum-sequence
+construction is developed in `VacuumSequence`.
 
 ## `[C1]` / Palomar 3: the symmetric-tensor kernel of `P_b(ξ)`
 
@@ -33,11 +33,9 @@ symmetric tensors: the pure-gauge polarization `U = e₁ ⊙ e₂` at `ξ = e₁
 ## `[C2]` / `[M4]`: the coordinate Einstein functional and the coordinate `(M6)`
 
 * `coordEinsteinFunc g v = ∫ G^{ab}(g) v_ab j_g dx` from `RicF`, and
-  `coordEinsteinFunc_minkowski_eq_zero`; **`gaugeFree_stress_from_einstein`**: when the abstract
-  degree-two limit is identified with this functional, the stress identity holds with the
-  coordinate Einstein tensor; `planeWave_defectStress_ne_coordEinstein`: for the Minkowski plane
-  wave the identification is false (`½∫|χ|² > 0 = ∫ G(η) v`), so it is a genuine hypothesis
-  (it is the content of the exact vacuum equation of the sequence);
+  `coordEinsteinFunc_minkowski_eq_zero`. The example `planeWave_defectStress_ne_coordEinstein`
+  shows that the abstract defect stress need not be an Einstein tensor. For the Minkowski plane
+  wave it is positive on a test where the Einstein functional vanishes.
 * **`firstVar_remainder_uniform_V`**: the coordinate first-variation remainder with a constant and a
   neighbourhood of `H = 0` independent of the test direction `V`, linear in `|V|₁`;
 * **`coord_vacuum_divergence_form_M6`**: for `g_i = g + h` of class `C²`, the coordinate vacuum
@@ -48,18 +46,13 @@ symmetric tensors: the pure-gauge polarization `U = e₁ ⊙ e₂` at `ξ = e₁
 
 ## `[C5]` / `[M2]`: exact transport with a genuine principal symbol
 
-* `GaugeFreeTransportExact`: a `SymGaugeFreeData` package together with a genuine transport symbol
-  `a` (smooth off the zero section, `1`-homogeneous, odd, compactly supported in `x`), an `(M8)`
-  expansion and the principal-symbol limit; the bracket `{q_g, a}` is **computed** from `a` and the
-  metric derivatives (`exactBracket`), its integrability is **proved** (`integrable_exactBracket`),
-  and **`GaugeFreeTransportExact.vacuum_transport`** gives `∫ {q_g, a} dμ_phys = 0` from the
-  vanishing cubic;
+* `exactBracket` computes the bracket of a genuine transport symbol from its derivatives and
+  those of the metric. `integrable_exactBracket` proves its integrability.
 * **`planeWave_null_transport_witness`**: on the symmetrized Minkowski plane wave
   `χ = θ + θ ∘ swap`, the nonzero symbol `a = φ(x)(ξ₀ + ξ₁)` has `{q_η, a}(x₀, ±ω₀) = 8 ≠ 0` on
   `supp μ_phys` and `∫ {q_η, a} dμ_phys = 0` (swap-oddness);
-* **`planeWave_bad_symbol_transport_fails`** (Codex's contrast): for `a = ρ(x) x⁰ ξ₀`,
-  `∫ {q_η, a} dμ_phys = −½∫|χ|² ≠ 0`, so no exact-transport package with this symbol and vanishing
-  cubic exists for the (non-vacuum) plane wave.
+* **`planeWave_bad_symbol_transport_fails`** gives `∫ {q_η, a} dμ_phys = −½∫|χ|² ≠ 0` for
+  `a = ρ(x) x⁰ ξ₀`, a check that the abstract fields can violate transport.
 
 ## Not repaired here
 
@@ -595,15 +588,9 @@ lemma Pform_g_symPart_eq (b : LorentzMetric m) (ξ : Cov m) (P Q : FI m) :
       ∑ α, ∑ β, ξ α * ξ β * symCoefB b α β P Q :=
   Pform_g_eq_sum_BformI b ξ _ _
 
-/-- **The gauge-free data of Section 2 with the symmetric-tensor `(M6)`.** As `GaugeFreeData`,
-except that
-
-* the coefficients `Ck` approximate the **symmetrized** coefficients `symCoefB`
-  (`C^{αβ}(Π_sym E_P, Π_sym E_Q)`), so that the paired `(M6)` field `m6` tests the equation only
-  against symmetric arrays (the manuscript's basis), and
-* the limit of the degree-two first variation is the abstract **defect stress** `defectStress`;
-  its identification with the coordinate Einstein functional `coordEinsteinFunc` is a separate
-  hypothesis (`gaugeFree_stress_from_einstein`), not built into the data. -/
+/-- An analytic interface for matrix defect extraction with symmetric-tensor `(M6)` and
+local uniform coefficient convergence. The `first_var` limit is an abstract stress. Its
+geometric interpretation requires constructing the fields from the same vacuum metrics. -/
 structure SymGaugeFreeData (m : ℕ) [NeZero m] where
   g : Rm m → LorentzMetric m
   inv_cont : Continuous fun x => (g x).inv
@@ -616,8 +603,9 @@ structure SymGaugeFreeData (m : ℕ) [NeZero m] where
   dh_bdd : ∀ P α, ∃ C, ∀ k, ‖((dS (h k P) α).toLp 2 : L2 m)‖ ≤ C
   Ck : ℕ → Rm m → Fin m → Fin m → FI m → FI m → ℝ
   Ck_cont : ∀ k α β P Q, Continuous fun x => Ck k x α β P Q
-  Ck_unif : ∃ δ : ℕ → ℝ, Tendsto δ atTop (𝓝 0) ∧
-    ∀ k x α β P Q, |Ck k x α β P Q - symCoefB (g x) α β P Q| ≤ δ k
+  Ck_unif : ∀ K : Set (Rm m), IsCompact K → ∃ δ : ℕ → ℝ, Tendsto δ atTop (𝓝 0) ∧
+    (∀ k, 0 ≤ δ k) ∧ ∀ k x, x ∈ K → ∀ α β P Q,
+      |Ck k x α β P Q - symCoefB (g x) α β P Q| ≤ δ k
   m6 : ∀ χ σ : Rm m → ℝ, ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) χ → HasCompactSupport χ →
     Continuous σ → (∀ x, 0 ≤ σ x ∧ σ x ≤ 1) → ∀ P Q',
       Tendsto (fun k => ∑ Q, ∑ α, ∑ β, sf ((dS (h k Q) β).toLp 2) ((dS (h k Q') α).toLp 2)
@@ -774,7 +762,7 @@ theorem ae_Psym_mul_D : ∀ᵐ z ∂H.MD.τ, H.Psym z * H.MD.D z = 0 := by
       tendsto_finsetSum _ fun Q _ => tendsto_finsetSum _ fun α _ => tendsto_finsetSum _
         fun β _ => H.tendsto_sf_dS Q Q' α β (hψC α β Q) (hψCs α β Q) hσc
     have hm6 := (H.m6 χ σ hχ hχs hσ hσ01 P Q').comp H.MD.mono.tendsto_atTop
-    obtain ⟨δ, hδ, hδle⟩ := H.Ck_unif
+    obtain ⟨δ, hδ, hδ₀, hδle⟩ := H.Ck_unif _ hχs
     obtain ⟨Mχ, hMχ⟩ := hχ.continuous.bounded_above_of_compact_support hχs
     have hrep : Tendsto (fun k => ∑ Q, ∑ α, ∑ β,
         (sf (u Q β k) (u Q' α k) (fun x => ((χ x * H.Ck (H.MD.φ k) x α β P Q : ℝ) : ℂ)) σc -
@@ -794,8 +782,11 @@ theorem ae_Psym_mul_D : ∀ᵐ z ∂H.MD.τ, H.Psym z * H.MD.D z = 0 := by
             (fun k x => by
               simp only [ψC]
               rw [← Complex.ofReal_sub, Complex.norm_real, Real.norm_eq_abs, ← mul_sub, abs_mul]
-              exact mul_le_mul (by simpa [Real.norm_eq_abs] using hMχ x) (hδle _ x α β P Q)
-                (abs_nonneg _) ((norm_nonneg _).trans (hMχ x))) hσc
+              by_cases hx : x ∈ tsupport χ
+              · exact mul_le_mul (by simpa [Real.norm_eq_abs] using hMχ x) (hδle _ x hx α β P Q)
+                  (abs_nonneg _) ((norm_nonneg _).trans (hMχ x))
+              · rw [image_eq_zero_of_notMem_tsupport hx, abs_zero, zero_mul]
+                exact mul_nonneg ((norm_nonneg _).trans (hMχ x)) (hδ₀ _)) hσc
       simpa using this
     have hzero : Tendsto (fun k => ∑ Q, ∑ α, ∑ β, sf (u Q β k) (u Q' α k) (ψC α β Q) σc) atTop
         (𝓝 0) := by
@@ -954,10 +945,39 @@ theorem muPhys_lt_top (R : ℝ) : H.muPhys {z | ‖z.1‖ ≤ R} < ⊤ := by
 
 /-! #### The stress identity for the defect stress -/
 
+theorem physical_integrable {f : Xs m → ℝ} (hf : Continuous f)
+    {K : Set (Rm m)} (hK : IsCompact K) (h : ∀ z : Xs m, z.1 ∉ K → f z = 0) :
+    Integrable f H.muPhys := by
+  obtain ⟨R,hR⟩ := hK.isBounded.subset_closedBall (0 : Rm m)
+  let T := K ×ˢ (Set.univ : Set (Sph m))
+  have ht : IsCompact T := hK.prod isCompact_univ
+  have hT : H.muPhys T < ⊤ :=
+    lt_of_le_of_lt (measure_mono fun z hz => by
+      simpa only [Set.mem_ofPred_eq, Metric.mem_closedBall, dist_zero_right] using hR hz.1)
+        (H.muPhys_lt_top R)
+  obtain ⟨C,hC⟩ := ht.exists_bound_of_continuousOn hf.continuousOn
+  have hint : IntegrableOn f T H.muPhys :=
+    IntegrableOn.of_bound hT hf.aestronglyMeasurable C
+      ((ae_restrict_iff' ht.measurableSet).mpr (Eventually.of_forall fun z hz => hC z hz))
+  exact hint.integrable_of_forall_notMem_eq_zero fun z hz => h z fun h' => hz ⟨h',Set.mem_univ _⟩
+
+theorem integrable_contraction {v : Rm m → Mat m} (hv : Continuous v)
+    (hc : HasCompactSupport v) :
+    Integrable (fun z => -dqMetric_g (H.g z.1) (v z.1) (cv (z.2 : Rm m))) H.muPhys := by
+  refine H.physical_integrable ?_ hc fun z hz => ?_
+  · have hinv : Continuous fun z : Xs m => (H.g z.1).inv :=
+      H.inv_cont.comp continuous_fst
+    have hξ : Continuous fun z : Xs m => cv (z.2 : Rm m) :=
+      continuous_pi fun a => (EuclideanSpace.proj (𝕜 := ℝ) a).continuous.comp
+        (continuous_subtype_val.comp continuous_snd)
+    simp only [dqMetric_g, bdot_g, bdotI, contr_g, contrI]
+    fun_prop
+  · simp [image_eq_zero_of_notMem_tsupport hz, dqMetric_g, bdot_g, bdotI, contr_g, contrI]
+
 /-- **The stress identity for the defect stress** (`[C1]`/`[C2]`-repaired Proposition 5):
 `defectStress v = ∫ ξ^a ξ^b v_{ab} dμ_phys` (`ξ^aξ^b v_{ab} = −d_gq_g[v]`), with the exact factor
 `¼ j_g`, for every continuous compactly supported symmetric `v`, under the symmetric-tensor
-kernel. The identification with `∫ G^{ab}(g) v_{ab} dV_g` is `gaugeFree_stress_from_einstein`. -/
+kernel. -/
 theorem defectStress_identity {v : Rm m → Mat m} (hv : Continuous v) (hvs : HasCompactSupport v)
     (hvsym : ∀ x, IsSymmM (v x)) :
     H.defectStress v = ∫ z, -dqMetric_g (H.g z.1) (v z.1) (cv (z.2 : Rm m)) ∂H.muPhys := by
@@ -1077,9 +1097,9 @@ def _root_.VacuumTransport.Microlocal.GaugeFreeData.toSym (H : GaugeFreeData m) 
   Ck_cont k α β P Q := continuous_const.mul ((((H.Ck_cont k α β P Q).add
     (H.Ck_cont k α β P Q.swap)).add (H.Ck_cont k α β P.swap Q)).add
       (H.Ck_cont k α β P.swap Q.swap))
-  Ck_unif := by
+  Ck_unif _ _ := by
     obtain ⟨δ, hδ, hle⟩ := H.Ck_unif
-    refine ⟨δ, hδ, fun k x α β P Q => ?_⟩
+    refine ⟨δ, hδ, fun k => (abs_nonneg _).trans (hle k 0 0 0 (0, 0) (0, 0)), fun k x _ α β P Q => ?_⟩
     rw [symCoefB_eq]
     have h1 := hle k x α β P Q
     have h2 := hle k x α β P Q.swap
@@ -1127,7 +1147,7 @@ def _root_.VacuumTransport.Microlocal.GaugeFreeData.toSym (H : GaugeFreeData m) 
     have hlim := ((hS P).add (hS P.swap)).const_mul (1 / 2 : ℂ)
     rw [add_zero, mul_zero] at hlim
     exact hlim.congr fun k => (e k).symm
-  defectStress := H.einstein
+  defectStress := H.defectStress
   first_var := H.first_var
 
 @[simp] lemma _root_.VacuumTransport.Microlocal.GaugeFreeData.toSym_g (H : GaugeFreeData m) :
@@ -1142,27 +1162,6 @@ lemma _root_.VacuumTransport.Microlocal.GaugeFreeData.toSym_muPhys (H : GaugeFre
     H.toSym.muPhys = H.muPhys := rfl
 
 end SymGaugeFreeData
-
-/-! #### `[C2]`/`[M4]`: the bridge to the coordinate Einstein functional -/
-
-/-- **`gaugeFree_stress_from_einstein`** (Proposition 5, `[C2]`/`[M4]`-repaired). Let `H` be
-symmetric-tensor gauge-free data and `gm` a coordinate metric field. If the defect stress of `H`
-(the limit of the degree-two first variation) equals the **literal** coordinate Einstein
-functional `∫ G^{ab}(gm) v_{ab} dV_{gm}` on the test `v` — the identity supplied, in the
-manuscript, by the vacuum equation `S'_{g+h}[v] = 0` together with the first-variation formula
-`S'_g[v] = −∫ G^{ab}v_{ab} dV_g` — then the Einstein functional is the null-dust integral
-`∫ G^{ab} v_{ab} dV = ∫ ξ^aξ^b v_{ab} dμ_phys` with the exact `μ_phys = ¼ j_g tr_phys M`.
-
-The hypothesis `hEin` is genuinely restrictive: for the exactly Minkowskian plane wave the defect
-stress is positive while `G(η) = 0` (`planeWave_defectStress_ne_coordEinstein`), so that witness
-exhibits defect extraction and `defectStress`, not a nonzero Einstein tensor. -/
-theorem gaugeFree_stress_from_einstein (H : SymGaugeFreeData m) (gm : (Fin m → ℝ) → Mat m)
-    {v : Rm m → Mat m} (hv : Continuous v) (hvs : HasCompactSupport v)
-    (hvsym : ∀ x, IsSymmM (v x))
-    (hEin : H.defectStress v = coordEinsteinFunc gm (fun x => v (WithLp.toLp 2 x))) :
-    coordEinsteinFunc gm (fun x => v (WithLp.toLp 2 x)) =
-      ∫ z, -dqMetric_g (H.g z.1) (v z.1) (cv (z.2 : Rm m)) ∂H.muPhys := by
-  rw [← hEin]; exact H.defectStress_identity hv hvs hvsym
 
 /-- `−d_bq_b(ξ)[v] = v(ξ♯, ξ♯) = ξ^a ξ^b v_{ab}`: the integrand of the stress identity is the
 null-dust contraction. -/
@@ -1191,9 +1190,7 @@ lemma pwCut_mul_normSq (x : Rm 4) : pwCut x * ‖pwBump x‖ ^ 2 = ‖pwBump x�
 
 /-- **`planeWave_defectStress_ne_coordEinstein`** (`[C2]`): for the exactly Minkowskian plane
 wave (`χ = pwBump`) and the trace test `v = θ · 1` (`θ = 1` on `supp χ`), the defect stress is
-`½ ∫ |χ|² > 0`, while the coordinate Einstein functional of the limit metric `η` vanishes. So the
-plane wave is a witness for defect extraction and the defect stress, and **not** for a nonzero
-Einstein tensor; it does not satisfy the hypothesis of `gaugeFree_stress_from_einstein`. -/
+`½ ∫ |χ|² > 0`, while the coordinate Einstein functional of the limit metric `η` vanishes. -/
 theorem planeWave_defectStress_ne_coordEinstein :
     (planeWaveData pwBump).toSym.defectStress (fun x => pwCut x • (1 : Mat 4))
         = 1 / 2 * ∫ x, ‖pwBump x‖ ^ 2 ∧
@@ -1206,7 +1203,7 @@ theorem planeWave_defectStress_ne_coordEinstein :
   have h := planeWave_stress pwBump (fun x => pwCut x) pwCut.continuous pwCut.hasCompactSupport
   have hval : (planeWaveData pwBump).toSym.defectStress (fun x => pwCut x • (1 : Mat 4))
       = 1 / 2 * ∫ x, ‖pwBump x‖ ^ 2 := by
-    show (planeWaveData pwBump).einstein _ = _
+    show (planeWaveData pwBump).defectStress _ = _
     rw [h.1, h.2]
     simp only [pwCut_mul_normSq]
   have hpos : 0 < (planeWaveData pwBump).toSym.defectStress (fun x => pwCut x • (1 : Mat 4)) := by
@@ -1337,10 +1334,15 @@ theorem integrable_exactBracket (H : SymGaugeFreeData m)
   exact hon.integrable_of_forall_notMem_eq_zero fun z hz =>
     exactBracket_eq_zero hR (lt_of_not_ge hz)
 
-/-- **The `τ`-trace identity** for arbitrary bracket data: under the symmetric-tensor kernel,
+/-- **The `τ`-trace identity** for an integrable bracket. The symmetric kernel gives
+integrability of the matrix trace and
 `½ ∫ Re tr({𝐏_sym, a} D) dτ = −∫ {q_g, a} dμ_phys`. -/
 theorem integral_trace_bracket_sym (H : SymGaugeFreeData m) (ax aξ : Xs m → Cov m)
-    (gx : Rm m → Fin m → Mat m) (hgx : ∀ x k, IsSymmM (gx x k)) :
+    (gx : Rm m → Fin m → Mat m) (hgx : ∀ x k, IsSymmM (gx x k))
+    (hi : Integrable (fun z : Xs m => bracketQ (H.g z.1) (cv (z.2 : Rm m))
+      (ax z) (aξ z) (gx z.1)) H.muPhys) :
+    Integrable (fun z => (symCoefMat (bracketForm (H.g z.1) (cv (z.2 : Rm m))
+      (ax z) (aξ z) (gx z.1)) * H.MD.D z).trace.re) H.MD.τ ∧
     (∫ z, (symCoefMat (bracketForm (H.g z.1) (cv (z.2 : Rm m)) (ax z) (aξ z) (gx z.1)) *
       H.MD.D z).trace.re ∂H.MD.τ) / 2 =
       -∫ z, bracketQ (H.g z.1) (cv (z.2 : Rm m)) (ax z) (aξ z) (gx z.1) ∂H.muPhys := by
@@ -1357,66 +1359,20 @@ theorem integral_trace_bracket_sym (H : SymGaugeFreeData m) (ax aξ : Xs m → C
       ring
     · simp only [SymGaugeFreeData.physDensity,
         Set.indicator_of_notMem (show z ∉ H.cone from hq), Complex.zero_re, zero_div, zero_mul]
+  constructor
+  · have hL := (integrable_withDensity_iff_integrable_smul'
+      H.measurable_physDensity.ennreal_ofReal
+      (Eventually.of_forall fun _ => ENNReal.ofReal_lt_top)).mp hi
+    refine (hL.const_mul (-2 : ℝ)).congr ?_
+    filter_upwards [H.ae_physDensity_nonneg, hpt] with z hz he
+    simp only [ENNReal.toReal_ofReal hz, smul_eq_mul] at *
+    linear_combination -2 * he
   rw [← integral_div, integral_congr_ae hpt, ← integral_neg, SymGaugeFreeData.muPhys,
     integral_withDensity_eq_integral_toReal_smul H.measurable_physDensity.ennreal_ofReal
       (Eventually.of_forall fun _ => ENNReal.ofReal_lt_top)]
   refine integral_congr_ae ?_
   filter_upwards [H.ae_physDensity_nonneg] with z hz
   simp only [ENNReal.toReal_ofReal hz, smul_eq_mul, mul_neg]
-
-/-- **Gauge-free vacuum transport with a genuine symbol** (`[C5]`, `[M2]`): symmetric-tensor
-gauge-free data whose limit metric is `C¹` (so `∂_k g` is the actual derivative), a genuine
-transport symbol `a` (all derivatives derived from `a`), the `(M8)` expansion, and the
-principal-symbol limit `⟨[L_g, 𝒜] h, h⟩ → ∫ Re tr({𝐏_sym, a} D) dτ`. -/
-structure GaugeFreeTransportExact (m : ℕ) [NeZero m] where
-  data : SymGaugeFreeData m
-  mat_C1 : ∀ a c, ContDiff ℝ 1 fun y => (data.g y).mat a c
-  a : Rm m × Rm m → ℝ
-  ha : IsExactTransportSymbol a
-  N : ℕ
-  exp : M8Expansion (volume : Measure (Rm m)) (Fin N)
-  comm_limit : Tendsto (fun k => exp.comm (data.MD.φ k)) atTop
-    (𝓝 (∫ z, (symCoefMat (bracketForm (data.g z.1) (cv (z.2 : Rm m)) (symAx a z) (symAξ a z)
-      (metricDeriv data.g z.1)) * data.MD.D z).trace.re ∂data.MD.τ))
-
-namespace GaugeFreeTransportExact
-
-variable (V : GaugeFreeTransportExact m)
-
-/-- The bracket `{q_g, a}` is integrable against `μ_phys` (proved, not assumed). -/
-theorem integrable_bracket : Integrable (exactBracket V.data.g V.a) V.data.muPhys :=
-  integrable_exactBracket V.data V.mat_C1 V.ha
-
-/-- **The defect limit**: `½⟨[L_g, 𝒜] h, h⟩ → −∫ {q_g, a} dμ_phys`. -/
-theorem transport_limit : Tendsto (fun k => V.exp.comm (V.data.MD.φ k) / 2) atTop
-    (𝓝 (-∫ z, exactBracket V.data.g V.a z ∂V.data.muPhys)) := by
-  have h := integral_trace_bracket_sym V.data (symAx V.a) (symAξ V.a) (metricDeriv V.data.g)
-    (metricDeriv_isSymm V.data.g)
-  simp only [exactBracket]
-  rw [← h]
-  exact V.comm_limit.div_const 2
-
-/-- **Both identities of `(M2)`** for the symmetric-tensor data and a genuine symbol, once the
-cubic of `(M8)` vanishes: `defectStress v = ∫ ξ^aξ^b v_{ab} dμ_phys` and
-`∫ {q_g, a} dμ_phys = 0`, where the bracket is integrable, so the vanishing is a genuine
-Lebesgue integral identity. -/
-theorem vacuum_transport (hcubic : Tendsto V.exp.cubic atTop (𝓝 0)) :
-    (∀ v : Rm m → Mat m, Continuous v → HasCompactSupport v → (∀ x, IsSymmM (v x)) →
-      V.data.defectStress v = ∫ z, -dqMetric_g (V.data.g z.1) (v z.1) (cv (z.2 : Rm m))
-        ∂V.data.muPhys) ∧
-    Integrable (exactBracket V.data.g V.a) V.data.muPhys ∧
-    ∫ z, exactBracket V.data.g V.a z ∂V.data.muPhys = 0 := by
-  refine ⟨fun v hv hvs hvsym => V.data.defectStress_identity hv hvs hvsym,
-    V.integrable_bracket, ?_⟩
-  have h1 := V.exp.m8.comp V.data.MD.mono.tendsto_atTop
-  have h2 := (hcubic.comp V.data.MD.mono.tendsto_atTop).div_const 2
-  have h3 := h1.sub h2
-  simp only [zero_div, sub_zero] at h3
-  have h4 := tendsto_nhds_unique V.transport_limit (h3.congr fun k => by
-    simp only [Function.comp_apply]; ring)
-  linarith
-
-end GaugeFreeTransportExact
 
 end ExactTransport
 
@@ -1801,8 +1757,7 @@ theorem integral_exactBracket_aBad :
     - fderiv ℝ fBad x (EuclideanSpace.single 0 1)) fun z hz => exactBracket_aBad hz]
   simp only [bad_integrand, integral_neg, integral_const_mul]
 
-/-- **`planeWave_null_transport_witness`** (`[C5]`): a `GaugeFreeTransportExact` package on the
-`[C1]`-repaired Minkowski plane wave (`χ = θ + θ ∘ swap`, `ω₀ = (1, 1, 0, 0)/√2`) with the
+/-- The symmetrized Minkowski plane wave (`χ = θ + θ ∘ swap`, `ω₀ = (1, 1, 0, 0)/√2`) with the
 **genuine nonzero** symbol `a(x, ξ) = φ(x)(ξ₀ + ξ₁)`:
 
 * `μ_phys = ¼ |χ|² dx ⊗ (δ_{ω₀} + δ_{−ω₀}) ≠ 0`;
@@ -1811,38 +1766,17 @@ theorem integral_exactBracket_aBad :
   `supp μ_phys`);
 * `{q_η, a}` is integrable against `μ_phys` and `∫ {q_η, a} dμ_phys = 0` (swap-oddness of
   `∂_{ω₀♯}φ` against the swap-even `|χ|²`).
-
-The `(M8)` package is the trivial one (`𝒜 = 0` on the field side); the principal-symbol limit is
-then exactly the vanishing integral. -/
+-/
 theorem planeWave_null_transport_witness :
-    ∃ V : GaugeFreeTransportExact 4,
-      V.data = pwSymData ∧ V.a = aGood ∧
-      V.data.muPhys = (1 / 2 : ℝ≥0∞) • pwRef pwSym ∧ V.data.muPhys Set.univ ≠ 0 ∧
+      pwSymData.muPhys = (1 / 2 : ℝ≥0∞) • pwRef pwSym ∧ pwSymData.muPhys Set.univ ≠ 0 ∧
       pwSym x0pt ≠ 0 ∧ aGood (x0pt, (om0 : Rm 4)) ≠ 0 ∧ symAx aGood (x0pt, om0) ≠ 0 ∧
       symAξ aGood (x0pt, om0) ≠ 0 ∧
-      exactBracket V.data.g V.a (x0pt, om0) = 8 ∧
-      exactBracket V.data.g V.a (x0pt, om0') = 8 ∧
-      Integrable (exactBracket V.data.g V.a) V.data.muPhys ∧
-      ∫ z, exactBracket V.data.g V.a z ∂V.data.muPhys = 0 := by
-  have htr : ∫ z, (symCoefMat (bracketForm (pwSymData.g z.1) (cv (z.2 : Rm 4)) (symAx aGood z)
-      (symAξ aGood z) (metricDeriv pwSymData.g z.1)) * pwSymData.MD.D z).trace.re
-      ∂pwSymData.MD.τ = 0 := by
-    have h := integral_trace_bracket_sym pwSymData (symAx aGood) (symAξ aGood)
-      (metricDeriv pwSymData.g) (metricDeriv_isSymm pwSymData.g)
-    have h0 := integral_exactBracket_aGood
-    simp only [exactBracket] at h0
-    rw [h0, neg_zero] at h
-    linarith
-  let V : GaugeFreeTransportExact 4 :=
-    { data := pwSymData
-      mat_C1 := pwSymData_C1
-      a := aGood
-      ha := isExactTransportSymbol_aGood
-      N := 1
-      exp := witnessExp
-      comm_limit := by rw [htr]; exact tendsto_const_nhds }
+      exactBracket pwSymData.g aGood (x0pt, om0) = 8 ∧
+      exactBracket pwSymData.g aGood (x0pt, om0') = 8 ∧
+      Integrable (exactBracket pwSymData.g aGood) pwSymData.muPhys ∧
+      ∫ z, exactBracket pwSymData.g aGood z ∂pwSymData.muPhys = 0 := by
   have hb : ∀ z : Xs 4, z.1 = x0pt → (z.2 = om0 ∨ z.2 = om0') →
-      exactBracket V.data.g V.a z = 8 := fun z h1 h2 => by
+      exactBracket pwSymData.g aGood z = 8 := fun z h1 h2 => by
     show exactBracket (fun _ => (minkowskiMetric : LorentzMetric 4)) aGood z = 8
     rw [exactBracket_aGood h2, h1, fderiv_phiS_x0pt, fderiv_phiS_x0pt, dL_x0pt, dL_single0,
       dL_single1]
@@ -1856,8 +1790,9 @@ theorem planeWave_null_transport_witness :
     have : ‖xi0‖ ≠ 0 := by
       intro h; have := norm_xi0_sq; rw [h] at this; norm_num at this
     positivity
-  refine ⟨V, rfl, rfl, pwSymData_muPhys, ?_, by rw [pwSym_x0pt]; norm_num, ?_, ?_, ?_,
-    hb _ rfl (Or.inl rfl), hb _ rfl (Or.inr rfl), V.integrable_bracket,
+  refine ⟨pwSymData_muPhys, ?_, by rw [pwSym_x0pt]; norm_num, ?_, ?_, ?_,
+    hb _ rfl (Or.inl rfl), hb _ rfl (Or.inr rfl),
+    integrable_exactBracket pwSymData pwSymData_C1 isExactTransportSymbol_aGood,
     integral_exactBracket_aGood⟩
   · exact muPhys_planeWave_ne_zero pwSym pwSym_ne_zero
   · show phiS x0pt * ellL (om0 : Rm 4) ≠ 0
@@ -1874,27 +1809,18 @@ theorem planeWave_null_transport_witness :
       (x0pt, om0) from rfl, symAξ_prod hdiff, phiS_x0pt] at this
     simp [ellL] at this
 
-/-- **`planeWave_bad_symbol_transport_fails`** (`[C5]`, Codex's contrast): for the legitimate
-transport symbol `a(x, ξ) = ρ(x) x⁰ ξ₀` (`ρ = 1` near `supp χ`) the bracket is integrable and
-`∫ {q_η, a} dμ_phys = −½ ∫ |χ|² ≠ 0`. Consequently the compactly supported plane wave (which is
-not an exact vacuum sequence) admits **no** `GaugeFreeTransportExact` package with this symbol and
-a vanishing cubic: global transport genuinely constrains `μ_phys`. -/
+/-- The test symbol `a(x, ξ) = ρ(x) x⁰ ξ₀` (`ρ = 1` near `supp χ`) has integrable bracket
+with `∫ {q_η, a} dμ_phys = −½ ∫ |χ|² ≠ 0`. -/
 theorem planeWave_bad_symbol_transport_fails :
     Integrable (exactBracket pwSymData.g aBad) pwSymData.muPhys ∧
       ∫ z, exactBracket pwSymData.g aBad z ∂pwSymData.muPhys =
         -(1 / 2 * ∫ x, ‖pwSym x‖ ^ 2) ∧
-      ∫ z, exactBracket pwSymData.g aBad z ∂pwSymData.muPhys ≠ 0 ∧
-      ¬ ∃ V : GaugeFreeTransportExact 4, V.data = pwSymData ∧ V.a = aBad ∧
-        Tendsto V.exp.cubic atTop (𝓝 0) := by
+      ∫ z, exactBracket pwSymData.g aBad z ∂pwSymData.muPhys ≠ 0 := by
   have hpos := integral_normSq_pos pwSym pwSym_ne_zero
   have hne : ∫ z, exactBracket pwSymData.g aBad z ∂pwSymData.muPhys ≠ 0 := by
     rw [integral_exactBracket_aBad]; intro h; linarith
-  refine ⟨integrable_exactBracket pwSymData pwSymData_C1 isExactTransportSymbol_aBad,
-    integral_exactBracket_aBad, hne, ?_⟩
-  rintro ⟨V, hV, ha, hc⟩
-  have := (V.vacuum_transport hc).2.2
-  rw [hV, ha] at this
-  exact hne this
+  exact ⟨integrable_exactBracket pwSymData pwSymData_C1 isExactTransportSymbol_aBad,
+    integral_exactBracket_aBad, hne⟩
 
 end PlaneWaveTransport
 

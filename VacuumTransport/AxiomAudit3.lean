@@ -37,7 +37,7 @@ public import VacuumTransport.FidelityRepairs
 public import VacuumTransport.AntipodalAndEL
 
 /-!
-# Complete axiom audit (VacuumTransport, shard 3/3)
+# Complete axiom audit (VacuumTransport, shard 3)
 
 Every exported `theorem` and `lemma` in this library is checked with `#guard_msgs in #print axioms`
 to ensure it depends only on a subset of Lean's three standard axioms
@@ -255,26 +255,6 @@ info: 'VacuumTransport.latN_mul_le' depends on axioms: [propext, Classical.choic
 #guard_msgs in
 #print axioms _root_.VacuumTransport.latN_mul_le
 /--
-info: 'VacuumTransport.liftIdx_encode' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms _root_.VacuumTransport.liftIdx_encode
-/--
-info: 'VacuumTransport.liftIdx_cases' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms _root_.VacuumTransport.liftIdx_cases
-/--
-info: 'VacuumTransport.sum_latJ' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms _root_.VacuumTransport.sum_latJ
-/--
-info: 'VacuumTransport.mem_latJ' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms _root_.VacuumTransport.mem_latJ
-/--
 info: 'VacuumTransport.one_le_ballEnergy' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
@@ -300,26 +280,6 @@ info: 'VacuumTransport.ConcreteShrinkingBall.energy_sum_le' depends on axioms: [
 #guard_msgs in
 #print axioms _root_.VacuumTransport.ConcreteShrinkingBall.energy_sum_le
 /--
-info: 'VacuumTransport.ConcreteShrinkingBall.good_ball_rescaled' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms _root_.VacuumTransport.ConcreteShrinkingBall.good_ball_rescaled
-/--
-info: 'VacuumTransport.frozenPoint_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms _root_.VacuumTransport.frozenPoint_mem
-/--
-info: 'VacuumTransport.frozenPoint_of_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms _root_.VacuumTransport.frozenPoint_of_mem
-/--
-info: 'VacuumTransport.ConcreteShrinkingBall.cubic_tendsto_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms _root_.VacuumTransport.ConcreteShrinkingBall.cubic_tendsto_zero
-/--
 info: 'VacuumTransport.contDiff_fieldBump' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
@@ -344,16 +304,6 @@ info: 'VacuumTransport.witness_grad_le' depends on axioms: [propext, Classical.c
 -/
 #guard_msgs in
 #print axioms _root_.VacuumTransport.witness_grad_le
-/--
-info: 'VacuumTransport.witness_flat' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms _root_.VacuumTransport.witness_flat
-/--
-info: 'VacuumTransport.exists_concreteShrinkingBall_witness' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms _root_.VacuumTransport.exists_concreteShrinkingBall_witness
 /-! ### `VacuumTransport/SubprincipalIdeal.lean` -/
 
 /--

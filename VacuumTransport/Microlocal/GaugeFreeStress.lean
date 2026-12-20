@@ -24,12 +24,12 @@ The gauge-free proof of Section 2 of the paper, without any coordinate or gauge 
 * **The exact physical measure** `dμ_phys = ¼ j_g tr_phys dM` on `{q_g = 0}` (`muPhys`): nonnegative
   (`ae_physDensity_nonneg`), carried by the cone (`muPhys_compl_cone`), locally finite
   (`muPhys_lt_top`), even under the reality symmetry of `D` (`physDensity_antipode`).
-* **The stress identity** (`GaugeFreeData.stress_identity`), first identity of `(M2)`:
-  `∫ G^{ab}(g) v_{ab} dV_g = ∫ ξ^aξ^b v_{ab} dμ_phys` with the exact factor `¼ j_g`.
+* **The stress identity for the defect** (`GaugeFreeData.stress_identity`):
+  `defectStress v = ∫ ξ^aξ^b v_{ab} dμ_phys` with the exact factor `¼ j_g`.
 
 The two inputs from the variational structure of the action, `GaugeFreeData.m6` (`(M6)` paired with
 `Q h` and integrated by parts) and `GaugeFreeData.first_var` (the degree-two part of
-`S'_{g+h}[v] = 0` converges to `∫ G^{ab} v_{ab} dV_g`), are structure fields; the reality symmetry
+`S'_{g+h}[v] = 0` converges to `defectStress v`), are structure fields; the reality symmetry
 `D(x, −ξ) = conj D(x, ξ)` used for evenness is a hypothesis of `physDensity_antipode`.
 -/
 
@@ -1615,8 +1615,8 @@ taken from the variational structure of the action (see the module docstring):
 
 * `m6`: the divergence-form vacuum equation `(M6)` paired with `Q h = χ σ(D) E_{PQ'} h` and
   integrated by parts, i.e. `Σ ⟨C^{αβ}_{PQ}(g_k) ∂_β h_Q, χ σ(D) ∂_α h_{Q'}⟩ → 0`;
-* `first_var`: the exact first variation `S'_{g+h}[v] = 0`, whose degree-two part
-  `½ Σ ⟨d_gC[v]^{αβ}_{PQ} ∂_β h_Q, ∂_α h_P⟩` converges to `∫ G^{ab}(g) v_{ab} dV_g`. -/
+* `first_var`: the quadratic expression in the first variation
+  `½ Σ ⟨d_gC[v]^{αβ}_{PQ} ∂_β h_Q, ∂_α h_P⟩` converges to `defectStress v`. -/
 structure GaugeFreeData (m : ℕ) [NeZero m] where
   g : Rm m → LorentzMetric m
   inv_cont : Continuous fun x => (g x).inv
@@ -1635,12 +1635,12 @@ structure GaugeFreeData (m : ℕ) [NeZero m] where
     Continuous σ → (∀ x, 0 ≤ σ x ∧ σ x ≤ 1) → ∀ P Q',
       Tendsto (fun k => ∑ Q, ∑ α, ∑ β, sf ((dS (h k Q) β).toLp 2) ((dS (h k Q') α).toLp 2)
         (fun x => ((χ x * Ck k x α β P Q : ℝ) : ℂ)) (fun ω => (σ ω : ℂ))) atTop (𝓝 0)
-  einstein : (Rm m → Mat m) → ℝ
+  defectStress : (Rm m → Mat m) → ℝ
   first_var : ∀ v : Rm m → Mat m, Continuous v → HasCompactSupport v → (∀ x, IsSymmM (v x)) →
     Tendsto (fun k => (1 / 2 : ℂ) * ∑ P, ∑ Q, ∑ α, ∑ β,
       sf ((dS (h k Q) β).toLp 2) ((dS (h k P) α).toLp 2)
         (fun x => ((dBformI (g x).inv (g x).jb (v x) (Pi.single α 1) (Eu P) (Pi.single β 1)
-          (Eu Q) : ℝ) : ℂ)) 1) atTop (𝓝 (einstein v))
+          (Eu Q) : ℝ) : ℂ)) 1) atTop (𝓝 (defectStress v))
 
 namespace GaugeFreeData
 
@@ -2019,12 +2019,12 @@ lemma dBformI_zero_H (G : Mat m) (j : ℝ) (ξ : Cov m) (U : Mat m) (ζ : Cov m)
     dBformI G j 0 ξ U ζ W = 0 := by
   simp [dBformI, dBcoreI, BcoreVarI, ipb2I, bdotI, contrI, trbI]
 
-/-- **The stress identity**, first identity of `(M2)` (Proposition `prop:stress`):
-`∫ G^{ab}(g) v_{ab} dV_g = ∫ ξ^a ξ^b v_{ab} dμ_phys`, with `ξ^aξ^b v_{ab} = −d_gq_g[v]`, with the
+/-- **The stress of the given matrix defect**:
+`defectStress v = ∫ ξ^a ξ^b v_{ab} dμ_phys`, with `ξ^aξ^b v_{ab} = −d_gq_g[v]`, with the
 exact factor `¼ j_g` and sign, for every continuous compactly supported symmetric `v`. -/
 theorem stress_identity {v : Rm m → Mat m} (hv : Continuous v) (hvs : HasCompactSupport v)
     (hvsym : ∀ x, IsSymmM (v x)) :
-    H.einstein v = ∫ z, -dqMetric_g (H.g z.1) (v z.1) (cv (z.2 : Rm m)) ∂H.muPhys := by
+    H.defectStress v = ∫ z, -dqMetric_g (H.g z.1) (v z.1) (cv (z.2 : Rm m)) ∂H.muPhys := by
   set dC : Fin m → Fin m → FI m → FI m → Rm m → ℂ := fun α β P Q x =>
     ((dBformI (H.g x).inv (H.g x).jb (v x) (Pi.single α 1) (Eu P) (Pi.single β 1) (Eu Q) : ℝ) : ℂ)
   have hdC : ∀ α β P Q, Continuous (dC α β P Q) := fun α β P Q =>

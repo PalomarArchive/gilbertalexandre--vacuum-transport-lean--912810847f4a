@@ -4,65 +4,30 @@ version: "v0.4"
 project:
   name: "VacuumTransport"
   description: >-
-    Lean 4 (v4.36.0) / Mathlib (v4.36.0) companion to the preprint "Vacuum
-    transport without a prescribed wavelength"
-    (https://doi.org/10.5281/zenodo.25190471; Hexagon 2612.03419,
-    https://hexagonmath.org/abs/2612.03419). The preprint proposes a proof that
-    in a smooth chart of dimension m ≥ 4, if smooth vacuum Lorentzian metrics
-    g_i converge locally uniformly to a smooth Lorentzian metric g with first
-    derivatives bounded in L^p on compacts for some p > 3 (with no gauge choice
-    or frequency-ratio restriction), then along a subsequence the physical
-    transverse trace of the quadratic microlocal defect is an even nonnegative
-    measure μ on null covectors satisfying ∫ G^{ab}(g) v_{ab} dV_g = ∫ ξ^a ξ^b
-    v_{ab} dμ and ∫ {q_g, a} dμ = 0. Theorem 1 itself is not formalized end to
-    end; the six flagship theorems in Challenge.lean (imports only Mathlib, 668
-    lines; 2,950 #guard_msgs-audited library theorems across AxiomAudit1/2/3.lean
-    under propext, Classical.choice and Quot.sound) formalize its algebraic,
-    harmonic-analytic, and microlocal components: (1) general-Lorentzian
-    (det L ≠ 0, m ≠ 2) Hessian symbol calculus (M5) in both ξ- and
-    metric-derivative halves, projected Ricci at both symbol and Minkowski
-    operator levels, torus Ward identity, (M21) subprincipal expansion (using
-    Mathlib's sup norm on Fin m → ℝ), smooth off-diagonal covariance ideal
-    (Lemma 31) with explicit geometric coverage off the null diagonal Δ₀, and a
-    Minkowski transverse-traceless witness; (2) classical harmonic-analysis
-    foundations on ℝ^m (Riesz-Thorin complex interpolation with explicit
-    a.e.-strong measurability of values, Hörmander-kernel Calderón-Zygmund L^p
-    theorem, Mikhlin multiplier theorem from symbol estimates k ≤ m + 2,
-    two-sided Littlewood-Paley equivalence, translated Lemma sq with a-dependent
-    finite constant, and converse Lemma sq); (3) Lemma 18 for homogeneous
-    degree-zero angular caps with the δ^k vanishing gain, Proposition 19 (M13)
-    on an explicit δ-cap partition of the unit sphere (with finite L³ norm
-    conjuncts), the single-box anisotropic trilinear bound (the per-box input of
-    Lemma 20), and Theorem 32 quadratic diagonal collar vanishing; (4) radial
-    majorant convolution (Lemma maj(1)), Hajłasz pointwise Sobolev difference,
-    vector-valued square-function convolution (Lemma vec for countable families
-    at s = 2q > 2 and uniformly for finite families at every 1 < s < ∞), and the
-    full Bony paraproduct commutator estimate (M7) for all Schwartz pairs, real
-    C_c^∞ pairs, and localized pairs with ‖χ‖_∞², plus a nonlinear odd witness
-    ξ₀³/|ξ|² with positive commutator norm in every L^p; (5) Gérard's matrix
-    microlocal defect-measure theorem on L²(ℝ^m) with antipodal conjugation
-    symmetry for real sequences, gauge-free (M5) traces under the symmetrized
-    defect-symbol kernel symCoefMat(P_b(ξ)) D = 0 (with Minkowski pure-gauge
-    regression showing the ordered-unit condition fails on e₁ ⊙ e₂ while the
-    symmetrized condition admits it), and an explicit localized oscillatory 4D
-    plane-wave sequence on Minkowski space (for every Schwartz envelope χ, with
-    no field equation asserted) with closed-form defect limit (nonzero for
-    nonzero χ on suitable tests); and (6) the coordinate Einstein-Hilbert
-    Palatini identity, Lemma 2 polarization, non-constant-background
-    first-variation expansion with remainder bound uniform in the test direction
-    V, rank-one cubic vertex identification, and the symmetrized coordinate
-    vacuum Euler-Lagrange identity EL_{cd} + EL_{dc} = -√|det g| (G^{cd} +
-    G^{dc}). Supporting library modules outside comparator.json also cover
-    evenness of μ_phys for real sequences, the coordinate (M6) divergence form,
-    GaugeFreeTransportExact with computed bracket {q_g, a}, measurable
-    Riesz-Thorin, repaired (M12)/(M19)/collar and shrinking-ball interfaces,
-    cotangent invariance, Section 6.4 controls, and order-of-limits bookkeeping
-    under documented analytic hypothesis records.
+    For smooth vacuum Lorentz metrics on an open subset of real m-space, m ≥ 4,
+    local uniform convergence to a smooth Lorentz metric and a locally uniform
+    Lᵖ bound on first derivatives for p > 3 imply the Einstein–massless Vlasov
+    identities along a subsequence. The measure is the physical trace of the
+    quadratic gradient defect. Lean constructs it, proves positivity, null support,
+    evenness, stress and Hamiltonian transport, and obtains compatible measures on
+    countably many charts along one subsequence. Each chart may have its own
+    exponent above three. The proof imposes no coordinate
+    gauge, phase ansatz, second-derivative bound or separation of wavelengths.
+    It gives the homogeneous forward Burnett conclusion for smooth limits.
+    The selection also includes interpolation, singular integral, multiplier,
+    square function, commutator and matrix defect measure theorems.
+    An explicit vacuum wave sequence gives a nonzero physical trace.
+    A flat sequence at p = 3 has uniformly integrable cubic derivative
+    densities and a divergent Riesz maximal function in L∞.
+    An order-four distribution separates the symbol constraints from
+    the quantitative cap estimates.
   authors:
-    - "Gilbert Alexandre"
+    - name: "Gilbert Alexandre"
+      orcid: "0009-0000-3969-6226"
   license: "Apache-2.0"
   responsible_maintainers:
-    - "Gilbert Alexandre"
+    - name: "Gilbert Alexandre"
+      orcid: "0009-0000-3969-6226"
 
 classification:
   arxiv: ["math.AP", "math-ph"]
@@ -71,21 +36,18 @@ classification:
 sources:
   - title: "Vacuum transport without a prescribed wavelength"
     authors:
-      - "Gilbert Alexandre"
+      - name: "Gilbert Alexandre"
+        orcid: "0009-0000-3969-6226"
     id: "https://doi.org/10.5281/zenodo.25190471"
     type: "paper"
-    location: "Sections 2-6 (gravitational Hessian symbol and (M5), projected Ricci, Lemma 31, Lemma 18, Proposition 19 (M13), single-box Lemma 20, Theorem 32 symbol, translated/converse Lemma sq, Lemma vec, full Bony (M7) proof for unsmoothed symbols, gauge-free traces, plane-wave defect limit, Palatini identity, uniform first-variation expansion, cubic vertex, and symmetrized coordinate Euler-Lagrange)"
+    location: "Theorem 1, (M1)–(M2), with the symbol, variational, harmonic and microlocal arguments of Sections 2–6"
     relationship: "formalizes"
     note: >-
-      Preprint archived at Zenodo (https://doi.org/10.5281/zenodo.25190471) and
-      Hexagon 2612.03419 (https://hexagonmath.org/abs/2612.03419). Theorem 1 of
-      the preprint is not formalized end to end; the six flagship theorems in
-      Challenge.lean formalize the gravitational symbol, Palatini/Euler-Lagrange,
-      angular-cap, commutator, and gauge-free microlocal components of the
-      preprint alongside the classical analytical results credited separately
-      below. Supporting library modules outside comparator.json formalize
-      conditional reductions from documented hypothesis records. The paper
-      author also maintains this formalization.
+      The paper is also indexed as Hexagon 2612.03419
+      (https://hexagonmath.org/abs/2612.03419). The main result is the first
+      conjunct of the sixth selected declaration. The other clauses expose
+      intermediate statements, including the classical results credited below.
+      The paper author maintains this formalization.
     license: "CC-BY-4.0"
     author_endorsement: "participated"
   - title: "On the existence of certain singular integrals"
@@ -122,6 +84,20 @@ sources:
     note: >-
       Classical L^2 matrix-valued microlocal defect-measure existence theorem
       with antipodal conjugation symmetry formalized in Theorem 5(i).
+  - title: "The high-frequency limit in general relativity"
+    authors: ["Gregory A. Burnett"]
+    id: "https://doi.org/10.1063/1.528594"
+    type: "paper"
+    location: "Pages 91 and 94, high-frequency families and the forward conjecture"
+    relationship: "background"
+    note: "The result treats the homogeneous measure version for smooth limits, selecting a subsequence and allowing a finite derivative exponent above three."
+  - title: "Burnett's conjecture in generalized wave coordinates"
+    authors: ["Cécile Huneau", "Jonathan Luk"]
+    id: "https://arxiv.org/abs/2403.03470"
+    type: "paper"
+    location: "Assumptions 1.2, Remark 1.3 and Theorem 1.5"
+    relationship: "background"
+    note: "Earlier forward transport result with a coordinate condition and a second-derivative scale. The present sequence uses a fixed atlas without those conditions."
 
 related_formalizations:
   - id: "https://github.com/fpvandoorn/carleson"
@@ -140,45 +116,15 @@ related_formalizations:
 
 status:
   scope: >-
-    Proved unconditionally in Lean without sorry across 2,950 audited library
-    theorems (AxiomAudit1/2/3.lean) and 6 flagship Challenge theorems verified
-    by 6-kernel lake comparator: (1) general-Lorentzian (det L ≠ 0, m ≠ 2)
-    symbol calculus (dP, dB certified by HasDerivAt, both halves of (M5),
-    T-independent nonnegative screen norm, symbol-level and Minkowski
-    operator-level projected Ricci, torus Ward identity, (M21) subprincipal
-    expansion in Mathlib's sup norm, smooth off-diagonal covariance ideal
-    Lemma 31 with geometric coverage off Δ₀, and Minkowski E_TT witness with
-    ⟨E_TT°, E_TT°⟩_η = 2); (2) Riesz-Thorin interpolation (with explicit
-    a.e.-strong measurability of values), Calderón-Zygmund L^p theorem, Mikhlin
-    multiplier theorem from symbol estimates (k ≤ m + 2), two-sided
-    Littlewood-Paley equivalence, translated Lemma sq (finite constant depending
-    on a), and converse Lemma sq; (3) Lemma 18 for homogeneous degree-zero
-    angular caps with δ^k vanishing gain, Proposition 19 (M13) on an explicit
-    δ-cap partition of the unit sphere (with finite L³ norm conjuncts), the
-    single-box anisotropic trilinear bound (per-box input of Lemma 20), and
-    Theorem 32 quadratic diagonal vanishing; (4) radial majorant convolution
-    (Lemma maj(1)), Hajłasz pointwise Sobolev difference, Lemma vec (countable
-    families for s = 2q > 2 and finite families uniformly for every 1 < s < ∞),
-    and full Bony paraproduct commutator (M7) for all Schwartz pairs, real
-    C_c^∞ pairs, and localized pairs with ‖χ‖_∞², plus the nonlinear odd witness
-    ξ₀³/|ξ|² with positive commutator norm in every L^p; (5) Gérard's matrix
-    microlocal defect-measure theorem on L²(ℝ^m) with antipodal conjugation
-    symmetry for real sequences, symmetrized gauge-free (M5) traces under
-    symCoefMat(P_b(ξ)) D = 0 with a Minkowski pure-gauge regression check on
-    e₁ ⊙ e₂, and an explicit localized oscillatory 4D plane-wave sequence on
-    Minkowski space (for every Schwartz envelope χ, with no field equation
-    asserted) with closed-form defect limit (nonzero for nonzero χ on suitable
-    tests); (6) coordinate Einstein-Hilbert Palatini identity, Lemma 2
-    polarization, non-constant-background first-variation expansion with
-    remainder bound uniform in V, rank-one cubic vertex identification, and
-    symmetrized coordinate vacuum Euler-Lagrange identity EL_{cd} + EL_{dc} =
-    -√|det g| (G^{cd} + G^{dc}). Not assembled end to end as a single
-    unconditional PDE theorem (Theorem 1 is not formalized end to end): passage
-    from the coordinate first variation and (M6) to the L² defect limits and
-    principal-symbol limit comm_limit, countable Lemma vec for 1 < s ≤ 2,
-    dyadic Lemma 17 and summed Lemma 20 / (M20) / (M19), shrinking-ball and
-    collar geometric inputs, and the full flat cubic lemma (M10) inside
-    Theorem 1.
+    VacuumTransportLaw starts at coordinate Ricci flatness, local convergence and (M1).
+    It gives the same measure for both conclusions of (M2). PhysicalTrace identifies
+    a matrix defect of local extensions of the actual metric differences. OverlapLaw
+    handles smooth changes of coordinates on open subdomains by testing degree-two
+    functions. The library derives the weak L² defect limits and the cubic cancellation
+    from the sequence, including the frozen system on shrinking balls, dyadic sums,
+    the homogeneous-cap collar, and the passage to general degree-one observables.
+    The zero proof-hole counts refer to the library and Solution. The independent
+    Mathlib-only Challenge has 6 statement placeholders for Comparator.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: ["propext", "Classical.choice", "Quot.sound"]
@@ -187,93 +133,73 @@ automation:
   methods:
     - method: "agent"
       models: ["GPT-6.3 Astra", "Gemini 4 Carbon", "Claude Opus 5.5"]
-      framework: "Claude Code / Codex / Antigravity"
-      tool_setup: "Multi-agent Lean 4 formalization with sharded build-time #guard_msgs in #print axioms (2,950 declarations across 3 shards) and 6-kernel lake comparator --paranoid replay (Lean, leanchecker-paranoid, lean4lean, con-leche, nanoda, con-ron)"
-      cost:
-        wall_time: "5 days"
-        spend_usd: "subscription-based"
-        hardware: "Apple Silicon workstation + cloud API"
-      prompting_notes: "Formalized iteratively from the manuscript under adversarial blind-review and statement-fidelity audits."
-  spend_usd: "subscription-based"
+      framework: "Codex, Antigravity, Claude Code"
+      tool_setup: "Lean and Mathlib v4.36.0, guarded axiom prints, Comparator"
+      prompting_notes: >-
+        The manuscript records these three systems in the research and
+        initial verification. Codex agents using GPT-6.3 Astra drafted the revised
+        Mathlib-only comparison statements and proofs from the manuscript,
+        code and previous reviews. Lean checks the proofs. Comparator checks
+        the selected declarations against the independent statement file.
   notes: >-
-    Every audited library declaration (2,950 across AxiomAudit1/2/3.lean) is
-    guarded by #guard_msgs in #print axioms at build time; the 6 flagship
-    Challenge statements were replayed locally through 6-kernel lake comparator
-    --paranoid.
+    The author directed the revision. The record does not establish a
+    human line-by-line check of the statements or a per-model cost.
 
 fidelity:
   divergences: >-
-    (1) General constant Lorentzian metrics are parameterized by frames L with
-    det L ≠ 0 as b = Lᵀ η L (covering every Lorentzian signature by Sylvester's
-    law of inertia), with m ≠ 2 where trace reversal is inverted (whereas the
-    paper states m ≥ 4); the operator-level projected Ricci bound in item 1(iii)
-    is Minkowski-only, and (M21) in item 1(v) uses Mathlib's sup norm on
-    Fin m → ℝ (equivalent to Euclidean norm, changing only C). (2) Mikhlin's
-    theorem assumes k ≤ m + 2 derivatives rather than ⌊m/2⌋ + 1; the constants
-    of (M7), vec, sq and Lemma 18 are existential and finite rather than
-    explicit (and in translated sq the constant K depends on the shift a,
-    growing like (1 + |a|)^{s(m+1)} in the library's L^s-power integral bound).
-    (3) Lemma vec in item 4(iii) covers countable families for s = 2q > 2 and
-    finite families uniformly for all 1 < s < ∞ (the countable case for s ≤ 2
-    is not formalized). (4) Item 3(iii) states the single-box anisotropic
-    trilinear bound (the per-box input of Lemma 20), not the sum over dyadic
-    boxes. (5) The 4D plane-wave witness in item 5(iv) applies to every
-    Schwartz envelope χ (compactly supported only when χ is) and asserts no
-    linearized or exact vacuum field equation; the closed-form defect limit is
-    nonzero for nonzero χ on suitable tests (such as P = Q = (2, 2), α = β = 0,
-    σ = 1, ψ ≥ 0 with ψ|χ|² ≢ 0), and for a nonzero bump envelope χ its defect
-    stress functional on Minkowski space differs from ∫ G^{ab}(η) v_{ab} dV = 0.
-    (6) Item 6(vi) states the symmetrized coordinate Euler-Lagrange identity
-    EL_{cd} + EL_{dc} = -√|det g| (G^{cd} + G^{dc}) because coordEL varies g
-    along the non-symmetric unit E_{cd}, for which the ordered identity fails
-    off the diagonal; dP, dB and dC are certified as genuine derivatives by
-    HasDerivAt clauses in items 1 and 6. (7) Library modules outside
-    Challenge.lean formalize conditional reductions toward Theorem 1 whose
-    remaining analytic hypotheses are itemized in README.md.
+    The theorem uses frames with nonzero determinant to represent Lorentzian
+    metrics. Smoothness is imposed on metric components. Unit Euclidean covectors
+    represent rays, so overlap integrals test degree-two functions against the
+    cotangent pullback. The countable result is phrased chartwise. Compactly
+    supported smooth extensions are constructed locally, with no compactness
+    assumption on the domains. Entrywise and Euclidean norms are interchanged
+    only in finite dimensions. The auxiliary Euler–Lagrange identity is symmetrized
+    because an ordered matrix unit alone need not be a symmetric variation.
+    The oscillatory plane wave in the fifth statement tests the defect construction
+    without claiming it is an exact vacuum metric. The sixth also constructs
+    an exact vacuum family with finite nonzero defect. The third statement exposes
+    one anisotropic box. Summation occurs in the proof of the sixth.
 
 review:
   status: "agent-reviewed"
-  reviewers:
-    - "GPT-6.3 Astra (fresh-context Codex audit)"
-    - "Gemini 4 Carbon (fresh-context Antigravity audit)"
-    - "Claude Opus 5.5 (fresh-context Claude Code audit)"
   notes: >-
-    Audited in fresh-context adversarial agent sessions against the manuscript
-    and Palomar Policy v10; no independent human specialist review has taken
-    place. Replayed locally through 6-kernel lake comparator --paranoid.
+    Codex and Claude Opus 5.5 independently compared source snapshots with
+    the manuscript without the prior reports. These are source reviews.
+    Separate local checks cover compilation, declarations and allowed axioms.
+    No independent human verification is claimed.
 
 alignment:
   namespace: "VacuumTransport.Challenge"
   statements:
-    - source: "Sections 2, 4, 6: general-Lorentzian (M5), symbol & Minkowski operator projected Ricci, torus Ward, (M21), smooth Lemma 31 covariance ideal with Δ₀ coverage, and Minkowski E_TT witness"
+    - source: "Sections 2, 4 and 6, (M5), projected Ricci, Ward identity, (M21) and Lemma 31"
       lean: "VacuumTransport.Challenge.lorentzian_M5_ricci_ward_M21_and_covariance_ideal"
       module: "Challenge / Solution"
       status: "proved"
-      note: "All 7 clauses including HasDerivAt certification of dP and dB, both halves of (M5), T-independent screen norm, symbol-level and Minkowski operator-level projected Ricci, torus Ward identity, (M21) subprincipal expansion (in sup norm), smooth off-diagonal Lemma 31 ideal with exact geometric coverage off Δ₀, and Minkowski E_TT witness with ⟨E_TT°, E_TT°⟩_η = 2."
-    - source: "Section 2.2: Riesz-Thorin, Calderón-Zygmund, Mikhlin multiplier, two-sided Littlewood-Paley, translated Lemma sq, and converse Lemma sq"
+      note: "Both symbol derivatives, the off-cone kernel, screen positivity and physical quotient dimension, projected Ricci at the symbol and operator levels in an arbitrary constant Lorentz frame, and the smooth ideal off the null diagonal."
+    - source: "Section 2.2, harmonic analysis and Lemma 7"
       lean: "VacuumTransport.Challenge.riesz_thorin_calderon_zygmund_mikhlin_littlewood_paley"
       module: "Challenge / Solution"
       status: "proved"
-      note: "Proved from scratch on ℝ^m for 1 < p < ∞ with explicit a.e.-strong measurability of Riesz-Thorin values, Mikhlin derivative order k ≤ m + 2, and translated (a-dependent finite K) and converse Lemma sq."
-    - source: "Sections 4.2 and 6: Lemma 18 homogeneous angular cap multipliers, Proposition 19 (M13) on explicit cap partition, single-box Lemma 20 trilinear bound, and Theorem 32 quadratic diagonal vanishing"
+      note: "Riesz–Thorin, Calderón–Zygmund, Mikhlin with derivative order ⌊m/2⌋ + 1, two-sided and translated Littlewood–Paley inequalities and the countable converse under distributional Fourier support conditions."
+    - source: "Lemmas 18 and 20, Proposition 19, Theorem 32 and the third control"
       lean: "VacuumTransport.Challenge.caploc_trilinear_M13_cap_sum_and_diagonal_vanishing"
       module: "Challenge / Solution"
       status: "proved"
-      note: "Lemma 18 with δ^k vanishing gain, Proposition 19 (M13) on an explicit δ-cap partition of the unit sphere with finite L³ norm conjuncts, single-box anisotropic Lemma 20 trilinear bound, and quadratic vanishing of σ(e, n) = a₁(e) - Da₁(n)e at e = ±n."
-    - source: "Section 2.2: Lemma maj(1), Hajłasz Sobolev difference, Lemma vec (all 1 < s < ∞), and full Bony paraproduct commutator (M7)"
+      note: "Angular limits, quantitative exchange of high factors, a finite-order homogeneous cap estimate, a cubic bound for separated families and an explicit sphere partition, one anisotropic trilinear box, quadratic diagonal vanishing and a point distribution with single-cap growth δ⁻⁴."
+    - source: "Section 2.2 and Section 6, Lemma 8, (M7), (M20) and (M19)"
       lean: "VacuumTransport.Challenge.maximal_majorant_hajlasz_vector_square_and_bony_M7"
       module: "Challenge / Solution"
-      status: "proved (Lemma vec countable for s = 2q > 2 and finite-family uniform for all 1 < s < ∞; full Bony (M7) on Schwartz, real C_c^∞, and localized pairs)"
-      note: "Includes nonlinear odd witness a₁(ξ) = ξ₀³/|ξ|² with positive commutator norm in every L^p (p ≠ 0)."
-    - source: "Section 2: Gérard's L² matrix defect-measure theorem with real-sequence antipodal symmetry, symmetrized gauge-free (M5) traces, pure-gauge regression check, and 4D Minkowski plane-wave defect limit"
+      status: "proved"
+      note: "Countable vector convolution for 1 < s < ∞, pointwise Sobolev differences, the localized commutator estimate with a nonlinear witness, and band sums for the mixed terms."
+    - source: "Section 2, matrix defect and physical polarization"
       lean: "VacuumTransport.Challenge.gerard_defect_measure_gauge_free_traces_and_plane_wave"
       module: "Challenge / Solution"
       status: "proved"
-      note: "Constructs the positive semidefinite matrix defect measure with antipodal conjugation symmetry for real sequences, characterizes the symmetrized kernel condition symCoefMat(P_b(ξ)) D = 0 with Minkowski pure-gauge regression on e₁ ⊙ e₂, and evaluates the closed-form defect limit for localized oscillatory 4D plane waves (for every Schwartz envelope χ, with no field equation asserted; nonzero for nonzero χ on suitable tests)."
-    - source: "Section 2: coordinate Einstein-Hilbert Palatini identity, Lemma 2 polarization, uniform-in-V non-constant-background first-variation expansion, cubic vertex, and symmetrized coordinate vacuum Euler-Lagrange identity"
+      note: "Gérard extraction for classical scalar and matrix tests, order-two pairings on the original waves, antipodal symmetry for real sequences, the symmetrized kernel condition, a pure-gauge check and an oscillatory plane wave."
+    - source: "Theorem 1, (M1)–(M2), the critical exponent example, Palatini and Lemma 2"
       lean: "VacuumTransport.Challenge.einstein_hilbert_palatini_expansion_and_cubic_vertex"
       module: "Challenge / Solution"
       status: "proved"
-      note: "Includes HasDerivAt certification of dC, coordinate Palatini identity, non-constant-background remainder bound uniform in V, rank-one cubic vertex identification, and symmetrized Euler-Lagrange identity EL_{cd} + EL_{dc} = -√|det g| (G^{cd} + G^{dc})."
+      note: "VacuumTransportLaw gives the physical measure, pointwise scalar flatness, stress, transport and agreement on overlaps. Backreaction realizes finite positive mass on all of four-space. CriticalEndpoint proves vanishing Riemann curvature at each index, strong cubic decay and the obstruction to extending the first estimate of (M18) to the supremum norm. The remaining clauses give the coordinate action, expansion, cubic vertex and symmetrized field equation."
 
-acknowledgements: "Mathlib community, Lean FRO, and Palomar / Comparator tooling."
+acknowledgements: "Mathlib community, Lean FRO and Palomar / Comparator tooling."

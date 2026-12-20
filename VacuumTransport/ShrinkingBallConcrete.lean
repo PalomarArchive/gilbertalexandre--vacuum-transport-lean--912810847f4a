@@ -3,34 +3,12 @@ module
 public import VacuumTransport.LocalizationAndCutoffs
 
 /-!
-# Concrete shrinking-ball localization (Section 3)
+# Shrinking balls on a lattice
 
-* **A smooth lattice partition of unity** (`latTheta`, `sum_latTheta`, `latBump`, `sum_latBump`,
-  `sum_latBump_cover`): `θ(t) = S(t + 1) − S(t)` telescopes to `Σ_j θ(t − j) = 1`, and
-  `χ_k(x) = Π_a θ(x_a/ρ − (k_a − N))` is smooth, `0 ≤ χ_k ≤ 1`, supported in the cube
-  `Q_k = x_k + [−ρ, ρ]^m` (`mem_cell_of_latBump_ne_zero`), sums to one on `[−R, R]^m`, and has
-  `|∂χ_k| ≤ C(m)/ρ` (`abs_latBump_sub_le`, `norm_fderiv_latBump_le`).
-* **Bounded overlap** (`card_filter_mem_cell_le`, `sum_setLIntegral_cell_le`, `sum_cellEnergy_le`):
-  each point lies in at most `3^m` cubes, so `Σ_k ∫_{Q_k} |∂h|^p ≤ 3^m ∫ |∂h|^p`.
-* **Bad cubes, `p > 3`** (`bad_cells_cubic_le`, `tendsto_bad_const`): Hölder on each cube and
-  Chebyshev at the threshold `∫_{Q_k} |∂h|^p > Υ^p ρ^m` bound the cubic energy of the bad cubes by
-  `2^{m(1−3/p)} Υ^{3−p} · 3^m M_p`, which vanishes as `Υ → ∞`.
-* **Good cubes** (`rescaled`, `abs_rescaled_le`, `norm_fderiv_rescaled_le`, `good_cell_grad_le`,
-  `good_cell_grad_le'`, `rescaled_uniformly_small`): `w_k(y) = ρ⁻¹(χ_k h)(x_k + ρy)` has
-  `|w_k| ≤ ‖h‖_∞/ρ` and `∫ |∂w_k|^p ≤ C_good Υ^p` when `‖h‖_∞ ≤ ρ`, `Υ ≥ 1` (affine change of
-  variables `lintegral_comp_affine`).
-* **`ShrinkingBallData` and `GoodBallExtraction`** (`ConcreteShrinkingBall`,
-  `ConcreteShrinkingBall.toShrinkingBallData`, `FrozenBackground`,
-  `ConcreteShrinkingBall.toGoodBallExtraction`, `ConcreteShrinkingBall.cubic_tendsto_zero`,
-  `ConcreteShrinkingBall.good_ball_rescaled`): ball sets are coded lattice boxes, energies are
-  `E_k = 1 + ρ^{−m} ∫_{Q_k} |∂h_i|^p`, the energy and volume budgets are proved from bounded overlap,
-  and the frozen metrics `g(x_k)` of a continuous Lorentzian background lie in the compact image of
-  a ball. Compiled witness on `ℝ⁴` with `p = 4` and the smooth compactly supported fields
-  `h_i = (i + 1)⁻¹ψ` (`witnessConcrete`, `exists_concreteShrinkingBall_witness`).
-
-Still inputs: Lemma cubic (`cubic_bound`, `freeze_bound`), the fixed-cutoff decomposition `(M11)`
-(`decomp`, `ecut_tendsto`) and the flat lemma (`flat`, an argument of `toGoodBallExtraction`). The
-energies use the cubes `Q_k` in place of the doubled balls and omit the forcing term of the paper.
+The lattice bumps cover boxes with bounded overlap. The estimates use
+the derivative energy of the fields on each cell. The corresponding
+bounds for the localized vacuum equation use the same lattice in
+`VacuumSequence.GoodTiles` and `VacuumSequence.TileSummation`.
 -/
 
 @[expose] public section
@@ -498,7 +476,7 @@ theorem norm_fderiv_rescaled_le {f : E → ℝ} (hf : Differentiable ℝ f) {ρ 
     hcomp.fderiv]
   set L := fderiv ℝ F (cellCenter ρ N k + ρ • y)
   have hid : ‖ρ • ContinuousLinearMap.id ℝ E‖ ≤ ρ := by
-    refine (norm_smul_le _ _).trans ?_
+    refine (norm_smul_le ρ (ContinuousLinearMap.id ℝ E)).trans ?_
     rw [Real.norm_eq_abs, abs_of_pos hρ]
     exact mul_le_of_le_one_right hρ.le (ContinuousLinearMap.norm_id_le)
   rw [norm_smul, Real.norm_eq_abs, abs_inv, abs_of_pos hρ]
@@ -607,8 +585,6 @@ theorem rescaled_uniformly_small {h : ℕ → E → ℝ} {η : ℕ → ℝ} (hη
 
 end Rescale
 
-/-! ### `ShrinkingBallData` and `GoodBallExtraction` from the concrete lattice -/
-
 section Concrete
 
 variable {m : ℕ}
@@ -631,38 +607,6 @@ lemma latN_mul_le {R ρ : ℝ} (hR : 0 ≤ R) (hρ : 0 < ρ) (hρ1 : ρ ≤ 1) :
   have : (latN R ρ : ℝ) * ρ ≤ (R / ρ + 1) * ρ := mul_le_mul_of_nonneg_right h.le hρ.le
   rw [add_mul, div_mul_cancel₀ _ hρ.ne'] at this
   nlinarith
-
-/-- The `ℕ`-coding of lattice indices. -/
-def decodeIdx (j : ℕ) : Fin m → ℕ := (Encodable.decode (α := Fin m → ℕ) j).getD 0
-
-/-- Lift a function of lattice indices to `ℕ`-indexed balls. -/
-def liftIdx (F : (Fin m → ℕ) → ℝ) (d : ℝ) (j : ℕ) : ℝ :=
-  match Encodable.decode (α := Fin m → ℕ) j with
-  | some k => F k
-  | none => d
-
-@[simp] lemma liftIdx_encode (F : (Fin m → ℕ) → ℝ) (d : ℝ) (k : Fin m → ℕ) :
-    liftIdx F d (Encodable.encode k) = F k := by
-  simp [liftIdx, Encodable.encodek]
-
-lemma liftIdx_cases (F : (Fin m → ℕ) → ℝ) (d : ℝ) (j : ℕ) :
-    liftIdx F d j = d ∨ ∃ k, liftIdx F d j = F k := by
-  unfold liftIdx
-  split
-  · exact Or.inr ⟨_, rfl⟩
-  · exact Or.inl rfl
-
-/-- The ball index set `J(ρ)`: the coded lattice box. -/
-def latJ (R ρ : ℝ) : Finset ℕ :=
-  (latBox (m := m) (latN R ρ)).map ⟨Encodable.encode, Encodable.encode_injective⟩
-
-lemma sum_latJ (R ρ : ℝ) (G : ℕ → ℝ) :
-    ∑ j ∈ latJ (m := m) R ρ, G j = ∑ k ∈ latBox (m := m) (latN R ρ), G (Encodable.encode k) :=
-  Finset.sum_map _ _ _
-
-lemma mem_latJ {R ρ : ℝ} {j : ℕ} :
-    j ∈ latJ (m := m) R ρ ↔ ∃ k ∈ latBox (m := m) (latN R ρ), Encodable.encode k = j := by
-  simp [latJ]
 
 /-- **Per-ball energy** `E_k = 1 + ρ^{−m} ∫_{Q_k} |∂h|^p` (Section 3, "Rescaling and per-ball
 energy", with the cube `Q_k` for the doubled ball). -/
@@ -688,47 +632,23 @@ lemma ballEnergy_le_iff (f : ℝᵐ → ℝ) {p R ρ Υ : ℝ} (hρ : 0 < ρ) (h
   rw [ENNReal.le_ofReal_iff_toReal_le hfin (by positivity), ballEnergy, abs_of_pos hρ,
     add_le_add_iff_left, div_le_iff₀ hm]
 
-/-- **Concrete shrinking-ball data on `ℝ^m`.** The lattice partition (`latBump`), the ball index
-sets `J(ρ)` (coded lattice boxes covering `[−R, R]^m`), the per-ball energies of genuine fields
-`h_i` with `∫ |∂h_i|^p ≤ M_p`, and the frozen metrics `g(x_k)` of a continuous Lorentzian background
-are concrete; the bounded-overlap energy and volume budgets and the compactness of the frozen
-metrics are proved. The rescaled cubics and Lemma cubic (`cubic_bound`, `freeze_bound`), the
-fixed-cutoff decomposition `(M11)` (`decomp`, `ecut_tendsto`) and the flat lemma (an argument of
-`toGoodBallExtraction`) remain inputs. -/
-structure ConcreteShrinkingBall (m : ℕ) (p q : ℝ) where
-  hm : 4 ≤ m
+/-- Fields on a fixed box with a common gradient energy budget. -/
+structure ConcreteShrinkingBall (m : ℕ) (p : ℝ) where
   hp : 3 < p
-  hq : (m : ℝ) + 1 < q
   R : ℝ
   R_nonneg : 0 ≤ R
   h : ℕ → EuclideanSpace ℝ (Fin m) → ℝ
+  h_diff : ∀ i, Differentiable ℝ (h i)
   Mp : ℝ≥0∞
   Mp_ne_top : Mp ≠ ⊤
   grad_le : ∀ i, ∫⁻ x, ‖fderiv ℝ (h i) x‖ₑ ^ p ≤ Mp
-  Itilde : ℕ → ℝ → (Fin m → ℕ) → ℝ
-  Itilde0 : ℕ → ℝ → (Fin m → ℕ) → ℝ
-  Cubic : ℕ → ℝ
-  ecut : ℕ → ℝ → ℝ
-  C₀ : ℝ
-  C₀_nonneg : 0 ≤ C₀
-  Ncut : ℝ → ℕ
-  cubic_bound : ∀ ρ, 0 < ρ → ρ ≤ 1 → ∀ i, Ncut ρ ≤ i → ∀ k ∈ latBox (latN R ρ),
-    |Itilde i ρ k| ≤ C₀ * ballEnergy (h i) p R ρ k ^ (3 / p)
-  freeze_bound : ∀ ρ, 0 < ρ → ρ ≤ 1 → ∀ i, Ncut ρ ≤ i → ∀ k ∈ latBox (latN R ρ),
-    |Itilde i ρ k - Itilde0 i ρ k| ≤ C₀ * ρ * ballEnergy (h i) p R ρ k ^ (3 / p)
-  decomp : ∀ ρ, 0 < ρ → ρ ≤ 1 → ∀ i,
-    Cubic i = ∑ k ∈ latBox (latN R ρ), ρ ^ m * Itilde i ρ k + ecut i ρ
-  ecut_tendsto : ∀ ρ, 0 < ρ → ρ ≤ 1 → Tendsto (fun i => ecut i ρ) atTop (𝓝 0)
 
 namespace ConcreteShrinkingBall
 
-variable {p q : ℝ} (C : ConcreteShrinkingBall m p q)
+variable {p : ℝ} (C : ConcreteShrinkingBall m p)
 
 /-- `C₃ = (2R + 3)^m ≥ Σ_k ρ^m`. -/
 def C₃ : ℝ := (2 * C.R + 3) ^ m
-
-/-- `C₁ = C₃ + 3^m M_p ≥ Σ_k ρ^m E_k`. -/
-def C₁ : ℝ := C.C₃ + 3 ^ m * C.Mp.toReal
 
 lemma volume_budget {ρ : ℝ} (hρ : 0 < ρ) (hρ1 : ρ ≤ 1) :
     ∑ _k ∈ latBox (m := m) (latN C.R ρ), ρ ^ m ≤ C.C₃ := by
@@ -751,145 +671,6 @@ lemma energy_sum_le (i : ℕ) {ρ : ℝ} (hρ : 0 < ρ) :
   refine (ENNReal.toReal_mono hfin htot).trans (le_of_eq ?_)
   rw [ENNReal.toReal_mul, ENNReal.toReal_pow]
   norm_num
-
-/-- **`ShrinkingBallData` from the concrete lattice**: the energy budget (bounded overlap) and the
-volume budget are proved. -/
-def toShrinkingBallData : ShrinkingBallData m p q where
-  hm := C.hm
-  hp := C.hp
-  hq := C.hq
-  J ρ := latJ C.R ρ
-  E i ρ j := liftIdx (ballEnergy (C.h i) p C.R ρ) 1 j
-  Itilde i ρ j := liftIdx (C.Itilde i ρ) 0 j
-  Itilde0 i ρ j := liftIdx (C.Itilde0 i ρ) 0 j
-  Cubic := C.Cubic
-  ecut := C.ecut
-  C₀ := C.C₀
-  C₁ := C.C₁
-  C₃ := C.C₃
-  C₀_nonneg := C.C₀_nonneg
-  Ncut := C.Ncut
-  E_ge_one i ρ j := by
-    rcases liftIdx_cases (ballEnergy (C.h i) p C.R ρ) 1 j with h | ⟨k, h⟩
-    · rw [h]
-    · rw [h]; exact one_le_ballEnergy _ _ _ _ _
-  energy_budget i ρ hρ hρ1 := by
-    rw [sum_latJ]
-    simp only [liftIdx_encode]
-    rw [Finset.sum_congr rfl fun k _ => pow_mul_ballEnergy (C.h i) p C.R hρ k,
-      Finset.sum_add_distrib, C₁]
-    exact add_le_add (C.volume_budget hρ hρ1) (C.energy_sum_le i hρ)
-  volume_budget ρ hρ hρ1 := by
-    rw [sum_latJ (m := m) C.R ρ (fun _ => ρ ^ m)]
-    exact C.volume_budget hρ hρ1
-  cubic_bound ρ hρ hρ1 i hi j hj := by
-    obtain ⟨k, hk, rfl⟩ := mem_latJ.1 hj
-    show |liftIdx (C.Itilde i ρ) 0 (Encodable.encode k)|
-      ≤ C.C₀ * liftIdx (ballEnergy (C.h i) p C.R ρ) 1 (Encodable.encode k) ^ (3 / p)
-    rw [liftIdx_encode, liftIdx_encode]
-    exact C.cubic_bound ρ hρ hρ1 i hi k hk
-  freeze_bound ρ hρ hρ1 i hi j hj := by
-    obtain ⟨k, hk, rfl⟩ := mem_latJ.1 hj
-    show |liftIdx (C.Itilde i ρ) 0 (Encodable.encode k) - liftIdx (C.Itilde0 i ρ) 0 (Encodable.encode k)|
-      ≤ C.C₀ * ρ * liftIdx (ballEnergy (C.h i) p C.R ρ) 1 (Encodable.encode k) ^ (3 / p)
-    rw [liftIdx_encode, liftIdx_encode, liftIdx_encode]
-    exact C.freeze_bound ρ hρ hρ1 i hi k hk
-  decomp ρ hρ hρ1 i := by
-    rw [C.decomp ρ hρ hρ1 i, sum_latJ]
-    simp only [liftIdx_encode]
-  ecut_tendsto := C.ecut_tendsto
-
-/-- **Good balls of `ShrinkingBallData` rescale to bounded fields**: if ball `k` is good at level
-`1 + Υ^p` (`E_k ≤ 1 + Υ^p`), `h_i` is differentiable with `‖h_i‖_∞ ≤ η ≤ ρ` and `Υ ≥ 1`, then the
-rescaled field `w_{i,k}` has `∫ |∂w_{i,k}|^p ≤ C_good Υ^p`. -/
-theorem good_ball_rescaled (i : ℕ) (hdiff : Differentiable ℝ (C.h i)) {η ρ Υ : ℝ} (hρ : 0 < ρ)
-    (hη0 : 0 ≤ η) (hηρ : η ≤ ρ) (hη : ∀ x, |C.h i x| ≤ η) (hΥ : 1 ≤ Υ) {k : Fin m → ℕ}
-    (hk : Encodable.encode k ∈ C.toShrinkingBallData.good (1 + Υ ^ p) ρ i) :
-    ∫⁻ y, ‖fderiv ℝ (rescaled (C.h i) ρ (latN C.R ρ) k) y‖ₑ ^ p
-      ≤ ENNReal.ofReal (goodConst m p * Υ ^ p) := by
-  have hp1 : 1 ≤ p := by linarith [C.hp]
-  rw [ShrinkingBallData.mem_good] at hk
-  obtain ⟨k', hk', hkk⟩ := mem_latJ.1 hk.1
-  have hkeq : k' = k := Encodable.encode_injective hkk
-  subst hkeq
-  have hE : ballEnergy (C.h i) p C.R ρ k' ≤ 1 + Υ ^ p := by
-    have := hk.2
-    change liftIdx (ballEnergy (C.h i) p C.R ρ) 1 (Encodable.encode k') ≤ 1 + Υ ^ p at this
-    rwa [liftIdx_encode] at this
-  have hfin : cellEnergy (C.h i) p ρ (latN C.R ρ) k' ≠ ⊤ := by
-    have htot := (sum_cellEnergy_le hρ (latN C.R ρ) (C.h i) p).trans
-      (mul_le_mul_right (C.grad_le i) _)
-    exact ne_top_of_le_ne_top (ENNReal.mul_ne_top (ENNReal.pow_ne_top ENNReal.ofNat_ne_top)
-      C.Mp_ne_top) ((Finset.single_le_sum (fun _ _ => zero_le) hk').trans htot)
-  exact good_cell_grad_le' hdiff hp1 hρ _ k' hη0 hηρ hη hΥ
-    ((ballEnergy_le_iff (C.h i) hρ (by linarith) k' hfin).1 hE)
-
-end ConcreteShrinkingBall
-
-/-- The point at which a ball's metric is frozen: its centre, clamped to `B(0, R_b)`. -/
-def frozenPoint (Rb : ℝ) (x : ℝᵐ) : ℝᵐ := by
-  classical
-  exact if x ∈ closedBall (0 : ℝᵐ) Rb then x else 0
-
-lemma frozenPoint_mem {Rb : ℝ} (hRb : 0 ≤ Rb) (x : ℝᵐ) : frozenPoint Rb x ∈ closedBall (0 : ℝᵐ) Rb := by
-  unfold frozenPoint
-  split_ifs with h
-  · exact h
-  · exact mem_closedBall_self hRb
-
-lemma frozenPoint_of_mem {Rb : ℝ} {x : ℝᵐ} (hx : x ∈ closedBall (0 : ℝᵐ) Rb) : frozenPoint Rb x = x := by
-  unfold frozenPoint; simp [hx]
-
-/-- **The background metric on the lattice.** A continuous Lorentzian background `g(x)` and a
-radius `R_b` containing the cube centres. -/
-structure FrozenBackground (m : ℕ) [NeZero m] where
-  gmet : EuclideanSpace ℝ (Fin m) → LorentzMetric m
-  gmet_cont : Continuous fun x => matVec (gmet x).mat
-  Rb : ℝ
-  Rb_nonneg : 0 ≤ Rb
-
-namespace ConcreteShrinkingBall
-
-variable [NeZero m] {p q : ℝ} (C : ConcreteShrinkingBall m p q) (G : FrozenBackground m)
-
-/-- The frozen metric `g(x_k)` of ball `j` at scale `ρ`. -/
-def gfrz (_i : ℕ) (ρ : ℝ) (j : ℕ) : LorentzMetric m :=
-  G.gmet (frozenPoint G.Rb (cellCenter ρ (latN C.R ρ) (decodeIdx j)))
-
-/-- **`GoodBallExtraction` from the concrete lattice**: the frozen metrics are the background at the
-(clamped) cube centres, `K_g = g(B(0, R_b))` is compact (continuous image of a compact ball) and
-consists of Lorentzian metrics; the flat lemma (Lemma 6) with the constant-coefficient
-perturbation is the remaining input `flat`. -/
-def toGoodBallExtraction (Cpert : ℝ) (Nthr : ℝ → ℝ → ℕ)
-    (flat : ∀ Υ > 0, ∀ (b : LorentzMetric m) (i : ℕ → ℕ) (ρ : ℕ → ℝ) (j : ℕ → ℕ),
-      (∀ n, 0 < ρ n ∧ ρ n ≤ 1) → Tendsto ρ atTop (𝓝 0) → Tendsto i atTop atTop →
-      (∀ n, Nthr Υ (ρ n) ≤ i n) → (∀ n, j n ∈ C.toShrinkingBallData.good Υ (ρ n) (i n)) →
-      Tendsto (fun n => matVec (C.gfrz G (i n) (ρ n) (j n)).mat) atTop (𝓝 (matVec b.mat)) →
-      ∃ F : FlatBandInputs m q, ∀ n, |C.toShrinkingBallData.Itilde0 (i n) (ρ n) (j n) - F.I n|
-        ≤ Cpert * ‖matVec (C.gfrz G (i n) (ρ n) (j n)).mat - matVec b.mat‖ * Υ ^ (3 / p)) :
-    GoodBallExtraction C.toShrinkingBallData where
-  gfrz := C.gfrz G
-  Kg := (fun x => matVec (G.gmet x).mat) '' closedBall 0 G.Rb
-  Kg_compact := (isCompact_closedBall 0 G.Rb).image G.gmet_cont
-  gfrz_mem i ρ j := ⟨_, frozenPoint_mem G.Rb_nonneg _, rfl⟩
-  Kg_lorentz M hM := by
-    obtain ⟨x, -, rfl⟩ := hM
-    exact ⟨G.gmet x, rfl⟩
-  Cpert := Cpert
-  Nthr := Nthr
-  flat := flat
-
-/-- **Section 3 for concrete fields**: the localized cubic vanishes, `I_i(ζ) → 0`, from the concrete
-lattice partition, the proved budgets and compactness, Lemma cubic, `(M11)` and the flat lemma. -/
-theorem cubic_tendsto_zero (Cpert : ℝ) (Nthr : ℝ → ℝ → ℕ)
-    (flat : ∀ Υ > 0, ∀ (b : LorentzMetric m) (i : ℕ → ℕ) (ρ : ℕ → ℝ) (j : ℕ → ℕ),
-      (∀ n, 0 < ρ n ∧ ρ n ≤ 1) → Tendsto ρ atTop (𝓝 0) → Tendsto i atTop atTop →
-      (∀ n, Nthr Υ (ρ n) ≤ i n) → (∀ n, j n ∈ C.toShrinkingBallData.good Υ (ρ n) (i n)) →
-      Tendsto (fun n => matVec (C.gfrz G (i n) (ρ n) (j n)).mat) atTop (𝓝 (matVec b.mat)) →
-      ∃ F : FlatBandInputs m q, ∀ n, |C.toShrinkingBallData.Itilde0 (i n) (ρ n) (j n) - F.I n|
-        ≤ Cpert * ‖matVec (C.gfrz G (i n) (ρ n) (j n)).mat - matVec b.mat‖ * Υ ^ (3 / p)) :
-    Tendsto C.Cubic atTop (𝓝 0) :=
-  C.toShrinkingBallData.shrinkingBall_cubic_tendsto_zero (C.toGoodBallExtraction G Cpert Nthr flat)
 
 end ConcreteShrinkingBall
 
@@ -941,90 +722,18 @@ lemma witness_grad_le (i : ℕ) :
   rw [div_le_one (by positivity)]
   linarith [(Nat.cast_nonneg i : (0 : ℝ) ≤ i)]
 
-/-- **A compiled `ConcreteShrinkingBall` witness** (`m = 4`, `p = 4`, `q = 6`, `R = 2`): the fields
-`h_i = (i + 1)⁻¹ ψ`, the rescaled cubics `Ĩ_{ij} = Ĩ⁰_{ij} = (i + 1)⁻¹`, the localized cubic
-`I_i(ζ) = (i + 1)⁻¹` with the fixed-cutoff error `(1 − #J(ρ) ρ⁴)(i + 1)⁻¹`. -/
-def witnessConcrete : ConcreteShrinkingBall 4 4 6 where
-  hm := le_rfl
-  hp := by norm_num
-  hq := by norm_num
-  R := 2
-  R_nonneg := by norm_num
-  h := witnessField
-  Mp := witnessMp
-  Mp_ne_top := witnessMp_ne_top
-  grad_le := witness_grad_le
-  Itilde i _ _ := 1 / ((i : ℝ) + 1)
-  Itilde0 i _ _ := 1 / ((i : ℝ) + 1)
-  Cubic i := 1 / ((i : ℝ) + 1)
-  ecut i ρ := (1 - ((latBox (m := 4) (latN 2 ρ)).card : ℝ) * ρ ^ 4) * (1 / ((i : ℝ) + 1))
-  C₀ := 1
-  C₀_nonneg := zero_le_one
-  Ncut _ := 0
-  cubic_bound ρ _ _ i _ k _ := by
-    rw [one_mul, abs_of_pos (by positivity)]
-    calc 1 / ((i : ℝ) + 1) ≤ 1 := by
-          rw [div_le_one (by positivity)]; linarith [(Nat.cast_nonneg i : (0 : ℝ) ≤ i)]
-      _ ≤ ballEnergy (witnessField i) 4 2 ρ k ^ (3 / 4 : ℝ) :=
-          Real.one_le_rpow (one_le_ballEnergy _ _ _ _ _) (by norm_num)
-  freeze_bound ρ hρ _ i _ k _ := by
-    rw [sub_self, abs_zero]
-    exact mul_nonneg (mul_nonneg zero_le_one hρ.le)
-      (Real.rpow_nonneg (zero_le_one.trans (one_le_ballEnergy _ _ _ _ _)) _)
-  decomp ρ _ _ i := by rw [Finset.sum_const, nsmul_eq_mul]; ring
-  ecut_tendsto ρ _ _ := by
-    have h := tendsto_one_div_add_atTop_nhds_zero_nat.const_mul
-      (1 - ((latBox (m := 4) (latN 2 ρ)).card : ℝ) * ρ ^ 4)
-    rwa [mul_zero] at h
-
-/-- The Minkowski background. -/
-def witnessBackground : FrozenBackground 4 where
-  gmet _ := minkowskiMetric
-  gmet_cont := continuous_const
-  Rb := 0
-  Rb_nonneg := le_rfl
-
-lemma witness_flat : ∀ Υ > 0, ∀ (b : LorentzMetric 4) (i : ℕ → ℕ) (ρ : ℕ → ℝ) (j : ℕ → ℕ),
-    (∀ n, 0 < ρ n ∧ ρ n ≤ 1) → Tendsto ρ atTop (𝓝 0) → Tendsto i atTop atTop →
-    (∀ n, (fun _ _ => 0 : ℝ → ℝ → ℕ) Υ (ρ n) ≤ i n) →
-    (∀ n, j n ∈ witnessConcrete.toShrinkingBallData.good Υ (ρ n) (i n)) →
-    Tendsto (fun n => matVec (witnessConcrete.gfrz witnessBackground (i n) (ρ n) (j n)).mat) atTop
-      (𝓝 (matVec b.mat)) →
-    ∃ F : FlatBandInputs 4 6, ∀ n,
-      |witnessConcrete.toShrinkingBallData.Itilde0 (i n) (ρ n) (j n) - F.I n|
-        ≤ 0 * ‖matVec (witnessConcrete.gfrz witnessBackground (i n) (ρ n) (j n)).mat
-          - matVec b.mat‖ * Υ ^ (3 / 4 : ℝ) := by
-  intro Υ _ b i ρ j _ _ hi _ _ _
-  have ht : Tendsto (fun n => witnessConcrete.toShrinkingBallData.Itilde0 (i n) (ρ n) (j n))
-      atTop (𝓝 0) := by
-    refine squeeze_zero_norm (fun n => ?_) (tendsto_one_div_add_atTop_nhds_zero_nat.comp hi)
-    change ‖liftIdx (fun _ => 1 / ((i n : ℝ) + 1)) 0 (j n)‖ ≤ 1 / ((i n : ℝ) + 1)
-    rcases liftIdx_cases (fun _ => 1 / ((i n : ℝ) + 1)) 0 (j n) with h | ⟨k, h⟩
-    · rw [h, norm_zero]; positivity
-    · rw [h, Real.norm_of_nonneg (by positivity)]
-  refine ⟨FlatBandInputs.ofTendstoZero _ ht, fun n => ?_⟩
-  rw [show (FlatBandInputs.ofTendstoZero (m := 4) (q := 6) _ ht).I n
-      = witnessConcrete.toShrinkingBallData.Itilde0 (i n) (ρ n) (j n) from rfl,
-    sub_self, abs_zero, zero_mul, zero_mul]
-
-/-- **Concrete shrinking-ball localization is non-vacuous**: on `ℝ⁴` with `p = 4 > 3`, the concrete
-lattice data built from the smooth compactly supported fields `h_i = (i + 1)⁻¹ ψ` give a
-`GoodBallExtraction` for the derived `ShrinkingBallData`; the fields are nonzero (`h_0(0) = 1`),
-every ball set is nonempty, the localized cubic is nonzero (`I_0(ζ) = 1`), and
-`shrinkingBall_cubic_tendsto_zero` applies. -/
-theorem exists_concreteShrinkingBall_witness :
-    ∃ (C : ConcreteShrinkingBall 4 4 6) (_ : GoodBallExtraction C.toShrinkingBallData),
-      C.h 0 0 = 1 ∧ (∀ i, Differentiable ℝ (C.h i)) ∧
-      (∀ ρ, 0 < ρ → ρ ≤ 1 → (C.toShrinkingBallData.J ρ).Nonempty) ∧ C.Cubic 0 = 1 ∧
-      Tendsto C.Cubic atTop (𝓝 0) := by
-  refine ⟨witnessConcrete, witnessConcrete.toGoodBallExtraction witnessBackground 0
-    (fun _ _ => 0) witness_flat, ?_, differentiable_witnessField, fun ρ _ _ => ?_, by
-      simp [witnessConcrete], witnessConcrete.cubic_tendsto_zero witnessBackground 0
-        (fun _ _ => 0) witness_flat⟩
-  · show 1 / (((0 : ℕ) : ℝ) + 1) * fieldBump 0 = 1
-    rw [fieldBump.one_of_mem_closedBall (by simp [fieldBump])]
-    simp
-  · exact Finset.map_nonempty.2 ⟨fun _ => 0, by simp [latBox]⟩
+/-- The test family has a nonzero member, vanishes uniformly, and has a
+uniformly bounded fourth-power derivative integral. -/
+theorem witnessField_bounds :
+    witnessField 0 0 = 1 ∧ TendstoUniformly witnessField (fun _ => 0) atTop ∧
+      ∃ B : ℝ≥0∞, B ≠ ⊤ ∧ ∀ i, (∫⁻ x, ‖fderiv ℝ (witnessField i) x‖ₑ ^ (4 : ℝ)) ≤ B := by
+  refine ⟨?_, ?_, witnessMp, witnessMp_ne_top, witness_grad_le⟩
+  · simp [witnessField, fieldBump.one_of_mem_closedBall (Metric.mem_closedBall_self
+      fieldBump.rIn_pos.le)]
+  · refine Metric.tendstoUniformly_iff.mpr fun ε hε => ?_
+    filter_upwards [tendsto_one_div_add_atTop_nhds_zero_nat.eventually (gt_mem_nhds hε)] with i hi x
+    rw [dist_zero_left, Real.norm_eq_abs]
+    exact (abs_witnessField_le i x).trans_lt hi
 
 end Witness
 

@@ -24,7 +24,8 @@ public import VacuumTransport.HarmonicAnalysis.CapPartition
 * `exists_delta_cap_partition`: the explicit `δ`-cap partition of unity of `S^{m-1}` built from a
   maximal `δ`-net (`CapPartition`), with `#s ≤ C_m δ^{-(m-1)}`, uniform cap profiles, `Σ χ = 1`
   on `ξ ≠ 0`, values in `[0, 1]`, `2δ`-cap localisation and `5^m`-fold overlap.
-* `projected_ricci_operator_Lp` (Proposition 22, Step 2): for `m ≠ 2` and `1 < p < ∞`,
+* `matInvOp_le_of_factor` yields `projected_ricci_operator_Lp` (Minkowski case of Proposition 22,
+  Step 2) for `m ≠ 2` and `1 < p < ∞`,
   `‖(q_b(D̂) R_{D̂} u)_{ab}‖_p ≤ C Σ_{e,f} ‖(P_b(D̂) u)_{ef}‖_p`, without dividing by `q_b`.
 -/
 
@@ -1495,100 +1496,111 @@ lemma aestronglyMeasurable_of_contDiffOn_compl_zero {σ : E → ℂ} (hσ : Cont
   have h := hσ.continuousOn.aestronglyMeasurable (μ := volume) hs
   rwa [Measure.restrict_eq_self_of_ae_mem (Measure.ae_ne volume 0)] at h
 
-lemma norm_matEntry_QL_ae_le {a b e f : Fin m} {A : ℝ} (hA : MikhlinSymbol (matEntry QL a b e f) (m + 2) A) :
-    ∀ᵐ ξ ∂(volume : Measure E), ‖matEntry QL a b e f ξ‖ ≤ A := by
+lemma norm_mikhlinSymbol_ae_le {σ : E → ℂ} {A : ℝ} (hA : MikhlinSymbol σ (m + 2) A) :
+    ∀ᵐ ξ ∂(volume : Measure E), ‖σ ξ‖ ≤ A := by
   have : Nontrivial E := ⟨⟨0, e0 one_le_m, fun h => by
     have := congrArg norm h; rw [norm_zero, norm_e0] at this; exact zero_ne_one this⟩⟩
   filter_upwards [Measure.ae_ne volume 0] with ξ hξ
   have h := hA.bound 0 (Nat.zero_le _) ξ hξ
   rwa [pow_zero, one_mul, norm_iteratedFDeriv_zero] at h
 
-/-- **Operator-level projected Ricci bound** (Proposition 22, Step 2, Opus `[M3]`): for `m ≠ 2`
-and `1 < p < ∞` there is `C` such that for every `m × m` matrix `u` of Schwartz fields and all
-`a, b`, `‖(q_b(D̂) R_{D̂} u)_{ab}‖_p ≤ C Σ_{e,f} ‖(P_b(D̂) u)_{ef}‖_p`. The proof never divides by
-`q_b`: `q_b(ξ̂) R_ξ̂ = Q_L(ξ̂) P_b(ξ̂)` entrywise (`matEntry_qR_eq`), each entry of `Q_L(ξ̂)` is a
-Mikhlin symbol (`mikhlinSymbol_QL_entry`), and Mikhlin's theorem applies to the non-Schwartz inputs
-`(P_b(D̂)u)_{ef} = 𝓕⁻¹ g_{ef}`, `g_{ef} ∈ L¹` (`mikhlin_fourierInv_Lp`). -/
-theorem projected_ricci_operator_Lp (hm2 : (m : ℝ) ≠ 2) {p : ℝ} (hp : 1 < p) :
-    ∃ C : ℝ, 0 ≤ C ∧ ∀ (u : Fin m → Fin m → 𝓢(E, ℂ)) (a b : Fin m),
-      eLpNorm (matSymbolOp qRL u a b) (ENNReal.ofReal p) volume
-        ≤ ENNReal.ofReal C * ∑ e, ∑ f, eLpNorm (matSymbolOp PopL u e f) (ENNReal.ofReal p) volume := by
+lemma norm_matEntry_QL_ae_le {a b e f : Fin m} {A : ℝ} (hA : MikhlinSymbol (matEntry QL a b e f) (m + 2) A) :
+    ∀ᵐ ξ ∂(volume : Measure E), ‖matEntry QL a b e f ξ‖ ≤ A :=
+  norm_mikhlinSymbol_ae_le hA
+
+/-- Apply a matrix multiplier to an array of Fourier densities. The transfer theorem
+uses `L¹` densities, allowing inputs such as `2π|ξ| 𝓕w` at the low-frequency singularity. -/
+def matInvOp (S : Cov m → Mat m →ₗ[ℝ] Mat m) (u : Fin m → Fin m → E → ℂ) (a b : Fin m) :
+    E → ℂ :=
+  fun x => ∑ c, ∑ d, 𝓕⁻ (fun ξ => matEntry S a b c d ξ * u c d ξ) x
+
+/-- **Matrix multiplier transfer.** For `X = QP` off zero, bounded measurable `P`
+and Mikhlin `Q`, each component of `X(D̂)` is bounded by the sum of the `Lᵖ`
+norms of the components of `P(D̂)`. The input has integrable Fourier density. -/
+theorem matInvOp_le_of_factor {X Q P : Cov m → Mat m →ₗ[ℝ] Mat m}
+    (hfactor : ∀ a b c d, ∀ {ξ : E}, ξ ≠ 0 → matEntry X a b c d ξ =
+      ∑ e, ∑ f, matEntry Q a b e f ξ * matEntry P e f c d ξ)
+    (hQsym : ∀ a b e f, ∃ A, 0 < A ∧ MikhlinSymbol (matEntry Q a b e f) (m + 2) A)
+    (hPb : ∀ e f c d, ∃ B, ∀ ξ : E, ‖matEntry P e f c d ξ‖ ≤ B)
+    (hPm : ∀ e f c d, Measurable (matEntry P e f c d))
+    {p : ℝ} (hp : 1 < p) :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ (u : Fin m → Fin m → E → ℂ), (∀ c d, Integrable (u c d)) →
+      ∀ (a b : Fin m), eLpNorm (matInvOp X u a b) (ENNReal.ofReal p) volume
+        ≤ ENNReal.ofReal C * ∑ e, ∑ f, eLpNorm (matInvOp P u e f) (ENNReal.ofReal p) volume := by
   have hm : 1 ≤ m := one_le_m
   have : Nontrivial E := ⟨⟨0, e0 hm, fun h => by
     have := congrArg norm h; rw [norm_zero, norm_e0] at this; exact zero_ne_one this⟩⟩
-  choose A hApos hA using fun a b e f => mikhlinSymbol_QL_entry (m := m) a b e f
-  choose BP hBP using fun e f c d => exists_bound_Pop_entry (m := m) e f c d
+  choose A hApos hA using hQsym
+  choose BP hBP using hPb
   set M : Fin m → Fin m → Fin m → Fin m → ℝ := fun a b e f => mikhlinConst m p * A a b e f with hM
   have hM0 : ∀ a b e f, 0 ≤ M a b e f := fun a b e f =>
     mul_nonneg (mikhlinConst_pos hp).le (hApos a b e f).le
   refine ⟨∑ a, ∑ b, ∑ e, ∑ f, M a b e f, Finset.sum_nonneg fun a _ => Finset.sum_nonneg fun b _ =>
-    Finset.sum_nonneg fun e _ => Finset.sum_nonneg fun f _ => hM0 a b e f, fun u a b => ?_⟩
-  have hF : ∀ c d, Integrable (𝓕 (⇑(u c d))) volume := fun c d => by
-    rw [← SchwartzMap.fourier_coe]; exact (𝓕 (u c d)).integrable
-  have hQm : ∀ e f, AEStronglyMeasurable (matEntry QL a b e f) volume := fun e f =>
+    Finset.sum_nonneg fun e _ => Finset.sum_nonneg fun f _ => hM0 a b e f, fun u hF a b => ?_⟩
+  have hQm : ∀ e f, AEStronglyMeasurable (matEntry Q a b e f) volume := fun e f =>
     aestronglyMeasurable_of_contDiffOn_compl_zero (hA a b e f).smooth
-  have hPint : ∀ e f c d, Integrable (fun ξ => matEntry PopL e f c d ξ * 𝓕 (⇑(u c d)) ξ) volume :=
-    fun e f c d => (hF c d).bdd_mul (measurable_matEntry_Pop e f c d).aestronglyMeasurable
+  have hPint : ∀ e f c d, Integrable (fun ξ => matEntry P e f c d ξ * u c d ξ) volume :=
+    fun e f c d => (hF c d).bdd_mul (hPm e f c d).aestronglyMeasurable
       (Eventually.of_forall (hBP e f c d))
   set g : Fin m → Fin m → E → ℂ := fun e f ξ =>
-    ∑ c, ∑ d, matEntry PopL e f c d ξ * 𝓕 (⇑(u c d)) ξ with hg
+    ∑ c, ∑ d, matEntry P e f c d ξ * u c d ξ with hg
   have hgint : ∀ e f, Integrable (g e f) volume := fun e f =>
     integrable_finsetSum _ fun c _ => integrable_finsetSum _ fun d _ => hPint e f c d
-  have hQgint : ∀ e f, Integrable (fun ξ => matEntry QL a b e f ξ * g e f ξ) volume := fun e f =>
-    (hgint e f).bdd_mul (hQm e f) (norm_matEntry_QL_ae_le (hA a b e f))
-  -- `(P_b(D̂)u)_{ef} = 𝓕⁻¹ g_{ef}`
-  have hP : ∀ e f, matSymbolOp PopL u e f = 𝓕⁻ (g e f) := fun e f => by
+  have hQgint : ∀ e f, Integrable (fun ξ => matEntry Q a b e f ξ * g e f ξ) volume := fun e f =>
+    (hgint e f).bdd_mul (hQm e f) (norm_mikhlinSymbol_ae_le (hA a b e f))
+  -- Inverse transform componentwise before applying the outer multiplier.
+  have hP : ∀ e f, matInvOp P u e f = 𝓕⁻ (g e f) := fun e f => by
     funext x
-    simp only [matSymbolOp, hg]
+    simp only [matInvOp, hg]
     rw [fourierInv_finsetSum _ _ (fun c _ => integrable_finsetSum _ fun d _ => hPint e f c d)]
     refine Finset.sum_congr rfl fun c _ => ?_
-    rw [sum_symbolOp _ _ _ (fun d _ => hPint e f c d)]
-  -- `(q_b(D̂)R_{D̂}u)_{ab} = Σ_{e,f} 𝓕⁻¹(Q_{ab,ef} g_{ef})`
-  have hQ : matSymbolOp qRL u a b = ∑ e, ∑ f, 𝓕⁻ (fun ξ => matEntry QL a b e f ξ * g e f ξ) := by
+    rw [fourierInv_finsetSum _ _ (fun d _ => hPint e f c d)]
+  -- The entrywise factorization gives X = QP also at operator level.
+  have hQ : matInvOp X u a b = ∑ e, ∑ f, 𝓕⁻ (fun ξ => matEntry Q a b e f ξ * g e f ξ) := by
     funext x
-    have hae : (fun ξ => ∑ c, ∑ d, matEntry qRL a b c d ξ * 𝓕 (⇑(u c d)) ξ)
-        =ᵐ[volume] fun ξ => ∑ e, ∑ f, matEntry QL a b e f ξ * g e f ξ := by
+    have hae : (fun ξ => ∑ c, ∑ d, matEntry X a b c d ξ * u c d ξ)
+        =ᵐ[volume] fun ξ => ∑ e, ∑ f, matEntry Q a b e f ξ * g e f ξ := by
       filter_upwards [Measure.ae_ne volume 0] with ξ hξ
-      calc ∑ c, ∑ d, matEntry qRL a b c d ξ * 𝓕 (⇑(u c d)) ξ
-          = ∑ c, ∑ d, ∑ e, ∑ f, matEntry QL a b e f ξ * (matEntry PopL e f c d ξ
-              * 𝓕 (⇑(u c d)) ξ) := by
+      calc ∑ c, ∑ d, matEntry X a b c d ξ * u c d ξ
+          = ∑ c, ∑ d, ∑ e, ∑ f, matEntry Q a b e f ξ * (matEntry P e f c d ξ
+              * u c d ξ) := by
             refine Finset.sum_congr rfl fun c _ => Finset.sum_congr rfl fun d _ => ?_
-            rw [matEntry_qR_eq hm2 _ _ _ _ hξ, Finset.sum_mul]
+            rw [hfactor _ _ _ _ hξ, Finset.sum_mul]
             refine Finset.sum_congr rfl fun e _ => ?_
             rw [Finset.sum_mul]
             refine Finset.sum_congr rfl fun f _ => ?_
             ring
-        _ = ∑ c, ∑ e, ∑ d, ∑ f, matEntry QL a b e f ξ * (matEntry PopL e f c d ξ
-              * 𝓕 (⇑(u c d)) ξ) := Finset.sum_congr rfl fun c _ => Finset.sum_comm
-        _ = ∑ e, ∑ c, ∑ d, ∑ f, matEntry QL a b e f ξ * (matEntry PopL e f c d ξ
-              * 𝓕 (⇑(u c d)) ξ) := Finset.sum_comm
-        _ = ∑ e, ∑ c, ∑ f, ∑ d, matEntry QL a b e f ξ * (matEntry PopL e f c d ξ
-              * 𝓕 (⇑(u c d)) ξ) :=
+        _ = ∑ c, ∑ e, ∑ d, ∑ f, matEntry Q a b e f ξ * (matEntry P e f c d ξ
+              * u c d ξ) := Finset.sum_congr rfl fun c _ => Finset.sum_comm
+        _ = ∑ e, ∑ c, ∑ d, ∑ f, matEntry Q a b e f ξ * (matEntry P e f c d ξ
+              * u c d ξ) := Finset.sum_comm
+        _ = ∑ e, ∑ c, ∑ f, ∑ d, matEntry Q a b e f ξ * (matEntry P e f c d ξ
+              * u c d ξ) :=
             Finset.sum_congr rfl fun e _ => Finset.sum_congr rfl fun c _ => Finset.sum_comm
-        _ = ∑ e, ∑ f, ∑ c, ∑ d, matEntry QL a b e f ξ * (matEntry PopL e f c d ξ
-              * 𝓕 (⇑(u c d)) ξ) := Finset.sum_congr rfl fun e _ => Finset.sum_comm
-        _ = ∑ e, ∑ f, matEntry QL a b e f ξ * g e f ξ := by
+        _ = ∑ e, ∑ f, ∑ c, ∑ d, matEntry Q a b e f ξ * (matEntry P e f c d ξ
+              * u c d ξ) := Finset.sum_congr rfl fun e _ => Finset.sum_comm
+        _ = ∑ e, ∑ f, matEntry Q a b e f ξ * g e f ξ := by
             simp only [hg, Finset.mul_sum]
-    have hqint : ∀ c d, Integrable (fun ξ => matEntry qRL a b c d ξ * 𝓕 (⇑(u c d)) ξ) volume := by
+    have hqint : ∀ c d, Integrable (fun ξ => matEntry X a b c d ξ * u c d ξ) volume := by
       intro c d
-      have hR : Integrable (fun ξ => ∑ e, ∑ f, matEntry QL a b e f ξ * matEntry PopL e f c d ξ
-          * 𝓕 (⇑(u c d)) ξ) volume :=
+      have hR : Integrable (fun ξ => ∑ e, ∑ f, matEntry Q a b e f ξ * matEntry P e f c d ξ
+          * u c d ξ) volume :=
         integrable_finsetSum _ fun e _ => integrable_finsetSum _ fun f _ => by
           simp_rw [mul_assoc]
-          exact (hPint e f c d).bdd_mul (hQm e f) (norm_matEntry_QL_ae_le (hA a b e f))
+          exact (hPint e f c d).bdd_mul (hQm e f) (norm_mikhlinSymbol_ae_le (hA a b e f))
       refine hR.congr ?_
       filter_upwards [Measure.ae_ne volume 0] with ξ hξ
-      rw [matEntry_qR_eq hm2 _ _ _ _ hξ, Finset.sum_mul]
+      rw [hfactor _ _ _ _ hξ, Finset.sum_mul]
       refine Finset.sum_congr rfl fun e _ => ?_
       rw [Finset.sum_mul]
-    have h1 : matSymbolOp qRL u a b x = 𝓕⁻ (fun ξ => ∑ c, ∑ d, matEntry qRL a b c d ξ
-        * 𝓕 (⇑(u c d)) ξ) x := by
-      simp only [matSymbolOp]
+    have h1 : matInvOp X u a b x = 𝓕⁻ (fun ξ => ∑ c, ∑ d, matEntry X a b c d ξ
+        * u c d ξ) x := by
+      simp only [matInvOp]
       rw [fourierInv_finsetSum _ _ (fun c _ => integrable_finsetSum _ fun d _ => hqint c d)]
       refine Finset.sum_congr rfl fun c _ => ?_
-      rw [sum_symbolOp _ _ _ (fun d _ => hqint c d)]
-    have h2 : 𝓕⁻ (fun ξ => ∑ c, ∑ d, matEntry qRL a b c d ξ * 𝓕 (⇑(u c d)) ξ) x
-        = 𝓕⁻ (fun ξ => ∑ e, ∑ f, matEntry QL a b e f ξ * g e f ξ) x := by
+      rw [fourierInv_finsetSum _ _ (fun d _ => hqint c d)]
+    have h2 : 𝓕⁻ (fun ξ => ∑ c, ∑ d, matEntry X a b c d ξ * u c d ξ) x
+        = 𝓕⁻ (fun ξ => ∑ e, ∑ f, matEntry Q a b e f ξ * g e f ξ) x := by
       rw [Real.fourierInv_eq, Real.fourierInv_eq]
       refine integral_congr_ae ?_
       filter_upwards [hae] with v hv
@@ -1600,16 +1612,16 @@ theorem projected_ricci_operator_Lp (hm2 : (m : ℝ) ≠ 2) {p : ℝ} (hp : 1 < 
   rw [hQ]
   have h1p : (1 : ℝ≥0∞) ≤ ENNReal.ofReal p := by
     rw [← ENNReal.ofReal_one]; exact ENNReal.ofReal_le_ofReal hp.le
-  calc eLpNorm (∑ e, ∑ f, 𝓕⁻ (fun ξ => matEntry QL a b e f ξ * g e f ξ)) (ENNReal.ofReal p) volume
-      ≤ ∑ e, eLpNorm (∑ f, 𝓕⁻ (fun ξ => matEntry QL a b e f ξ * g e f ξ)) (ENNReal.ofReal p)
+  calc eLpNorm (∑ e, ∑ f, 𝓕⁻ (fun ξ => matEntry Q a b e f ξ * g e f ξ)) (ENNReal.ofReal p) volume
+      ≤ ∑ e, eLpNorm (∑ f, 𝓕⁻ (fun ξ => matEntry Q a b e f ξ * g e f ξ)) (ENNReal.ofReal p)
           volume := eLpNorm_sum_le h1p
-    _ ≤ ∑ e, ∑ f, eLpNorm (𝓕⁻ (fun ξ => matEntry QL a b e f ξ * g e f ξ)) (ENNReal.ofReal p)
+    _ ≤ ∑ e, ∑ f, eLpNorm (𝓕⁻ (fun ξ => matEntry Q a b e f ξ * g e f ξ)) (ENNReal.ofReal p)
           volume := Finset.sum_le_sum fun e _ => eLpNorm_sum_le h1p
     _ ≤ ∑ e, ∑ f, ENNReal.ofReal (M a b e f) * eLpNorm (𝓕⁻ (g e f)) (ENNReal.ofReal p) volume :=
         Finset.sum_le_sum fun e _ => Finset.sum_le_sum fun f _ =>
           mikhlin_fourierInv_Lp hm (hApos a b e f) (hA a b e f) hp (hgint e f)
     _ ≤ ∑ e, ∑ f, ENNReal.ofReal (∑ a, ∑ b, ∑ e, ∑ f, M a b e f)
-          * eLpNorm (matSymbolOp PopL u e f) (ENNReal.ofReal p) volume := by
+          * eLpNorm (matInvOp P u e f) (ENNReal.ofReal p) volume := by
         refine Finset.sum_le_sum fun e _ => Finset.sum_le_sum fun f _ => ?_
         rw [hP e f]
         gcongr
@@ -1625,10 +1637,31 @@ theorem projected_ricci_operator_Lp (hm2 : (m : ℝ) ≠ 2) {p : ℝ} (hp : 1 < 
             Finset.sum_nonneg fun f' _ => hM0 a' b' e' f') (Finset.mem_univ a)
         linarith
     _ = ENNReal.ofReal (∑ a, ∑ b, ∑ e, ∑ f, M a b e f)
-          * ∑ e, ∑ f, eLpNorm (matSymbolOp PopL u e f) (ENNReal.ofReal p) volume := by
+          * ∑ e, ∑ f, eLpNorm (matInvOp P u e f) (ENNReal.ofReal p) volume := by
         rw [Finset.mul_sum]
         refine Finset.sum_congr rfl fun e _ => ?_
         rw [Finset.mul_sum]
+
+omit [NeZero m] in
+/-- Fourier densities of a Schwartz array are integrable entrywise. -/
+lemma integrable_fourier_array (u : Fin m → Fin m → 𝓢(E, ℂ)) (c d : Fin m) :
+    Integrable (𝓕 (⇑(u c d))) volume := by
+  rw [← SchwartzMap.fourier_coe]
+  exact (𝓕 (u c d)).integrable
+
+/-- **Minkowski projected Ricci bound** (Proposition 22, Step 2): for `m ≠ 2`
+and `1 < p < ∞` there is `C` such that for every `m × m` matrix `u` of Schwartz fields and all
+`a, b`, `‖(q_b(D̂) R_{D̂} u)_{ab}‖_p ≤ C Σ_{e,f} ‖(P_b(D̂) u)_{ef}‖_p`. The proof never divides by
+`q_b`: `q_b(ξ̂) R_ξ̂ = Q_L(ξ̂) P_b(ξ̂)` entrywise (`matEntry_qR_eq`), each entry of `Q_L(ξ̂)` is a
+Mikhlin symbol (`mikhlinSymbol_QL_entry`), and Mikhlin's theorem applies to the non-Schwartz inputs
+`(P_b(D̂)u)_{ef} = 𝓕⁻¹ g_{ef}`, `g_{ef} ∈ L¹` (`mikhlin_fourierInv_Lp`). -/
+theorem projected_ricci_operator_Lp (hm2 : (m : ℝ) ≠ 2) {p : ℝ} (hp : 1 < p) :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ (u : Fin m → Fin m → 𝓢(E, ℂ)) (a b : Fin m),
+      eLpNorm (matSymbolOp qRL u a b) (ENNReal.ofReal p) volume
+        ≤ ENNReal.ofReal C * ∑ e, ∑ f, eLpNorm (matSymbolOp PopL u e f) (ENNReal.ofReal p) volume := by
+  obtain ⟨C, hC, h⟩ := matInvOp_le_of_factor (m := m) (matEntry_qR_eq hm2)
+    mikhlinSymbol_QL_entry exists_bound_Pop_entry measurable_matEntry_Pop hp
+  exact ⟨C, hC, fun u a b => h _ (integrable_fourier_array u) a b⟩
 
 end ProjectedRicciOperator
 
@@ -1915,6 +1948,7 @@ theorem exists_delta_cap_partition (hm : 1 ≤ m) :
     ∃ Cn Bp : ℝ, 0 < Cn ∧ 0 < Bp ∧ ∀ δ : ℝ, 0 < δ → δ ≤ 1 / 4 →
       ∃ s : Finset E,
         (∀ ν ∈ s, ‖ν‖ = 1) ∧ (∀ ν ∈ s, ∀ ν' ∈ s, ν ≠ ν' → δ ≤ ‖ν - ν'‖) ∧
+        (∀ x : E, ‖x‖ = 1 → ∃ ν ∈ s, ‖x - ν‖ < δ) ∧
         (s.card : ℝ) ≤ Cn * δ ^ (-((m : ℝ) - 1)) ∧
         (∀ ν : E, ‖ν‖ = 1 → CapProfile (capProf δ s ν) Bp) ∧
         (∀ ξ : E, ξ ≠ 0 → ∑ ν ∈ s, capSym δ ν (capProf δ s ν) ξ = 1) ∧
@@ -1940,7 +1974,7 @@ theorem exists_delta_cap_partition (hm : 1 ≤ m) :
     have hb : capBumpR δ ν ξ ≠ 0 := fun hb => h (by rw [capPart, hb, zero_div])
     have h3 := norm_sq_lt_of_capBumpR_ne_zero hδ0 hb
     nlinarith [norm_nonneg (dirN ξ - ν)]
-  refine ⟨s, hs.1, hs.2, ?_, fun ν hν => ?_, fun ξ hξ => ?_, fun ν hν ξ => ?_, fun ν hν ξ h => ?_,
+  refine ⟨s, hs.1, hs.2, hcov, ?_, fun ν hν => ?_, fun ξ hξ => ?_, fun ν hν ξ => ?_, fun ν hν ξ h => ?_,
     fun ξ => ?_, fun ξ => ?_⟩
   · -- cardinality
     have h := hs.card_mul_pow_le hm hδ0 (by linarith)
@@ -1975,10 +2009,17 @@ theorem exists_delta_cap_partition (hm : 1 ≤ m) :
 /-- **Proposition 19 `(M13)` on the explicit `δ`-cap partition**: for `q ≥ 3` there is `C`,
 independent of `δ ∈ (0, 1/4]`, such that the explicit partition of unity `χ_ν` of
 `exists_delta_cap_partition` satisfies
-`Σ_ν ‖χ_ν(D) u‖₃³ ≤ C δ^{-(m-1)/(q-2)} ‖u‖₃³` for every Schwartz `u` (each term finite). -/
+`Σ_ν ‖χ_ν(D) u‖₃³ ≤ C δ^{-(m-1)/(q-2)} ‖u‖₃³` for every Schwartz `u` (each term finite).
+The same net retains its separation, count, uniform profile bound and angular localization
+for the enlarged and reflected caps in the diagonal argument. -/
 theorem prop19_homogeneous_M13_cap_partition (hm : 1 ≤ m) {q : ℝ} (hq : 3 ≤ q) :
-    ∃ C : ℝ, 0 ≤ C ∧ ∀ δ : ℝ, 0 < δ → δ ≤ 1 / 4 → ∃ s : Finset E,
-      (∀ ν ∈ s, ‖ν‖ = 1) ∧ (∀ ξ : E, ξ ≠ 0 → ∑ ν ∈ s, capSym δ ν (capProf δ s ν) ξ = 1) ∧
+    ∃ Cn Bp C : ℝ, 0 < Cn ∧ 0 < Bp ∧ 0 ≤ C ∧
+      ∀ δ : ℝ, 0 < δ → δ ≤ 1 / 4 → ∃ s : Finset E,
+      IsCapNet δ s ∧ (∀ x : E, ‖x‖ = 1 → ∃ ν ∈ s, ‖x - ν‖ < δ) ∧
+      (s.card : ℝ) ≤ Cn * δ ^ (-((m : ℝ) - 1)) ∧
+      (∀ ν ∈ s, CapProfile (capProf δ s ν) Bp) ∧
+      (∀ ν ∈ s, ∀ ξ : E, capSym δ ν (capProf δ s ν) ξ ≠ 0 → ‖dirN ξ - ν‖ < 2 * δ) ∧
+      (∀ ξ : E, ξ ≠ 0 → ∑ ν ∈ s, capSym δ ν (capProf δ s ν) ξ = 1) ∧
       ∀ u : 𝓢(E, ℂ),
         (∀ ν ∈ s, eLpNorm (symbolOp (capSym δ ν (capProf δ s ν)) u) 3 volume ≠ ⊤) ∧
         ∑ ν ∈ s, (eLpNorm (symbolOp (capSym δ ν (capProf δ s ν)) u) 3 volume).toReal ^ 3
@@ -1988,10 +2029,10 @@ theorem prop19_homogeneous_M13_cap_partition (hm : 1 ≤ m) {q : ℝ} (hq : 3 �
     have := capMikhlin_pos hm; have := truncA_pos (m := m)
     have := mikhlinConst_pos (m := m) (show 1 < q by linarith)
     unfold capLqConst; positivity
-  refine ⟨Real.sqrt 1 ^ (3 * (1 - capTheta q)) * (capLqConst hm q * Bp) ^ (3 * capTheta q)
-    * Cn ^ (1 / (q - 2)), by positivity, fun δ hδ0 hδ1 => ?_⟩
-  obtain ⟨s, hunit, -, hcard, hprof, hsum, -, -, -, hsq⟩ := hpart δ hδ0 hδ1
-  refine ⟨s, hunit, hsum, fun u => ?_⟩
+  refine ⟨Cn, Bp, Real.sqrt 1 ^ (3 * (1 - capTheta q)) * (capLqConst hm q * Bp) ^ (3 * capTheta q)
+    * Cn ^ (1 / (q - 2)), hCn, hBp, by positivity, fun δ hδ0 hδ1 => ?_⟩
+  obtain ⟨s, hunit, hsep, hcov, hcard, hprof, hsum, -, hloc, -, hsq⟩ := hpart δ hδ0 hδ1
+  refine ⟨s, ⟨hunit, hsep⟩, hcov, hcard, fun ν hν => hprof ν (hunit ν hν), hloc, hsum, fun u => ?_⟩
   have h := prop19_homogeneous_M13 hm s.attach hδ0 (fun γ => (γ : E)) (fun γ => hunit γ γ.2)
     (fun γ => capProf δ s γ) hBp (fun γ => hprof γ (hunit γ γ.2)) hq one_pos
     (fun ξ => by

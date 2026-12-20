@@ -3,11 +3,13 @@ module
 public import VacuumTransport.AxiomAudit1
 public import VacuumTransport.AxiomAudit2
 public import VacuumTransport.AxiomAudit3
+public import VacuumTransport.AxiomAudit4
+public import VacuumTransport.AxiomAudit5
+public import VacuumTransport.AxiomAudit6
+public import VacuumTransport.AxiomAudit7
 
 /-!
-# Complete axiom audit umbrella for `VacuumTransport`
+# Axiom audit for VacuumTransport
 
-Re-exports all 3 axiom-audit shards covering 2950 exported
-`theorem`/`lemma` declarations across the library (each shard stays strictly below
-Palomar's 10,000-line per-file limit).
+The shards check exported proof-valued declarations and global or scoped instances.
 -/

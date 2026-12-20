@@ -15,10 +15,8 @@ public import VacuumTransport.HarmonicAnalysis.CaplocTrilinear
   operators `σ(2^{−j}D)` are bounded on `L^p` uniformly in `j` (`mikhlin_dilate_Lp`).
 * **Lemma 27 `(M20)`, band by band** (`M20_band`): `‖2^k [Δ_k, B] v‖_p ≤ C(m) ‖∇B‖_∞ ‖v‖_p`
   uniformly in `k ∈ ℤ` (the kernel estimate behind the low part of the square-function bound).
-* **Proposition 16 `(M12)` with concrete pieces** (`M12_concrete_tendsto_zero`): `X₀ = 2^{j₀}σ₀(2^{−j₀}D)w`,
-  `X₁ = Σ_{k ≥ j₀} ψ(2^{−k}D)Λ⁻¹F` (partial sums, `highInvKer`) and `X₂ = σ₂(2^{−j₀}D)G` with
-  Mikhlin profiles `σ₀, σ₂`; their bounds are proved (Mikhlin, dilation invariance, Young), and
-  `‖P_b(D̂)u_i‖₃ → 0` follows from `M12_eLpNorm_tendsto_zero`.
+* `PrincipalLimit` obtains the full high-frequency estimate for the signed principal
+  equation directly from the variable-coefficient divergence system.
 -/
 
 @[expose] public section
@@ -217,95 +215,6 @@ lemma two_zpow_neg_natCast (j : ℕ) : (2 : ℝ) ^ (-(j : ℤ)) = (1 / 2) ^ j :=
 lemma eLpNorm_schwartz_eq_ofReal (f : 𝓢(E, ℂ)) (q : ℝ≥0∞) :
     eLpNorm (⇑f) q volume = ENNReal.ofReal (eLpNorm (⇑f) q volume).toReal :=
   (ENNReal.ofReal_toReal (f.memLp q volume).eLpNorm_ne_top).symm
-
-/-- **Proposition 16 `(M12)` with concrete pieces**: for `3 < p < 6`, Schwartz sequences `w_i`,
-`F_i`, `G_i` and Mikhlin profiles `σ₀, σ₂`, set
-`X₀ = 2^{j₀}σ₀(2^{−j₀}D)w_i` (the low part `S_{j₀}Λ⁻¹P_b(D)w`, `σ₀ = ς(ξ)|ξ|P_b(ξ̂)`),
-`X₁ = Σ_{k=j₀}^{j₀+n−1} ψ(2^{−k}D)Λ⁻¹F_i` (the high inverse derivative of the forcing) and
-`X₂ = σ₂(2^{−j₀}D)G_i` (the high part of `Λ⁻¹∂(B_i∂w)`, `G_i = B_i ∂w_i`). If
-`P_b(D̂)u_i = X₀ + X₁ + X₂` for every `j₀` (the equation), `‖w_i‖₃ → 0`, `‖G_i‖₃ → 0`, and `F_i` is
-bounded in `L^{p/2}` and in `L^p`, then `‖P_b(D̂)u_i‖₃ → 0`. All three piece bounds are proved
-here (Mikhlin with dilation invariance, and Young for the kernel sums). -/
-theorem M12_concrete_tendsto_zero (hm : 1 ≤ m) {p : ℝ} (hp3 : 3 < p) (hp6 : p < 6)
-    {σ₀ σ₂ : E → ℂ} {A₀ A₂ : ℝ} (hA₀ : 0 < A₀) (hA₂ : 0 < A₂)
-    (hσ₀ : MikhlinSymbol σ₀ (m + 2) A₀) (hσ₂ : MikhlinSymbol σ₂ (m + 2) A₂)
-    (w F G : ℕ → 𝓢(E, ℂ)) (n : ℕ → ℕ → ℕ) (Pu : ℕ → E → ℂ)
-    (hsplit : ∀ (j₀ : ℕ) i, Pu i
-      = (fun x => (2 : ℂ) ^ j₀ * symbolOp (fun ξ => σ₀ ((2 : ℝ) ^ (-(j₀ : ℤ)) • ξ)) (w i) x)
-        + kconv (highInvKer (j₀ : ℤ) (n j₀ i)) (F i)
-        + symbolOp (fun ξ => σ₂ ((2 : ℝ) ^ (-(j₀ : ℤ)) • ξ)) (G i))
-    (hw : Tendsto (fun i => (eLpNorm (⇑(w i)) 3 volume).toReal) atTop (𝓝 0))
-    (hG : Tendsto (fun i => (eLpNorm (⇑(G i)) 3 volume).toReal) atTop (𝓝 0))
-    {BF MF : ℝ} (hBF : 0 ≤ BF) (hMF : 0 ≤ MF)
-    (hF : ∀ i, eLpNorm (⇑(F i)) (ENNReal.ofReal (p / 2)) volume ≤ ENNReal.ofReal BF)
-    (hFp : ∀ i, eLpNorm (⇑(F i)) (ENNReal.ofReal p) volume ≤ ENNReal.ofReal MF) :
-    Tendsto (fun i => eLpNorm (Pu i) 3 volume) atTop (𝓝 0) := by
-  have hc3 : 0 ≤ mikhlinConst m 3 := czLpConst_nonneg two_pos
-    (mul_nonneg mikhlinSmoothConst_nonneg czSmoothConst_nonneg) (by norm_num)
-  have hκ := invL1_nonneg (m := m)
-  have h3 : (3 : ℝ≥0∞) = ENNReal.ofReal 3 := by simp
-  refine M12_eLpNorm_tendsto_zero (μ := (volume : Measure E)) hp3
-    (X₀ := fun j₀ i => fun x =>
-      (2 : ℂ) ^ j₀ * symbolOp (fun ξ => σ₀ ((2 : ℝ) ^ (-(j₀ : ℤ)) • ξ)) (w i) x)
-    (X₁ := fun j₀ i => kconv (highInvKer (j₀ : ℤ) (n j₀ i)) (F i))
-    (X₂ := fun j₀ i => symbolOp (fun ξ => σ₂ ((2 : ℝ) ^ (-(j₀ : ℤ)) • ξ)) (G i))
-    (w := fun i => (eLpNorm (⇑(w i)) 3 volume).toReal)
-    (B := fun i => (eLpNorm (⇑(G i)) 3 volume).toReal)
-    (C₀ := mikhlinConst m 3 * A₀) (C₁ := 2 * invL1 m * BF) (C₂ := mikhlinConst m 3 * A₂)
-    (M := 2 * invL1 m * MF) (by positivity) (by positivity) (by positivity) (by positivity)
-    (fun _ => ENNReal.toReal_nonneg) (fun _ => ENNReal.toReal_nonneg) hsplit
-    (fun j₀ i => aestronglyMeasurable_kconv (integrable_highInvKer _ _).aestronglyMeasurable
-      (F i).continuous.aestronglyMeasurable) (fun j₀ i => ?_) hw (fun j₀ i => ?_) hG
-    (fun j₀ i => ?_) (fun _ j₀ i => ?_) (fun h => absurd h (not_le.2 hp6))
-  · -- `X₀`
-    have hsm : (fun x => (2 : ℂ) ^ j₀ * symbolOp (fun ξ => σ₀ ((2 : ℝ) ^ (-(j₀ : ℤ)) • ξ)) (w i) x)
-        = ((2 : ℂ) ^ j₀) • symbolOp (fun ξ => σ₀ ((2 : ℝ) ^ (-(j₀ : ℤ)) • ξ)) (w i) := rfl
-    have hM := mikhlin_dilate_Lp hm hA₀ hσ₀ (j₀ : ℤ) (by norm_num : (1 : ℝ) < 3) (w i)
-    rw [← h3] at hM
-    simp only [hsm]
-    rw [eLpNorm_const_smul, eLpNorm_schwartz_eq_ofReal (w i) 3] at *
-    have h2 : ‖(2 : ℂ) ^ j₀‖ₑ = ENNReal.ofReal ((2 : ℝ) ^ j₀) := by
-      rw [← ofReal_norm, norm_pow, Complex.norm_two]
-    rw [h2]
-    calc ENNReal.ofReal ((2 : ℝ) ^ j₀)
-          * eLpNorm (symbolOp (fun ξ => σ₀ ((2 : ℝ) ^ (-(j₀ : ℤ)) • ξ)) ⇑(w i)) 3 volume
-        ≤ ENNReal.ofReal ((2 : ℝ) ^ j₀) * (ENNReal.ofReal (mikhlinConst m 3 * A₀)
-          * ENNReal.ofReal (eLpNorm (⇑(w i)) 3 volume).toReal) := by gcongr
-      _ = _ := by
-          rw [← ENNReal.ofReal_mul (by positivity), ← ENNReal.ofReal_mul (by positivity)]
-          congr 1
-          rw [ENNReal.toReal_ofReal ENNReal.toReal_nonneg]
-          ring
-  · -- `X₂`
-    have hM := mikhlin_dilate_Lp hm hA₂ hσ₂ (j₀ : ℤ) (by norm_num : (1 : ℝ) < 3) (G i)
-    rw [← h3, eLpNorm_schwartz_eq_ofReal (G i) 3] at hM
-    refine hM.trans (le_of_eq ?_)
-    rw [← ENNReal.ofReal_mul (by positivity)]
-  · -- `X₁` in `L^{p/2}`
-    have h1 : (1 : ℝ≥0∞) ≤ ENNReal.ofReal (p / 2) := by
-      rw [← ENNReal.ofReal_one]; exact ENNReal.ofReal_le_ofReal (by linarith)
-    refine (eLpNorm_kconv_highInvKer_le (j₀ : ℤ) (n j₀ i) (F i).continuous.aestronglyMeasurable
-      h1).trans ?_
-    calc ENNReal.ofReal (2 * invL1 m * (2 : ℝ) ^ (-(j₀ : ℤ)))
-          * eLpNorm (⇑(F i)) (ENNReal.ofReal (p / 2)) volume
-        ≤ ENNReal.ofReal (2 * invL1 m * (2 : ℝ) ^ (-(j₀ : ℤ))) * ENNReal.ofReal BF := by
-          gcongr; exact hF i
-      _ = ENNReal.ofReal (2 * invL1 m * BF * (1 / 2) ^ j₀) := by
-          rw [← ENNReal.ofReal_mul (by positivity), two_zpow_neg_natCast]; ring_nf
-  · -- `X₁` in `L^p`
-    have h1 : (1 : ℝ≥0∞) ≤ ENNReal.ofReal p := by
-      rw [← ENNReal.ofReal_one]; exact ENNReal.ofReal_le_ofReal (by linarith)
-    refine (eLpNorm_kconv_highInvKer_le (j₀ : ℤ) (n j₀ i) (F i).continuous.aestronglyMeasurable
-      h1).trans ?_
-    have hle : (2 : ℝ) ^ (-(j₀ : ℤ)) ≤ 1 := by
-      rw [two_zpow_neg_natCast]; exact pow_le_one₀ (by norm_num) (by norm_num)
-    calc ENNReal.ofReal (2 * invL1 m * (2 : ℝ) ^ (-(j₀ : ℤ)))
-          * eLpNorm (⇑(F i)) (ENNReal.ofReal p) volume
-        ≤ ENNReal.ofReal (2 * invL1 m * 1) * ENNReal.ofReal MF := by
-          gcongr
-          · exact hFp i
-      _ = ENNReal.ofReal (2 * invL1 m * MF) := by
-          rw [← ENNReal.ofReal_mul (by positivity)]; ring_nf
 
 end Concrete
 

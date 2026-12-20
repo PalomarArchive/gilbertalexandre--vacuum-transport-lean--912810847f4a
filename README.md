@@ -1,134 +1,203 @@
 # VacuumTransport
 
-Lean 4 (`v4.36.0`) / Mathlib (`v4.36.0`) companion to *Vacuum transport without a prescribed wavelength* (manuscript `Vacuum-Transport.tex`). From a fresh checkout:
+Lean 4 and Mathlib v4.36.0 companion to [Vacuum transport without a prescribed wavelength](https://doi.org/10.5281/zenodo.25190471)
+([Hexagon 2612.03419](https://hexagonmath.org/abs/2612.03419)).
 
-```sh
+[Gilbert Alexandre](https://orcid.org/0009-0000-3969-6226) · [Metadata](formalization.yaml) · [Palomar submission portal](https://submit.palomar-registry.org/)
+
+## Theorem 1
+
+Start with smooth Lorentz metrics on any open coordinate domain of dimension
+at least four. Suppose that each metric is Ricci flat, that they converge
+locally uniformly to a smooth Lorentz metric and that the first derivatives
+are uniformly bounded in Lᵖ on each compact subset for a fixed p > 3.
+The limit need not satisfy the vacuum equations. Its Einstein tensor is the
+stress of a nonnegative measure on null directions. Its homogeneous degree-two functional
+satisfies the weak transport equation for the null Hamiltonian.
+
+In [Challenge](Challenge.lean), read `VacuumConvergence`, `PhysicalTrace`,
+`VlasovLaw` and `OverlapLaw` in that order. They define `VacuumTransportLaw`,
+the first conjunct of `einstein_hilbert_palatini_expansion_and_cubic_vertex`.
+Its proof in [Solution](Solution.lean) is
+`vacuum_transport_without_prescribed_wavelength`. The hypotheses contain
+no choice of gauge, frequency ratio, second-derivative bound, candidate defect
+or asserted limit.
+
+* The result selects a strictly increasing subsequence. On a neighborhood of
+  each point, the functions whose differentiated quadratic pairings converge
+  equal the selected metric differences. Their positive matrix defect obeys
+  the symmetrized principal-symbol constraint. Contracting it with the
+  covector derivative of the symbol gives the physical measure. `ScreenTrace`
+  identifies this contraction with the nonnegative transverse trace for
+  every timelike transversal. It vanishes away from the null cone.
+* On Euclidean unit covectors this measure is even, supported on null
+  directions and finite over compact subsets of the domain. Both integrands
+  in the stress identity are integrable for continuous compactly supported
+  symmetric tests. Tracing with the metric gives [zero scalar curvature](VacuumTransport/VacuumSequence/ScalarCurvature.lean)
+  at every point. The Poisson bracket is integrable with integral zero for
+  smooth tests away from the zero section that have degree one under positive
+  dilations and compact spatial support.
+* Countably many charts share one subsequence. Each chart can have its
+  own exponent pᵢ > 3, with infimum three allowed. The overlap argument
+  uses only their common local cubic bound. If their metrics agree under
+  a smooth transition on an overlap, integrating degree-two observables
+  commutes with cotangent pullback. This formulation accounts for the change
+  in Euclidean covector length under a nonlinear coordinate change.
+
+For a countable smooth atlas on a Hausdorff space,
+[GlobalTheorem](VacuumTransport/Atlas/GlobalTheorem.lean) glues the selected
+chart measures into a unique positive linear functional on the global test
+space. It proves independence of the partition, null support, evenness and
+both global equations. Uniqueness is relative to those chart measures.
+
+The second conjunct, `Backreaction`, constructs exact vacuum metrics on
+all of ℝ⁴ whose smooth limit has Ricci component R₀₀ = 2 at the origin.
+[RosenMeasure](VacuumTransport/VacuumSequence/RosenMeasure.lean) identifies
+the two antipodal directions and their weights in the original chart.
+[RosenGlobal](VacuumTransport/VacuumSequence/RosenGlobal.lean) transports
+the measure through a nonlinear coordinate map.
+[RosenGlobalMass](VacuumTransport/VacuumSequence/RosenGlobalMass.lean)
+shows that its total mass is finite and that every nonempty open set
+of positions receives positive mass. No geodesic completeness is claimed.
+
+The third conjunct, `CriticalEndpoint`, concerns the proof at p = 3.
+[EndpointControl](VacuumTransport/Controls/EndpointControl.lean) constructs
+flat metrics converging to Minkowski space. Their physical defect vanishes
+and the cubes of the derivative norms are uniformly integrable. Yet the
+L∞ norm of the low-frequency Riesz maximal function tends to infinity.
+This rules out the endpoint extension of the first estimate in (M18)
+under uniform integrability alone. The transport conclusion at p = 3
+remains open.
+
+[WaveLimit](VacuumTransport/Controls/WaveLimit.lean) treats the first
+control. Three oscillatory modes satisfy (M12) and give a nonzero
+separated trilinear limit for a test whose contracted derivative vanishes
+at the high directions. This excludes a decomposition satisfying (M9).
+[WaveGrowth](VacuumTransport/Controls/WaveGrowth.lean) computes the
+growing term in the forcing component F₁₂ with a uniformly bounded error.
+
+## Which form of Burnett’s conjecture follows
+
+[Burnett’s forward conjecture](https://doi.org/10.1063/1.528594) asks how
+effective radiation propagates in a high-frequency vacuum limit. Burnett
+assumed a uniform bound on the first derivatives and a weak limit for their
+quadratic products. On compact sets that bound implies the Lᵖ hypothesis here
+for every finite p. In the smooth-limit regime the theorem gives the forward
+conclusion in its homogeneous measure formulation. It extracts the defect
+along a subsequence and determines its transport against all degree-one
+symbols. It makes no assertion of a density with respect to fibre volume or
+of a unique radial spectrum on the full null cone.
+
+[Green and Wald](https://arxiv.org/abs/1011.4920) proved tracelessness and
+the weak energy condition for their effective stress. The second moment by
+itself leaves the angular distribution undetermined. [Huneau and Luk](https://arxiv.org/abs/1907.10743)
+proved transport with U(1) symmetry in elliptic gauge. [Guerra and Teixeira
+da Costa](https://arxiv.org/abs/2107.00942) treated the corresponding wave
+map homogenization. [Huneau and Luk’s generalized wave coordinate
+theorem](https://arxiv.org/abs/2403.03470) dispenses with symmetry and uses
+a wavelength-dependent second derivative estimate for the transport step.
+Here the atlas is fixed, with no gauge condition. The proof tests the
+high-frequency equation with a low-frequency metric factor to retain the
+interaction between widely separated bands. The exponent p > 3 makes the
+dual exponent p/(p−3) finite in this test. The endpoint remains open in this
+argument. [Touati’s multiphase construction](https://arxiv.org/abs/2402.17530)
+addresses the reverse question of realizing prescribed null dusts by vacuum
+families.
+
+## Reading the proof
+
+The main entry points are
+[TheoremOne](VacuumTransport/VacuumSequence/TheoremOne.lean) for extraction
+and [ChartTransfer](VacuumTransport/Atlas/ChartTransfer.lean) for overlaps.
+The following modules are under [VacuumSequence](VacuumTransport/VacuumSequence)
+unless linked separately.
+
+| Step | Where to look |
+| --- | --- |
+| Pass from arbitrary open domains to local families while preserving the coordinate equations and bounds | `OpenChart`, `ChartCompression`, `ChartRicci`, `ChartEnergy` |
+| Derive the symmetrized field equations, (M6), the matrix constraint and stress | `PalatiniAction`, `IntegratedAction`, `M6`, `Defect`, `Stress` |
+| Evaluate the tested first variation (M8) and identify its quadratic limit | `M8`, `M8Remainders`, `PrincipalPair`, `PrincipalTransport` |
+| Localize at shrinking scales and derive (M9) on good balls | `TileSystem`, `GoodTiles`, `TileSummation`, `CubicConvergence` |
+| Convert the physical cubic to a cyclic Fourier integral and sum its comparable and separated bands | [M10Physical](VacuumTransport/HarmonicAnalysis/M10Physical.lean), [M10Assembly](VacuumTransport/HarmonicAnalysis/M10Assembly.lean) |
+| Apply the flat limit (M10) to obtain vanishing of the variable-coefficient cubic | `VacuumCubic`, `SeparatedTransport` |
+| Pass to general observables, a simultaneous subsequence and a measure on the open domain | `Diagonal`, `Partition`, `Gluing`, `OpenStress`, `OpenTransport`, `OpenBurnett` |
+| Compare the physical trace in different coordinates | [Atlas](VacuumTransport/Atlas), in particular `DegreeTwo` and `WeightedPushforward` |
+
+The first five entries of [comparator.json](comparator.json) let a reader
+check intermediate claims independently.
+
+1. For a constant Lorentz form given by an invertible frame, both halves of
+   (M5), the pure-gauge kernel off the null cone, the transverse screen, physical quotient dimension m(m − 3)/2,
+   the projected Ricci operator, the Ward
+   identity, (M21) with Euclidean normalization and the smooth covariance ideal off the null diagonal.
+   The metric is represented as LᵀηL. Regularity requirements in Theorem 1
+   concern the components of the resulting metric.
+2. Interpolation, singular integrals, Mikhlin at order ⌊m/2⌋ + 1, two-sided
+   Littlewood–Paley, the translated square estimate with its shift dependence
+   and its converse. For a countable family the distributional support
+   condition and the Lˢ square bound give convergence over finite subsets.
+3. Finite-order homogeneous caps, (M13) on arbitrary separated families and
+   on an explicit partition, one anisotropic box and quadratic diagonal vanishing. In [HarmonicAnalysis](VacuumTransport/HarmonicAnalysis),
+   `DyadicShells`, `ComparableSummation` and `SummedCaploc` perform the sums.
+   `HomogeneousCollarCaps` and `HomogeneousCollar` use
+   `prop19_homogeneous_M13_cap_partition` for the collar. The first clause,
+   `FourthOrder.Control`, explains why a quantitative estimate matters.
+   `angularTransport` gives the principal and transport identities for the
+   angular limits. The exchange of the two high inputs has an error bounded
+   by 2⁻ᴷ times the test norm and the three L³ norms for a gap of K bands.
+   The [fourth-order current](VacuumTransport/Controls/AntipodalCurrent.lean)
+   satisfies antipodal reality, high-slot exchange, the three principal
+   constraints, the mixed identity and null contraction. It takes the value
+   48i on an actual metric derivative test. [SingleCap](VacuumTransport/Controls/SingleCap.lean)
+   computes the norm 24/δ⁴ on one rescaled cap. This example is excluded
+   by the single-cap bound itself.
+4. Maximal and Sobolev estimates, countable vector convolution for every
+   1 < s < ∞, the Bony commutator (M7), and `mixedEstimates` with the band
+   sums in (M20) and (M19).
+5. Gérard extraction, including classical Kohn–Nirenberg tests, products,
+   adjoints and order-two symbols. The same subsequence works for finite
+   matrices. With Mathlib's conjugate-linear first argument the trace
+   pairs the matrix symbol with the transposed density. The statement
+   includes real antipodal symmetry, a pure-gauge example that
+   distinguishes the symmetrized constraint from an ordered one, and a
+   localized oscillatory plane wave. The plane wave only tests defect
+   extraction. For an exactly Ricci-flat oscillatory example see
+   `TimeChange` and `TimeChangeTiles`. That example is a reparametrization
+   of Minkowski time and has a nonvanishing first derivative.
+
+The remaining clauses of the sixth entry cover Palatini, the second variation
+and its polarization, the uniform remainder, the cubic vertex and the
+coordinate Euler–Lagrange equation. The last equation uses a symmetric
+variation because a single off-diagonal matrix unit changes only one of
+the two symmetric components.
+
+## Reproducing the checks
+
+From this directory with the pinned toolchain and Comparator installed, run
+
+```fish
 lake exe cache get
-lake build --wfail VacuumTransport Solution   # the library, its axiom audit, and the proofs of the selected statements
-lake build Challenge                         # the Mathlib-only statement file (proofs are `sorry`)
-lake comparator                              # checks Solution against Challenge (comparator.json)
+lake build --wfail
+lake build Challenge
+lake comparator --paranoid
 ```
 
-## The problem and the result
+The default build checks the library, Solution and the guarded axiom prints.
+The separate Mathlib-only [Challenge](Challenge.lean) contains six statement
+placeholders as permitted by Palomar Policy v10. It is never imported by the
+proofs. [Comparator](comparator.json) compares each statement to its proof in
+[Solution](Solution.lean) and permits only `propext`, `Classical.choice` and
+`Quot.sound`. The sharded `AxiomAudit` modules check library exports. Solution
+checks its own exports. In the full source checkout, run
+`python3 -B ../../audit_lean_exports.py` after building to compare the guarded
+names with the Lean environment.
 
-The Einstein tensor is quadratic in first derivatives of the metric, so high-frequency vacuum waves of vanishing amplitude can leave a nonzero stress tensor in the limit. Burnett (J. Math. Phys. 30, 1989) conjectured that weak limits of vacuum metrics with uniformly bounded first derivatives solve the Einstein–massless Vlasov system: the effective stress is carried by a nonnegative measure on null covectors that is transported by the null geodesic flow. The stress tensor alone does not determine the future (counterpropagating beams and an isotropic bath of equal energy density share it), so the content of the conjecture is the transport law for the directional distribution. Green and Wald (Phys. Rev. D 83, 2011) proved, in their framework for small-scale inhomogeneities, that the effective stress is trace-free and satisfies the weak energy condition. The natural object is a defect measure: Tartar's H-measures (Proc. Roy. Soc. Edinburgh 115A, 1990) and Gérard's microlocal defect measures (Comm. PDE 16, 1991) assign to a weakly null sequence in `L²` a positive matrix measure on positions and directions that records where and in which directions it fails to converge strongly.
+Lean 4.36 follows the constants used by each statement and compares their
+definitions recursively (`Lake.Check.Compare.loop`). The comparator's
+`definition_names` field lists definition holes. It is empty because the
+statement file supplies all its definitions.
 
-Huneau and Luk (Ann. Sci. ÉNS 57, 2024; arXiv:1907.10743) proved the forward conjecture for `𝕌(1)`-symmetric vacuum metrics in an elliptic gauge, by trilinear compensated compactness; Guerra and Teixeira da Costa (Arch. Ration. Mech. Anal. 249, 2025; arXiv:2107.00942) obtained homogenization results for the wave-map systems arising in symmetry, again in an elliptic gauge. Without symmetry, Huneau and Luk (arXiv:2403.03470) proved it in generalized wave coordinates under pointwise bounds `|∂g_n| ≲ 1` and second-derivative bounds tied to the wave amplitude, and stated the case without second-derivative assumptions as open. In the reverse direction, Luk and Rodnianski (arXiv:2009.08968) constructed high-frequency vacuum limits producing null dust shells, and Touati (Ann. PDE 11, 2025; arXiv:2402.17530) proved the reverse conjecture for null dusts.
-
-**Theorem 1 of the manuscript (overview; not formalized end to end).** The preprint proposes a proof that in a smooth chart of dimension `m ≥ 4`, if smooth vacuum Lorentzian metrics `g_i` converge locally uniformly to a smooth Lorentzian `g` with `sup_i ‖∂g_i‖_{L^p(Ω₀)} < ∞` on compacts for some `p > 3` (`(M1)`), with no condition on the gauge or on the ratio of frequencies, then after passage to a subsequence the physical part of the quadratic defect is an even, nonnegative, locally finite measure `μ` on Euclidean unit covectors, supported on the null directions of `g`, with `∫ G^{ab}(g) v_{ab} dV_g = ∫ ξ^a ξ^b v_{ab} dμ` and `∫ {q_g, a} dμ = 0` for transport symbols `a` (`(M2)`). The six flagship theorems in `Challenge.lean` formalize the algebraic, harmonic-analytic, and microlocal components listed below rather than Theorem 1 end to end.
-
-The proof has an algebraic core, a harmonic-analytic engine and a microlocal frame. The core is the symbol `P_b(ξ)` of the Hessian of the first-derivative Einstein–Hilbert density `ΓΓ` at a constant metric `b` (Lemma 2: substituting `∂g ↦ ξ ⊗ U` gives `½ P_b(ξ)(U, U)`), whose kernel on the null cone is the gauge directions plus the transverse-traceless screen, and whose derivatives in `ξ` and in `b` on that kernel are the screen norm times the derivatives of `q_b` (`(M5)`, both halves). The engine is classical: Riesz–Thorin interpolation, the Calderón–Zygmund theorem (Acta Math. 88, 1952), Mikhlin's multiplier theorem, Littlewood–Paley square functions and a Coifman–Meyer type commutator estimate `(M7)` (Ann. Inst. Fourier 28, 1978). The multiscale obstacle is that two short waves can beat at the wavelength of a third, longer wave of the same family; the manuscript resolves it by testing the Euler–Lagrange equation of the short waves with the long wave itself, which requires the homogeneous angular caps of Lemma 18, the cap interpolation `(M13)` of Proposition 19, the diagonal collar (Theorem 32), the subprincipal expansion `(M21)` and the covariance ideal (Lemma 31). The frame is Gérard's matrix defect measure of `Λh`, `h = g_i − g`, on which the stress identity and the two variations of the action (`(M8)`) act.
-
-## The selected statements
-
-`Challenge.lean` imports only Mathlib (668 lines, 51,350 bytes) and states six theorems (namespace `VacuumTransport.Challenge`) over proof-free definitions. `Solution.lean` repeats those definitions verbatim and proves the six theorems from the library through bridge lemmas; `comparator.json` lists them for `lake comparator`, with permitted axioms `propext`, `Quot.sound` and `Classical.choice`.
-
-**Common vocabulary.** A constant Lorentzian metric is given by a frame `L` with `det L ≠ 0`: `bmet L = Lᵀ η L`, `binv L = L⁻¹ η L⁻ᵀ` (its inverse) and density `|det L| = √|det b|`, with `η = diag(−1, 1, …, 1)`; by Sylvester's law of inertia every constant Lorentzian metric arises, and Minkowski is `L = 1` (equivalently `G = η m`, `j = 1`). `bdot G x y = G(x, y)`, `qb`, `contr G U x = U(x♯, ·)`, `trb`, `ipb` (`⟨U, W⟩_b`) and `sym x y = x ⊙ y` are the contractions; `Bform G j ξ U ζ W` is the two-covector Hessian form of the `ΓΓ` density, `Pform` its diagonal `P_b(ξ)(U, W)`, `Pop` the operator with `⟨W, P_b(ξ)U⟩ = P_b(ξ)(U, W)` for symmetric `W`, `dP` its derivative in `ξ` and `dB L H` the derivative of `Bform` along `t ↦ b + tH`; `Ric` is the linearized Ricci symbol, `Ucirc T ξ U = U − ξ ⊙ V_T` the screen representative of `(M4)`, `ell` the Lie-derivative symbol, `Vhat` the cubic vertex `V̂_b = −Σ_cyc d_bB` and `SmoothIdeal` membership in `𝒥₁ + 𝒥₂ + 𝒥₃ + 𝒥₄` with trilinear and linear coefficients that are `C^∞` in `(e, n)` on a given set. On `ℝ^m` (`EuclideanSpace`): `symbolOp σ f = 𝓕⁻¹(σ 𝓕f)`, `homExt σ` the `0`-homogeneous extension `σ(ξ/|ξ|)`, `Rdir w U = U − w ⊙ (Uw − ½(w·Uw)w)` the Euclidean gauge complement at a unit covector, `matOp S u` the matrix multiplier `(S(D̂)u)_{ab}` on an array of Schwartz fields, `kconv` Mathlib's convolution, `MikhlinSymbol σ N A` the Mikhlin class, `lpDelta`, `lpSquare` the Littlewood–Paley pieces and square function built from a `ContDiffBump`, `capChart ν ξ = ⟨ξ, ν⟩⁻¹ξ − ν` the gnomonic chart, `capSym δ ν ρ` the homogeneous degree-zero `δ`-cap `ρ(δ⁻¹θ_ν(ξ))` on `⟨ξ, ν⟩ > 0`, `CapProfile ρ B` the profile class (smooth, supported in `|u| ≤ 32`, `‖D^kρ‖ ≤ B` for `k ≤ m + 2`), `triForm` the Fourier-side trilinear form, `hlMax` the centred maximal function, `convMaj` the majorant convolution, `opA a₁ = i a₁(D)`, `bcomm a₁ c v = 𝒜₁(cv) − c𝒜₁v` on complex functions, `realA a₁ = Re 𝒜₁` on real functions and `commut A c v = A(cv) − c A v`. `sf x y ψ σ = ⟨x, ψ σ(D) y⟩` on `L²(ℝ^m)` uses the `L²` Fourier transform, `mulL` (multiplication, zero unless the multiplier is in `L^∞`) and `homExt`; `coefMat β = (β(E_P, E_Q))` and `symCoefMat β = (β(ΠE_P, ΠE_Q))` with `ΠU = ½(U + Uᵀ)` are the ordered and symmetrized coefficient matrices of a bilinear form on arrays, and `gaugeD = vec(e₁ ⊙ e₂) vec(e₁ ⊙ e₂)^*` is the Minkowski pure-gauge density. The Einstein–Hilbert vocabulary consists of Christoffel symbols `ChrA` of derivative arrays, the density `Qdens`, rank-one arrays, coordinate derivatives `pdv` (Mathlib `deriv` along coordinate lines), `RicF`, `scalDens`, `divW`, the coefficient form `Cform A X Y`, its metric derivative `dC`, the coordinate Euler–Lagrange expression `coordEL g c d x = ½ d_gC[E_{cd}](∂g, ∂g) − ∂_α C(g)(E^α_{cd}, ∂g)` and the contravariant Einstein tensor `einUp`.
-
-**Partial operations.** Every `⁻¹`, `/`, `Real.sqrt`, `∫`, `∫⁻`, `eLpNorm`, `deriv`, `fderiv` and `∑'` in the statements is applied where it has its intended value. `(ξ ⬝ᵥ T)⁻¹` in `Ucirc` is used only for nonzero null `ξ` and timelike `T`, where `ξ(T) ≠ 0`; the `(M21)` quotient and the normalizations `‖ν‖⁻¹ ν`, `‖l‖⁻¹ l` occur only for `l, ν ≠ 0`, `‖l‖ ≤ ‖ν‖/2`; matrix inverses occur at `det ≠ 0` (or along `b + tH` near `t = 0`). `homExt` returns `0` at `ξ = 0` and otherwise evaluates at the unit vector `ξ/|ξ|`, where `Rdir` is the Euclidean gauge complement; `⟨ξ, ν⟩⁻¹` in `capChart` and `δ⁻¹` enter only through `capSym`, which is `0` unless `⟨ξ, ν⟩ > 0`, and `G(θ_ν(ξ))` is always multiplied by `capSym`; `δ > 0` throughout; `‖ξ‖⁻¹ξ` in the cap-support clause is used where `capSym ≠ 0`, hence `ξ ≠ 0`; the nonlinear symbol is fixed only off `0` (`a₁(ξ) = ξ₀³/|ξ|²` for `ξ ≠ 0`). The derivative-defined `dP`, `dB` and `dC` are certified as genuine derivatives by `HasDerivAt` clauses (theorem 1(i), theorem 6(iii)); `coordEL` uses `dC` at `det g(x) ≠ 0` and `pdv` of `C¹` functions; every `fderiv` is of a `C¹` or `C²` function at a point where it is differentiable. Fourier integrals act on Schwartz functions times bounded symbols or symbols of linear growth; `mulL` is applied to continuous compactly supported `ψ` and to `homExt σ` with `σ` continuous, both bounded; `∫⁻`, `∑'` and `⨆` are `ℝ≥0∞`-valued; Riesz–Thorin assumes `T f` a.e.-strongly measurable (so `eLpNorm (T f)` cannot vanish by non-measurability); the `.toReal` of `eLpNorm`s in `(M13)` comes with `≠ ⊤` conjuncts for every term; and every `eLpNorm` bound has a finite right side under its hypotheses.
-
-1. **`lorentzian_M5_ricci_ward_M21_and_covariance_ideal`** (Sections 2, 4, 6). For every `m` with `m ≠ 2` and every frame `L` with `det L ≠ 0`: (i) `t ↦ P_b(ξ + tζ)(U, W)` has derivative `dP` and, for symmetric `H`, `t ↦ B_{b+tH}(ξ, U; ζ, W)` has derivative `dB` at `t = 0`. (ii) `(M5)` and the screen norm: for nonzero null `ξ`, timelike `T, T'`, symmetric `U, W ∈ ker P_b(ξ)` and symmetric `H`, `U°_T` is trace-free and transverse, `(ζ·∂_ξP_b)(ξ)(U, W) = −½ (2b⁻¹(ξ, ζ)) j_b ⟨U°_T, W°_T⟩_b`, `t ↦ P_{b+tH}(ξ)(U, W)` has derivative `−½ (−H(ξ♯, ξ♯)) j_b ⟨U°_T, W°_T⟩_b`, the pairing is independent of `T`, and `⟨U°_T, U°_T⟩_b ≥ 0` with equality iff `U = ξ ⊙ v`. (iii) Projected Ricci: a linear `R` vanishing on `{ξ ⊙ v}` satisfies `2R Ric'_b(ξ)U = q_b(ξ) RU`, and `P_b(ξ)U_i → 0` along any filter forces `q_b(ξ) RU_i → 0`; at the operator level (Proposition 22, Step 2; Minkowski `η`), for `1 < s < ∞` one `C` gives `‖(q_η(D̂) R_D̂ u)_{ab}‖_s ≤ C Σ_{ef} ‖(P_η(D̂) u)_{ef}‖_s` for every `m × m` array of Schwartz fields, without dividing by `q_η`. (iv) The torus Ward identity `V̂_b(ξ; ξ₁ ⊙ v, U₂, U₃) = −P_b(ξ₃)(ℓ(ξ₁, v; ξ₂, U₂), U₃) − P_b(ξ₂)(ℓ(ξ₁, v; ξ₃, U₃), U₂)` on `ξ₁ + ξ₂ + ξ₃ = 0`. (v) `(M21)`: for odd `r₁` the plane-wave coefficient symmetrizes; for `C²` (off `0`) positively `1`-homogeneous `r₁` there is `C` with `|coefficient/(‖l‖‖ν‖‖ν + l‖) − ½[(l̂·∂_ξP_b)(ν̂) r₁(ν̂) − P_b(ν̂) Dr₁(ν̂)l̂]| ≤ C‖l‖/‖ν‖` for `0 < ‖l‖ ≤ ‖ν‖/2`. The norms and normalizations here are Mathlib's sup norm on `Fin m → ℝ`; it is equivalent to the Euclidean norm, so only `C` changes. (vi) Lemma 31: for all `α, β`, `α d_bP_b(n)[U₁](U₂, U₃) + β (U₁(n♯, ·)·∂_ξP_b)(n)(U₂, U₃)` is a `SmoothIdeal` on each of `{b⁻¹(e, n) ≠ 0}`, `{q_b(n) ≠ 0}`, `{q_b(e) ≠ 0}`, and for Euclidean unit `e, n` the pair lies in none of the three sets iff `q_b(n) = 0` and `e = ±n`, so the three regions cover every unit pair off the null diagonal `Δ₀`. (vii) Witness: in Minkowski `ℝ⁴`, `ξ = (1, 1, 0, 0)` is null, `E_TT = diag(0, 0, 1, −1) ∈ ker P_η(ξ)` and `⟨E_TT°, E_TT°⟩_η = 2` with `T = e₀`.
-2. **`riesz_thorin_calderon_zygmund_mikhlin_littlewood_paley`** (Section 2.2). (i) Riesz–Thorin for an a.e.-`ℂ`-linear operator on simple functions with a.e.-strongly measurable values and σ-finite target: bounds `‖Tf‖_{qⱼ} ≤ Mⱼ ‖f‖_{pⱼ}` (`1 ≤ pⱼ, qⱼ ≤ ∞`) on integrable simple `f` give `‖Tf‖_{q_θ} ≤ M₀^{1−θ} M₁^θ ‖f‖_{p_θ}`. (ii) Calderón–Zygmund: for `m ≥ 1`, `A > 0`, `B ≥ 0`, `1 < p < ∞` there is `C` such that every integrable kernel with `L²` bound `A` and Hörmander constant `B` has `‖K ∗ f‖_p ≤ C ‖f‖_p` on `L^p`. (iii) Mikhlin: for `m ≥ 1`, `1 < p < ∞` there is `C` with `‖σ(D)f‖_p ≤ C A ‖f‖_p` for every Mikhlin symbol (`k ≤ m + 2`, constant `A > 0`) and Schwartz `f`; the manuscript needs only `k ≤ ⌊m/2⌋ + 1`, so the formal hypothesis is stronger but is met by every symbol used (all are smooth and homogeneous off `0`). (iv) Littlewood–Paley: `∫(Sf)^p ≤ C₁ ∫|f|^p` and `‖f‖_p ≤ C₂ (∫(Sf)^p)^{1/p}` for Schwartz `f`. (v) Translated Lemma `sq`: for `s > 1`, `L ∈ ℕ`, `B` and `a ∈ ℝ^m` one finite `K` bounds `∫(Σ_{k ∈ ℤ} |χ(2^{−k}D)f(x + 2^{−k}a)|²)^{s/2}` by `K ∫|f|^s` for every smooth `χ` supported in `2^{−L} ≤ |ξ| ≤ 2^L` with `‖D^bχ‖ ≤ B` (`b ≤ m + 1`); in the library `K` grows like `(1 + |a|)^{s(m+1)}` for the `L^s`-power integral bound (i.e. `(1 + |a|)^{m+1}` after taking the `s`-th root for the `L^s` norm inequality). (vi) Converse Lemma `sq`: one finite `K` gives `‖Σ_{k ∈ F} g_k‖_s ≤ K ‖(Σ_{k ∈ F} |g_k|²)^{1/2}‖_s` for every finite `F ⊆ ℤ` and Schwartz `g_k` with `𝓕g_k` supported in `2^{k−3} ≤ |ξ| ≤ 2^{k+3}`.
-3. **`caploc_trilinear_M13_cap_sum_and_diagonal_vanishing`** (Sections 4.2, 6). (i) Lemma 18: for `m ≥ 1`, `1 < p < ∞` there are `C₁, C₂` with `‖χ(D)f‖_p ≤ C₁ B ‖f‖_p` for every homogeneous degree-zero cap `χ = capSym δ ν ρ` (every `δ > 0`, unit `ν`, profile with bound `B`), and, for `δ ≤ 1`, the vanishing gain `‖(G(θ_ν)χ)(D)f‖_p ≤ C₂ M B δ^k ‖f‖_p` (`k = 1, 2`) for smooth `G` with derivatives of order `< k` vanishing at a point `θ₀` with `|θ₀| ≤ 32δ` and derivatives up to order `m + 2 + k` bounded by `M`. (ii) Proposition 19 `(M13)` on an explicit partition: for `q ≥ 3` there are `C_n, B_p > 0` and `C ≥ 0` such that for every `δ ∈ (0, ¼]` a `δ`-separated set `s` of unit vectors with `#s ≤ C_n δ^{−(m−1)}` and cap profiles bounded by `B_p` give caps `χ_ν = capSym δ ν ρ_ν` with `Σ_ν χ_ν = 1` off `0`, values in `[0, 1]`, supports in `|ξ̂ − ν| < 2δ`, at most `5^m` caps nonzero at any `ξ`, `Σ_ν |χ_ν|² ≤ 1`, and `Σ_ν ‖χ_ν(D)u‖₃³ ≤ C δ^{−(m−1)/(q−2)} ‖u‖₃³` for every Schwartz `u` (each term finite). (iii) The single-box anisotropic trilinear bound (the per-box input of Lemma 20): for each `m` one `C ≥ 0` such that for every smooth `Φ̃` on `ℝ^{2m}` supported in `B(0, 2)` with `‖D^bΦ̃‖ ≤ B` (`b ≤ 2m + 1`), self-adjoint automorphisms `L₁, L₂`, centres `c₁, c₂`, Schwartz `φ = 1` on `B(0, 2)`, Hölder exponents `p₁⁻¹ + p₂⁻¹ + p₃⁻¹ = 1` with `p₁, p₂ ≥ 1`, and Schwartz `f₁, f₂, f₃`, the trilinear form with symbol `Φ̃(L₁(ξ₁ − c₁), L₂(ξ₂ − c₂))` is at most `C B ‖𝓕⁻¹φ‖₁² ‖f₁‖_{p₁} ‖f₂‖_{p₂} ‖f₃‖_{p₃}`. (iv) Theorem 32's symbol: for odd positively `1`-homogeneous `a₁ ∈ C²(E ∖ 0)` on any finite-dimensional `E`, `σ(e, n) = a₁(e) − Da₁(n)e` vanishes at `e = ±n` and `|σ(e, n)| ≤ M‖e ∓ n‖²` for unit `n` and `‖e ∓ n‖ ≤ ½`.
-4. **`maximal_majorant_hajlasz_vector_square_and_bony_M7`** (Section 2.2; `m ≥ 1` except in (ii)). (i) Lemma `maj`(1): `∫ ψ₀(|x − y|) ‖f(y)‖ dy ≤ (∫ ψ₀(|z|) dz) Mf(x)` for `ψ₀ ≥ 0` nonincreasing. (ii) Hajłasz: `‖c(x) − c(y)‖ ≤ C(m) |x − y| (M‖Dc‖(x) + M‖Dc‖(y))` for `C¹` maps into a Banach space. (iii) Lemma `vec` for radial nonincreasing majorants `ψ_k(|·|) ≥ 0` with `∫ ≤ B`: for countably many `k` and `s = 2q > 2`, `∫(Σ_k (Ψ_k ∗ a_k)²)^q ≤ (B² C(m, q))^q ∫(Σ_k a_k²)^q`; and for every `1 < s < ∞`, one finite `K(m, s, B)` gives `∫(Σ_k (Ψ_k ∗ a_k)²)^{s/2} ≤ K ∫(Σ_k a_k²)^{s/2}` for every finite family, uniformly in its size (the countable case for `s ≤ 2` follows by monotone convergence, a step not formalized). (iv) `(M7)`: for `a₁` smooth off `0` and positively homogeneous of degree one, `𝒜₁ = i a₁(D)` and `1 < p₁, p₂, p₃` with `1/p₃ = 1/p₁ + 1/p₂`, one `C ≥ 0` gives `‖[𝒜₁, c]v‖_{p₃} ≤ C Σ_α ‖∂_αc‖_{p₁} ‖v‖_{p₂}` for all Schwartz `c, v`, `‖[Re 𝒜₁, c]v‖_{p₃} ≤ C ‖|∂c|‖_{p₁} ‖v‖_{p₂}` for all real `c, v ∈ C_c^∞`, and the localized `‖[χ(Re 𝒜₁)χ, c]v‖_{p₃} ≤ B² C ‖|∂c|‖_{p₁} ‖v‖_{p₂}` for real `χ ∈ C_c^∞` with `|χ| ≤ B`. (v) Witness: in every dimension `n + 2 ≥ 2` some `a₁` with `a₁(ξ) = ξ₀³/|ξ|²` for `ξ ≠ 0` is smooth off `0`, positively homogeneous of degree one, odd and not linear, and has Schwartz `c, v` with `‖[𝒜₁, c]v‖_p > 0` for every `p ≠ 0`.
-5. **`gerard_defect_measure_gauge_free_traces_and_plane_wave`** (Section 2). (i) Gérard: a finite family of bounded weakly null sequences in `L²(ℝ^m)` has a subsequence `φ`, a finite measure `τ` on `ℝ^m × 𝕊^{m−1}` and a measurable, integrable density `D`, positive semidefinite `τ`-a.e., with `⟨u_α, ψ σ(D) u_β⟩ → ∫ ψ σ D_{αβ} dτ` along `φ` for continuous compactly supported `ψ` and continuous `σ`; if the sequences are real-valued, the density has the antipodal conjugation symmetry `∫ ψ σ(−ω) D_{αβ} dτ = ∫ ψ σ(ω) D̄_{αβ} dτ`. (ii) The traces of `(M5)` (`m ≠ 2`, `det L ≠ 0`, `ξ ≠ 0`, timelike `T`, symmetric `H`), for a Hermitian `D` on array indices with symmetric range: the symmetrized kernel condition `symCoefMat(P_b(ξ)) D = 0` holds iff the real and imaginary arrays of every column of `D` lie in `ker P_b(ξ)` (the manuscript's condition `P_b(ξ)M = 0` on symmetric tensors); under it `tr((ζ·∂_ξP_b)D) = −½ (2b⁻¹(ξ, ζ)) j_b tr(S_T D)` and `tr(d_bP_b[H]D) = −½ (−H(ξ♯, ξ♯)) j_b tr(S_T D)` if `q_b(ξ) = 0`, both `0` otherwise, and `tr(S_T D)` is a nonnegative real for `D ⪰ 0` on the cone (all in symmetrized units). (iii) Pure-gauge regression check: at Minkowski `ℝ⁴`, `ξ = e₁` and `D = vec(e₁ ⊙ e₂) vec(e₁ ⊙ e₂)^*` (positive semidefinite, symmetric range, `P_η(e₁)(e₁ ⊙ e₂) = 0`), the symmetrized condition holds and the physical trace `tr((ηξ·∂_ξP_η)(ξ) D)` vanishes, while the ordered-unit condition `coefMat(P_η(e₁)) D = 0` fails, so the symmetrized condition admits this pure-gauge oscillation. (iv) Oscillatory plane-wave sequence on Minkowski `ℝ⁴`: for every Schwartz envelope `χ` (which need not have compact support; `h_k` is compactly supported only when `χ` is), the localized oscillatory carriers `h_k^P(x) = (k + 1)⁻¹ (E_TT)_P cos((k + 1)(x⁰ + x¹)) χ(x)` with transverse-traceless null polarization `E_TT` exist as Schwartz functions, `h_k → 0` in `L²`, `∂_α h_k` is weakly null, and the defect limit is computed in closed form: `⟨∂_β h_k^P, ψ σ(D) ∂_α h_k^Q⟩ → (E_TT)_P (E_TT)_Q (ξ₀_α ξ₀_β/4)(σ(ω₀) + σ(−ω₀)) ∫ ψ |χ|²` with `ξ₀ = e₀ + e₁`, `ω₀ = ξ₀/|ξ₀|`. No field equation (linearized or exact) is asserted for `h_k`: the factor `χ` breaks the linearized vacuum equation, and the defect stress functional of such a sequence is distinct from the Minkowski Einstein functional: for a bump envelope and the trace test `v = θ · 1` (`θ = 1` on `supp χ`) the defect stress is `½∫|χ|² > 0` while `∫ G^{ab}(η) v_{ab} dV = 0` (library `planeWave_defectStress_ne_coordEinstein`).
-6. **`einstein_hilbert_palatini_expansion_and_cubic_vertex`** (Section 2). (i) Palatini: for a metric field with `C²` symmetric entries and `det g(x) ≠ 0`, `√|det g| g^{bc}R_{bc} = Q(∂g) + ∂_a(√|det g| W^a)` at `x`, with all derivatives taken by `deriv` along coordinate lines. (ii) Lemma 2: `Q_b(ξ ⊗ U) = ½ P_b(ξ)(U, U)` and `Q_b(ξ ⊗ U + ζ ⊗ W) − Q_b(ξ ⊗ U) − Q_b(ζ ⊗ W) = B_b(ξ, U; ζ, W)` for symmetric `U, W`. (iii) For `det A ≠ 0`, `t ↦ C(A + tH)(X, Y)` has derivative `d_AC[H](X, Y)` at `0`. (iv) About a non-constant background (`det A ≠ 0`) there are `K ≥ 0` and one neighbourhood of `H = 0`, both independent of the test direction `V`, such that for all arrays `X₀, Y, Z` the first-variation integrand `𝔉(A, X; V, Z) = ½ d_AC[V](X, X) + C(A)(X, Z)` satisfies `|𝔉(A + H, X₀ + Y; V, Z) − 𝔉(A, X₀; V, Z) − [d_AC[V](X₀, Y) + C(A)(Y, Z) + d_AC[H](X₀, Z)] − ½ 𝒱_A| ≤ K(|V|₁ ‖H‖(|X₀| + |Y|)² + ‖H‖²(|X₀| + |Y|)|Z|)` with the cubic vertex `𝒱_A = d_AC[H](Y, Z) + d_AC[H](Z, Y) + d_AC[V](Y, Y)`. (v) On rank-one arrays at `b`, `Σ_cyc d_bC[U₁](ξ₂ ⊗ U₂, ξ₃ ⊗ U₃) = −V̂_b(ξ; U)` for symmetric `U₁, U₂, U₃`. (vi) Coordinate vacuum Euler–Lagrange identity: for a `C²` field of symmetric matrices with `det g(x) ≠ 0`, `EL_{cd} + EL_{dc} = −√|det g| (G^{cd} + G^{dc})` at `x`. Only the symmetrization is stated because `coordEL` varies `g` in the non-symmetric unit `E_{cd}`: the ordered identity fails off the diagonal (the library exhibits the flat metric in curvilinear coordinates with nonzero antisymmetric `coordEL`).
-
-**Non-vacuity.** Theorems 1, 4 and 5 contain explicit witnesses: the Minkowski screen norm `⟨E_TT°, E_TT°⟩_η = 2` (so the `(M5)` and screen-norm clauses apply to a nonzero kernel element); the nonlinear odd symbol `ξ₀³/|ξ|²` with a commutator of positive norm in every `L^p` (so `(M7)` is not stated about a vanishing commutator, and covers symbols that are not linear); the pure-gauge density `gaugeD`, which satisfies the hypotheses of the trace clauses with the symmetrized kernel condition and shows that the ordered condition would exclude it; and the existence of the plane-wave sequence with its explicit defect limit (for `P = Q = (2, 2)`, `α = β = 0` and `σ = 1` it is `½ ∫ ψ |χ|²`, nonzero whenever `ψ ≥ 0` and `ψ|χ|² ≢ 0`). Theorem 3(ii) asserts the existence of the cap partition itself, with all of its properties. The hypotheses of theorems 2, 3(i), 3(iii) and 6 are satisfied by standard examples (the constant symbol `1` is a Mikhlin symbol; each partition cap of 3(ii) is a cap of 3(i); a bump `Φ̃` with the identity box maps satisfies the single-box bound, as in the library's `exists_concreteCollar_witness`; constant metrics satisfy the Palatini and Euler–Lagrange hypotheses), and their conclusions are uniform over all such data.
-
-For the six-kernel check (`Lean default`, `Lean paranoid`, `lean4lean`, `con-leche`, `nanoda`, `con-ron`) copy `comparator.json` to a temporary config, replace `"enable_nanoda": true` by `"external_kernels": {"nanoda": ["<prefix>/bin/nanoda_bin"], "con-ron": ["<prefix>/bin/con-ron"]}` with `<prefix>` from `lean --print-prefix` (the two keys cannot be combined), and run `lake comparator --config <file> --paranoid --inadvisably-no-sandbox`.
-
-## The library
-
-Every one of the 2,950 exported `theorem` and `lemma` declarations of the library depends only on `propext`, `Classical.choice` and `Quot.sound` (or a subset). There is no `sorry`, no `native_decide` / `Lean.ofReduceBool` and no custom `axiom`. `VacuumTransport/AxiomAudit1.lean` (1,400 declarations, 7,153 lines), `VacuumTransport/AxiomAudit2.lean` (1,400 declarations, 7,169 lines) and `VacuumTransport/AxiomAudit3.lean` (150 declarations, 809 lines), imported by `VacuumTransport/AxiomAudit.lean` and through it by `VacuumTransport.lean`, wrap each `#print axioms` in `#guard_msgs`, so `lake build VacuumTransport` fails if any declaration acquires another dependency. (For prior Lean harmonic-analysis developments: the Carleson project (`https://github.com/fpvandoorn/carleson`) and derived Mathlib modules formalize Hardy–Littlewood maximal functions, Calderón–Zygmund decompositions, and Marcinkiewicz/real interpolation; the `HarmonicAnalysis/` modules here are self-contained implementations on `ℝ^m` extending to Riesz–Thorin complex interpolation, Hörmander-kernel Calderón–Zygmund, Mikhlin multipliers, translated/converse Littlewood–Paley square functions, homogeneous angular cap multipliers, vector convolutions, and the full Bony paraproduct commutator `(M7)`.)
-
-| Module | Content |
-|---|---|
-| `Defs` | Shared vocabulary for Minkowski: contractions, the `ΓΓ` Hessian symbol `P_b(ξ)`, the Euclidean gauge projection `G_ξ`, `R_ξ = 1 − G_ξ`, the covariance-ideal generators and the Section 6.4 control tensors |
-| `ActionHessian` | Minkowski `(M3)–(M5)`: `ΓΓ = ½ P(U, U)` on `ξ ⊗ U`, symmetry and gauge invariance of `P`, `P = −raise(trRev Ric')`, the off-cone splitting and `ker P = 𝒢_ξ`, the transverse part `U°` and the `ξ`-derivative half of `(M5)` |
-| `ProjectedRicci` | Euclidean gauge projection, the projected Ricci identity with `q R U` linear in `P U` (Proposition 22), null triangles and the antipodal second-order cancellation |
-| `SubprincipalIdeal` | Null-cone pairing of `e·∂_ξP`, exchange parity of the mixed integrand, and pointwise ideal membership on the three regions of Lemma 31 |
-| `Counterexamples` | The three algebraic controls of Section 6.4 (nonparallel three-wave beat and the necessity of `𝒥₄`) |
-| `MultiscaleLimits` | The order of limits of the multiscale argument, derived from the hypothesis records `FlatBandInputs` and `MultiscaleAnalyticalInputs` |
-| `GeneralLorentzian` | Umbrella for the general-metric layer below |
-| `GeneralLorentzian/Algebra` | Contractions with an arbitrary symmetric inverse metric over a field of characteristic zero, with matrix forms |
-| `GeneralLorentzian/Symbol` | `BformI`, `PformI`, `dPformI`, `PopI`, `RicI` and trace reversal for an arbitrary inverse metric |
-| `GeneralLorentzian/Polarization` | `(M3)`: the `ΓΓ` density with frozen Christoffel symbols polarizes to `B` and `P` |
-| `GeneralLorentzian/Covariance` | `GL(m)` congruence covariance of the contractions and of the Hessian symbol |
-| `GeneralLorentzian/Metric` | `LorentzMetric` (`b = Lᵀ η L`, inverse, `j_b = \|det L\| = √\|det b\|`), pullbacks and a non-diagonal witness |
-| `GeneralLorentzian/API` | The `b`-indexed API (`Pform_g`, `Pop_g`, `dP_g`, …), Minkowski compatibility, exact covariance, the off-cone kernel |
-| `GeneralLorentzian/Null` | The screen representative `U°_T`, its transversality on the kernel, `T`-independence, positivity and gauge-exact vanishing, and `ξ(T) ≠ 0` for null `ξ ≠ 0` and timelike `T` |
-| `GeneralLorentzian/Ideal` | The infinitesimal Lorentz identity (Lemma 30) and the off-diagonal ideal `𝒥₁ + 𝒥₂ + 𝒥₃ + 𝒥₄` for every `b` |
-| `GeneralLorentzian/PathDeriv` | Entrywise path calculus for the symbol and the infinitesimal `gl(m)` identity |
-| `GeneralLorentzian/MetricDerivative` | Derivatives of `det`, of the inverse and of `j_b` along `b + tH`; the metric derivative of `P_b`, Lemma cov(1), the metric half of `(M5)` and the unreduced ideal membership |
-| `TorusWard` | Umbrella for the three modules below |
-| `TorusWard/Ward` | The pointwise torus Ward identity (Lemma 21) and `dBformI`, the metric derivative of `B` |
-| `TorusWard/Fourier` | The Ward identity for trigonometric polynomials with complex amplitudes |
-| `TorusWard/Stress` | The divergence form `(M6)`, the stress identity, the probe variation and the null stress in a commutative algebra with commuting derivations |
-| `LocalizationAndCutoffs` | Lemma M11(3) cube-root cutoffs, cubic partitions of unity, `ShrinkingBallData` and `GoodBallExtraction` (the bad-ball/good-ball split as hypothesis records) |
-| `ShrinkingBallConcrete` | A smooth lattice partition with `\|∂χ_k\| ≤ C(m)/ρ`, bounded overlap `3^m`, the bad-cube bound for `p > 3`, rescaled good cubes, `ConcreteShrinkingBall`, `FrozenBackground` and a compiled witness on `ℝ⁴` |
-| `SeparatedSubprincipal` | Exponents and limits of Propositions 16 `(M12)` and 19 `(M13)`, the shell series of Lemma 17, the direction transfer of Lemma 24, the separated-sector symbol `(M14)`/`(M15)` and the expansion `(M21)` |
-| `CotangentAndMain` | Invariance of the Poisson bracket, of `q_g` and of `∫{q_g, a} dμ` under cotangent lifts; the null-dust stress; `HarmonicMicrolocalHypothesis` and its transport equation; a geometric-optics witness |
-| `LpAndDiagonalCollar` | Umbrella for the three modules below |
-| `LpAndDiagonalCollar/LpEstimates` | `eLpNorm` proofs of the Lebesgue-space steps of `(M12)`, `(M13)` and `(M19)`, `MixedTestInputs` |
-| `LpAndDiagonalCollar/DiagonalCollar` | Euler's relation, `σ(±n, n) = 0` with quadratic collar bounds, bounded cap overlap and the cap-sum assembly of Theorem 32 from `DiagonalCollarInputs` |
-| `LpAndDiagonalCollar/FourierPDE` | `P_b(D)` on Schwartz functions as a Fourier multiplier and its gauge invariance |
-| `EinsteinExpansion` | The `ΓΓ` density on arbitrary derivative arrays, its rank-one polarization with `ξ ≠ ζ`, the Palatini identity on 2-jets and in coordinates (`einsteinHilbert_palatini`), and Lemma 31 with `C^∞` coefficients (`offdiag_smooth_covariance_ideal`) |
-| `EinsteinExpansionCubic` | `Cform`, its metric derivative `dCform` (`hasDerivAt_Cform_line`), `d_bC = dB_b` on rank-one arrays, the cubic vertex `Σ_cyc = −V̂_b` (`Vcyc_rankOne`) and the third-order expansion of the density |
-| `EinsteinM2` | The first variation about a non-constant background: bilinearity, the second metric derivative, the exact expansion `firstVar_background_expand` and the remainder bound `firstVar_remainder_bound` |
-| `HarmonicAnalysis` | Umbrella for the classical harmonic analysis below |
-| `HarmonicAnalysis/Maximal` | Centred and uncentred Hardy–Littlewood maximal functions on a finite-dimensional space with Haar measure: weak `(1, 1)` by Vitali covering and `L^p` bounds |
-| `HarmonicAnalysis/Interpolation` | The layer-cake formula and Marcinkiewicz interpolation (`p₁ < ∞` and `p₁ = ∞`) |
-| `HarmonicAnalysis/RieszThorin` | Norming by simple functions, the three-lines lemma, Riesz–Thorin (`riesz_thorin_interpolation`) and the sharp `(M13)` with constant `1` for `q ≥ 3` |
-| `HarmonicAnalysis/CalderonZygmund` | The dyadic Calderón–Zygmund decomposition, Young's inequality, weak `(1, 1)` and the `L^p` theorem for kernels with the Hörmander condition |
-| `HarmonicAnalysis/MikhlinLittlewoodPaley` | The dyadic partition, Khintchine's inequality, Mikhlin's theorem in kernel form, the square-function bound from kernel hypotheses, and the anisotropic rescaling of Lemma 20 |
-| `HarmonicAnalysis/MikhlinSymbol` | Mikhlin's theorem from symbol estimates `‖ξ‖^k ‖D^kσ‖ ≤ A`, `k ≤ m + 2` (`mikhlin_multiplier_Lp`) |
-| `HarmonicAnalysis/LittlewoodPaley` | The two-sided Littlewood–Paley inequality (`littlewood_paley_square_equiv`) |
-| `HarmonicAnalysis/Commutators` | Lipschitz and dyadic commutator bounds and the high-frequency inverse derivative of Proposition 16 |
-| `HarmonicAnalysis/ConcreteM12M19` | Homogeneous symbols are Mikhlin, dilation invariance, the per-band commutator `(M20)` and `(M12)` with concrete Mikhlin pieces (`M12_concrete_tendsto_zero`) |
-| `HarmonicAnalysis/CaplocTrilinear` | Lemma 20 for concrete Fourier-side trilinear forms, uniformly in anisotropic box maps and centres; legacy `CollarCaplocData` (superseded by `FidelityRepairs.collar_boundI` using `Re(iΛ)`) |
-| `HarmonicAnalysis/ConcreteM19AndCollar` | The cap operator, `(M13)` from Plancherel and Young endpoints (`M13_family_bound`), Theorem 32 with Lemma 20 and `(M13)` derived (`ConcreteCollarData`, `exists_concreteCollar_witness`), and legacy `ConcreteMixedData` (superseded by `FidelityRepairs.RepairedMixedData` which enforces integrability) |
-| `HarmonicAnalysis/M7Commutator` | `CommutatorEstimate` (the statement of `(M7)`), its localization and the `(3, 3, 3/2)` pairing used in `(M8)` |
-| `HarmonicAnalysis/M7Paraproduct` | Lemma `maj`(1), the Hajłasz inequality, Lemma `vec` in majorant form, Bernstein pairs and `(M7)` on `annClass R` (`m7_commutator_bound`) |
-| `HarmonicAnalysis/CapPartition` | Explicit `δ`-cap partitions of `𝕊^{m−1}`: a maximal `δ`-net with `#γ ≤ C_m δ^{−(m−1)}`, the `5^m` overlap count, the smooth degree-zero partition `χ_γ = φ_γ/Σφ` and uniform bounds on its chart profiles (`capProfR_bounds`) |
-| `HarmonicAnalysis/HomogeneousCapM13` | `L^p` multiplier bounds under linear changes of frequency, Lemma 18 for homogeneous degree-zero caps (`lemma18_uniform_cap_multiplier`, `lemma18_vanishing_cap_gain`), Proposition 19 `(M13)` (`prop19_homogeneous_M13`, `exists_delta_cap_partition`, `prop19_homogeneous_M13_cap_partition`), Mikhlin for `𝓕⁻¹g` with `g ∈ L¹`, and the operator-level projected Ricci bound (`projected_ricci_operator_Lp`) |
-| `HarmonicAnalysis/FullBonyM7` | Lemma `maj`(2), `maj`(3) and the kernel claim of `maj`(4), `(M7)` for the linear symbols `ξ_j` and a nonvanishing odd linear witness |
-| `HarmonicAnalysis/SquareVecComplete` | Schwartz multipliers with compactly supported symbols, Lemma `vec` for every `1 < s < ∞` (`vector_convolution_all_s`), translated Lemma `sq` (`translated_square_function_Lp`) and its converse (`converse_square_function_Lp`), and the low-pass bound of `maj`(4) |
-| `HarmonicAnalysis/BonyCommutatorComplete` | The Bony decomposition `bc_decomp` and Terms I–III, `(M7)` for band-limited pairs, for all Schwartz pairs (`bony_commutator_M7_schwartz`), on real `C_c^∞` (`bony_commutator_M7_cc`) and localized (`bony_commutator_M7_localized`); the nonlinear odd witness `ξ₀³/|ξ|²` (`bony_m7_nonlinear_odd_witness`, `cubicSym_not_linear`) |
-| `Microlocal` | Umbrella for the `L²` microlocal analysis below |
-| `Microlocal/Operators` | Multiplication operators, Fourier multipliers on `L²` (Plancherel), weak nullity and completely continuous operators |
-| `Microlocal/Modulation` | Plane waves, translations and the modulation identity on `L²` |
-| `Microlocal/Commutator` | Rellich-type compactness of `φ χ(D)` and compactness of commutators with slowly varying symbols |
-| `Microlocal/Symbols` | `homExt`, the order-zero symbol class `S⁰`, `L²` bounds and the calculus modulo compact operators |
-| `Microlocal/Partition` | Tent partitions of unity and quasi-interpolation for the defect-measure construction |
-| `Microlocal/DefectMeasure` | Steps 1–4 of Gérard's construction: diagonal extraction and tent convergence |
-| `Microlocal/Gerard` | Steps 5–6 via Riesz–Markov–Kakutani: scalar and matrix-valued defect measures |
-| `Microlocal/Localization` | Support of defect measures on characteristic sets, in particular the null cone |
-| `Microlocal/Theorem1` | `HarmonicPDEHypothesis`: a harmonic-gauge Euclidean trace measure `μ = tr M` constructed by Gérard's theorem and its null-cone support derived, leading to Theorem 1 through `HarmonicMicrolocalHypothesis` (an earlier route, superseded by the gauge-free one) |
-| `Microlocal/GaugeFreeStress` | Gérard's theorem with a density (`exists_matrixDefect`), `∂h ⇀ 0`, the `(M5)` traces (`trace_dP`, `trace_dMetricP`, `screen_trace_nonneg`), and legacy `GaugeFreeData` (ordered `coefMat`, superseded by `CoordinateEinsteinM6M8.SymGaugeFreeData`) |
-| `Microlocal/TwoVariationsM8` | The bracket trace, the skew identity, `M8Expansion` and `(M8)`, and legacy `GaugeFreeVacuumTransport` (superseded by `CoordinateEinsteinM6M8.GaugeFreeTransportExact`) |
-| `Microlocal/PlaneWaveWitness` | The transverse-traceless plane wave on Minkowski `ℝ⁴`: closed-form defect limits, `μ_phys = ¼ \|χ\|² dx ⊗ (δ_{ω₀} + δ_{−ω₀})`, its stress and a `GaugeFreeVacuumTransport 4` with `μ_phys ≠ 0` |
-| `CoordinateEinsteinM6M8` | The symmetrized coefficient matrix `symCoefMat` with `symCoefMat_Pform_mul_eq_zero_iff` and the `(M5)` traces under the symmetric-kernel condition, the Minkowski pure-gauge regression (`pure_gauge_regression_Minkowski`), `SymGaugeFreeData` and its stress identity, the coordinate Einstein functional, the first-variation remainder uniform in `V` (`firstVar_remainder_uniform_V`), the coordinate `(M6)` divergence form with a uniform forcing bound (`coord_vacuum_divergence_form_M6`), and `GaugeFreeTransportExact` with a computed bracket `{q_g, a}`, a nonzero plane-wave transport witness and a failing bad symbol |
-| `FidelityRepairs` | Riesz–Thorin for all measurable `L^p` inputs (`riesz_thorin_measurable`), `RepairedMixedData` (Proposition 28 with genuine integrals, `M19_repaired_tendsto_zero`), `(M12)` with the manuscript's sign (`M12_repaired_tendsto_zero`), the collar pairing `Re(iΛ)` (`collar_boundI`) with a two-cap witness, `RepairedShrinkingBall` with differentiable fields and forcing energy (`energy_budget_forcing`), the transposed coefficient pairing, the stress normalization `ξ ⊗ ξ`, and Lemma 31 off `Δ₀` (`unit_pair_mem_Δ₀_iff`, `lemma31_geometric_coverage`) |
-| `AntipodalAndEL` | Conjugation symmetry of the Fourier transform on `L²`, the antipodal symmetry of matrix defect densities of real sequences (`matrixDefect_antipodal_conj`), evenness of `μ_phys` (`physMeasure_even_of_real`), the symmetrized coordinate vacuum Euler–Lagrange identity (`coordEL_symm_eq_neg_einstein`) and the symmetrized `(M6)` from Ricci-flatness (`ricci_flat_implies_M6_symm`) |
-| `AxiomAudit`, `AxiomAudit1`, `AxiomAudit2`, `AxiomAudit3` | The axiom audit described above |
-
-## Scope and remaining analytic hypotheses
-
-**Proved, and stated in `Challenge.lean`.** The general Bony commutator estimate `(M7)` with all three paraproduct terms, for every Schwartz pair, on real `C_c^∞` and in localized form with `‖χ‖_∞²` (theorem 4(iv)); Lemma `vec` for every `1 < s < ∞` (4(iii)); the translated Lemma `sq` and its converse (2(v), 2(vi)); Lemma `maj`(1) (4(i); `maj`(2)–(4) are library theorems used in the proof of `(M7)`); Lemma 18 for genuine homogeneous degree-zero angular caps with the `δ^k` vanishing gain, and Proposition 19 `(M13)` on an explicit cap partition of the sphere (3(i), 3(ii)); the operator-level projected Ricci bound (1(iii)); the geometric coverage of Lemma 31 off `Δ₀` (1(vi)); the symmetrized defect-symbol kernel with its exact characterization and the pure-gauge regression check (5(ii), 5(iii)); the antipodal symmetry of matrix defect densities of real sequences (5(i)); the first-variation remainder uniform in the direction `V` (6(iv)); and the symmetrized coordinate vacuum Euler–Lagrange identity (6(vi)).
-
-**Proved in the library, not restated.** Evenness of `μ_phys` for real perturbations (`physMeasure_even_of_real`); the coordinate `(M6)` divergence form with the uniform forcing bound `K(1 + |∂h|²)` (`coord_vacuum_divergence_form_M6`, `ricci_flat_implies_M6_symm`); `GaugeFreeTransportExact`, in which the bracket `{q_g, a}` is computed from a genuine transport symbol and its integrability is proved; Riesz–Thorin for all measurable `L^p` inputs; the repaired interfaces `RepairedMixedData` (`M19_repaired_tendsto_zero`), `(M12)` with the manuscript's sign in both regimes `3 < p < 6` and `p ≥ 6` (`M12_repaired_tendsto_zero`), `RepairedShrinkingBall` with differentiable fields and forcing energy, and the collar pairing `Re(iΛ)` (`collar_boundI`) with a two-cap witness. Their vocabulary consists of hypothesis records, so they are not restated in `Challenge.lean`; the same holds for the shrinking-ball construction, Theorem 32's assembly, the cotangent invariance of `∫{q_g, a} dμ`, the Section 6.4 controls and the order of limits.
-
-**Not formalized, or conditional.**
-
-* **Theorem 1 end to end.** Theorem 1 for arbitrary smooth vacuum metrics with `sup_i ‖∂g_i‖_{L^p} < ∞`, `p > 3`, is not a single Lean theorem. The gauge-free route takes as fields of `SymGaugeFreeData` the paired symmetric-tensor `(M6)` limit `m6` and the limit `first_var` of the degree-two first variation to a functional `defectStress`. The pointwise coordinate identities behind them are proved (6(iv), 6(vi), `coord_vacuum_divergence_form_M6`), but their passage to the `L²` defect pairings is not. Identifying `defectStress` with the coordinate Einstein functional is a separate hypothesis (`gaugeFree_stress_from_einstein`), and a genuine one: it encodes the exact vacuum equation of the sequence and fails for the plane wave below. `GaugeFreeTransportExact` takes the `(M8)` expansion `M8Expansion` (the exact degree sorting with `deg0 → 0`, `higher → 0`, and the commutator field `m7`, which `bony_commutator_M7_cc` now discharges on `C_c^∞` with exponents `(3, 3, 3/2)`) and the pseudodifferential principal-symbol limit `comm_limit` as fields.
-* **The multiscale assembly.** The dyadic shell series of Lemma 17, Lemma 20 summed over dyadic boxes (only the single-box bound 3(iii) is formalized), the band-varying commutator `(M20)` beyond one band, the band-summed `(M19)` and the flat cubic lemma `(M10)` are not assembled; `MultiscaleLimits` derives only the order of limits from hypothesis records. In the shrinking-ball layer, cubes replace the doubled balls, and Lemma cubic (`cubic_bound`, `freeze_bound`), the fixed-cutoff decomposition `(M11)` (`decomp`, `ecut_tendsto`) and the flat lemma `(M10)` remain inputs. `ConcreteCollarData` (Theorem 32) still takes the cap geometry (frequency overlap, kernel `L¹` bounds, cap count, the rescaled symbol bound `𝔅 ≤ C_σ δ`, the insertion identity) as fields, although Proposition 19 now supplies the count, overlap and uniform bounds for homogeneous caps. In `(M12)` and `(M19)` the testing identity `split`, the pointwise dominations `dom₁`–`dom₃` and `comm` are fields.
-* **The older harmonic-gauge route.** `Microlocal/Theorem1.lean` (`HarmonicPDEHypothesis`) builds a harmonic-gauge Euclidean trace measure `μ = tr M` and takes the weak nullity of `∂(g_i − g)`, `wave_compact` and `transport_input` as fields. It is superseded by the gauge-free `SymGaugeFreeData` / `GaugeFreeTransportExact` route and kept for reference.
-* **Plane-wave witness.** For a Schwartz envelope `χ` (compactly supported only when `χ` is), `h_k` is a localized oscillatory carrier sequence with transverse-traceless null polarization `E_TT` whose `∂h_k` defect limit is computed in closed form. No field equation is asserted for it, linearized or exact. Its defect stress functional on Minkowski space is distinct from `∫ G^{ab}(η) v_{ab} dV = 0` (`planeWave_defectStress_ne_coordEinstein`), so it witnesses defect extraction, not a nonzero Einstein tensor; transport is checked for genuine null-invariant symbols on the symmetrized plane wave (`planeWave_null_transport_witness`) and fails for a non-invariant symbol (`planeWave_bad_symbol_transport_fails`).
-* **Constants and exponents.** The constants of `(M7)`, `vec`, `sq` and Lemma 18 are existential and finite, not explicit. Mikhlin's theorem is stated with `k ≤ m + 2` derivatives instead of `⌊m/2⌋ + 1`.
-
-The "Provenance and verification" paragraph of the manuscript describes an earlier state of this package, in which Lean covered the Minkowski algebra and the order of limits, scripts checked the torus Ward identity, the metric half of `(M5)`, Lemma cov(1), `(M21)` and non-diagonal metrics, and none of the harmonic analysis or of Gérard's theorem was formalized. This README supersedes it: all of those items are now proved in Lean for every constant Lorentzian metric, together with the harmonic-analytic and microlocal components above, with the hypotheses listed in this section.
-
-## Palomar Registry submission
-
-This repository is packaged for the [Palomar Registry](https://palomar-registry.org/). Submissions go through the Palomar submission form at <https://submit.palomar-registry.org/>.
+Sandboxed Comparator needs Linux namespaces. For local six-kernel checks,
+the supplied preflight harness adds Nanoda and Con-Ron to its temporary
+configuration and runs without OS sandboxing. Only use that mode on trusted
+inputs.

@@ -1,6 +1,6 @@
 name = "VacuumTransport"
 version = "0.1.0"
-defaultTargets = ["VacuumTransport", "Challenge", "Solution"]
+defaultTargets = ["VacuumTransport", "Solution"]
 
 [leanOptions]
 pp.unicode.fun = true # pretty-prints `fun a ↦ b`
@@ -9,7 +9,7 @@ maxSynthPendingDepth = 3
 
 [[require]]
 name = "mathlib"
-git = "https://github.com/leanprover-community/mathlib4.git"
+git = "https://github.com/leanprover-community/mathlib4"
 rev = "v4.36.0"
 
 [[lean_lib]]

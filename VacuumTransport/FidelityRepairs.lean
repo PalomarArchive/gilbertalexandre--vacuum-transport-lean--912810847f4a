@@ -7,27 +7,15 @@ public import VacuumTransport.HarmonicAnalysis.ConcreteM19AndCollar
 public import VacuumTransport.ShrinkingBallConcrete
 
 /-!
-# Fidelity repairs of the harmonic-analysis and algebraic interfaces
+# Multiplier bounds, stress normalization and characteristic geometry
 
-This file repairs statement-fidelity findings of the blind reviews without editing any existing
-file: `[C3]`, `[C4]`, `[C6]`, `[C7]`, `[M3]`, `[M4]`, `[M6]`, `[M7]`, `[M8]` and Palomar finding 2.
-
-## Palomar 2: Riesz–Thorin beyond simple functions
+## Riesz–Thorin beyond simple functions
 
 **`riesz_thorin_measurable`**: for an operator `S` on all functions, `ℂ`-linear modulo null sets on
 measurable inputs (`IsAELinearOn`) and bounded `L^{p_j} → L^{q_j}` on measurable inputs
 (`1 ≤ p₀ ≤ p₁ < ∞`, `1 ≤ q_j < ∞`, `σ`-finite target), `‖S f‖_{q_θ} ≤ M₀^{1−θ} M₁^θ ‖f‖_{p_θ}`
 for **every** `f ∈ L^{p_θ}` (the simple-function theorem `riesz_thorin_interpolation` extended by
 the large/small splitting of `f − s_n`).
-
-## `[C3]`/`[C4]`: Proposition 28 with genuine integrals and `‖B_i‖_∞ ≤ B_sup(i)`
-
-`RepairedMixedData` adds to `ConcreteMixedData` the integrability of the tested integrand, the
-measurability of the error integrands (their integrability is then **proved**,
-`integrable_of_dom3`) and the link `‖B_i x‖ ≤ B_sup(i)`; **`M19_repaired_tendsto_zero`**;
-`repairedMixedWitness` with the shrinking coefficient `B_i = (i + 1)⁻¹χ₀`
-(`exists_repairedMixed_witness`), and **`badMix_not_integrable`**: the unrepaired structure admits a
-non-integrable `mix_i ≡ 1` whose Bochner integral is the junk value `0`.
 
 ## `[C6]`: Proposition 16 `(M12)` with `X₁ = −(1 − S_j)Λ⁻¹F`
 
@@ -36,16 +24,14 @@ non-integrable `mix_i ≡ 1` whose Bochner integral is the junk value `0`.
 with the manuscript's sign, the `L^p` bound of `X₁` obtained **by subtraction**
 `X₁ = (1 − S_j)P_b(D̂)u − X₂` (only `F ∈ L^{p/2}` is used), in both regimes `3 < p < 6` and `p ≥ 6`.
 
-## `[C7]`: the physical collar pairing `Re(i Λ) = −Im Λ`
+## The physical collar pairing
 
-`triForm_conj`, **`triForm_re_eq_zero`**: on real inputs with an odd real symbol `Re Λ = 0`, so the
-unrepaired pairing vanishes identically (`CollarCaplocData.pairing_eq_zero_of_real_odd`);
-`CollarCaplocData.pairingI`, `toInputsI`, **`collar_boundI`** (Theorem 32 for `Re(i Λ)`), and a
-**two-cap** concrete witness (`twoCapCollarWitness`, `exists_twoCapCollar_witness`).
+`triForm_re_eq_zero` gives the parity obstruction for odd real symbols on
+real inputs. The homogeneous collar estimate controls the complex modulus.
 
 ## `[M3]`/`[M4]`: shrinking balls with differentiable fields and the forcing energy
 
-`RepairedShrinkingBall` adds `h_diff` and the forcing `F_i` with `∫ |F_i|^{p/2} ≤ M_F`; the
+`RepairedShrinkingBall` adds the forcing `F_i` with `∫ |F_i|^{p/2} ≤ M_F`; the
 per-ball energies `ballEnergyF` include `ρ^{−m} ∫_{Q_k} |F|^{p/2}`;
 **`energy_budget_forcing`** (`Σ ρ^m E_k ≤ C₃ + 3^m (M_p + M_F)`), `good_ball_rescaled_repaired`
 (no separate differentiability hypothesis) and **`rescaled_forcing_bound`**
@@ -57,18 +43,14 @@ per-ball energies `ballEnergyF` include `ρ^{−m} ∫_{Q_k} |F|^{p/2}`;
 `G, U, W`, `⟨W, PopL(ξ, ζ) U⟩ = BformI G j ξ U ζ W` (`= BformI G j ζ W ξ U`, `BformI_swap`), so
 **`Ccoef_eq_BformI_transpose`**: `Σ W_{de} U_{ac} C^{αβ}_{de,ac} = C^{αβ}(e_α ⊗ U, e_β ⊗ W)` with the
 **amplitude `U` in the `ξ`-slot**. The other identification `BformI ξ W ζ U` is false
-(`Ccoef_codex_test`: at `ξ = e₁`, `ζ = e₂`, `W = e₁ ⊙ e₂`, `U = E₂₂` in Minkowski space the pairing
+(`Ccoef_asymmetric_pairing`: at `ξ = e₁`, `ζ = e₂`, `W = e₁ ⊙ e₂`, `U = E₂₂` in Minkowski space the pairing
 is `+½` while `BformI ξ W ζ U = −½`).
 
 ## `[M7]`: the normalization of the stress and the integrated dominant energy condition
 
-`CotangentAndMain.effStress ξ = ¼ ξ ⊗ ξ` carries a spurious factor `¼` relative to the manuscript's
-`(M2)`, `∫ G^{ab} v_ab = ∫ ξ^a ξ^b v_ab dμ`. **`stress_identity_physStress`**: with
-`physStress ξ = ξ ⊗ ξ` (no `¼`) the gauge-free stress identity holds exactly against `μ_phys`, and
-`stress_identity_effStress` shows that `effStress` would require a factor `4`. The integrated
-dominant energy condition is restated with an **integrability hypothesis** (without it the Bochner
-integral is `0` and the inequality is vacuous) together with the integrability-free a.e. and
-lower-integral forms (`physStress_dominant_ae`, `physStress_dominant_integral`).
+The factor `¼` belongs to the physical measure. For a null covector
+the stress tensor is `ξ ⊗ ξ`. The integrated dominant energy statement
+includes both finite lower-integral and Bochner-integral bounds.
 
 ## `[M8]`: Lemma 31 off the diagonal, geometrically
 
@@ -175,10 +157,10 @@ theorem Ccoef_eq_BformI_transpose [NeZero m] (b : LorentzMetric m) (α β : Fin 
   rw [PopL_eq_sum_single]
   rfl
 
-/-- **Codex's test of `[M6]`**: in Minkowski space (`b⁻¹ = η`, `j = 1`), at `ξ = e₁`, `ζ = e₂`,
+/-- **An asymmetric test of the coefficient slots**: in Minkowski space (`b⁻¹ = η`, `j = 1`), at `ξ = e₁`, `ζ = e₂`,
 `W = e₁ ⊙ e₂`, `U = E₂₂`, the coefficient pairing is `+½ = BformI ξ U ζ W` while the
 untransposed identification `BformI ξ W ζ U` equals `−½`. -/
-theorem Ccoef_codex_test :
+theorem Ccoef_asymmetric_pairing :
     frobI (symI (Pi.single 1 1) (Pi.single 2 1))
         (PopL (bmat : Mat 4) 1 (Pi.single 1 1) (Pi.single 2 1) (Matrix.single 2 2 1)) = 1 / 2 ∧
       BformI (bmat : Mat 4) 1 (Pi.single 1 1) (Matrix.single 2 2 1) (Pi.single 2 1)
@@ -197,13 +179,6 @@ section StressNormalization
 
 variable {m : ℕ} [NeZero m]
 
-/-- **The physical stress density** `ξ ⊗ ξ` of `(M2)` (no factor `¼`). -/
-def physStress (ξ : Cov m) (α β : Fin m) : ℝ := ξ α * ξ β
-
-lemma effStress_eq_quarter_physStress (ξ : Cov m) (α β : Fin m) :
-    effStress ξ α β = (1 / 4) * physStress ξ α β := by
-  simp only [effStress, physStress]; ring
-
 /-- The integrand of the stress identity is `ξ^a ξ^b v_ab` with `ξ^a = b^{ab} ξ_b`. -/
 lemma neg_dqMetric_eq_physStress (b : LorentzMetric m) (V : Mat m) (ξ : Cov m) :
     -dqMetric_g b V ξ = ∑ a, ∑ c, physStress (b.inv *ᵥ ξ) a c * V a c := by
@@ -221,34 +196,21 @@ normalization): `∫ G^{ab}(g) v_ab = ∫ ξ^a ξ^b v_ab dμ_phys`, with `ξ^a =
 stress `ξ ⊗ ξ` — no factor `¼`. -/
 theorem stress_identity_physStress (H : SymGaugeFreeData m) {v : Rm m → Mat m}
     (hv : Continuous v) (hvs : HasCompactSupport v) (hvsym : ∀ x, IsSymmM (v x)) :
+    Integrable (fun z => ∑ a, ∑ c, physStress ((H.g z.1).inv *ᵥ cv (z.2 : Rm m)) a c *
+      v z.1 a c) H.muPhys ∧
     H.defectStress v = ∫ z, ∑ a, ∑ c, physStress ((H.g z.1).inv *ᵥ cv (z.2 : Rm m)) a c
       * v z.1 a c ∂H.muPhys := by
   rw [H.defectStress_identity hv hvs hvsym]
-  exact integral_congr_ae (Eventually.of_forall fun z => neg_dqMetric_eq_physStress _ _ _)
-
-open Microlocal in
-/-- With `effStress = ¼ ξ ⊗ ξ` the same identity needs an explicit factor `4`: `effStress` is the
-stress of `¼ μ_phys`, not of `μ_phys`. -/
-theorem stress_identity_effStress (H : SymGaugeFreeData m) {v : Rm m → Mat m}
-    (hv : Continuous v) (hvs : HasCompactSupport v) (hvsym : ∀ x, IsSymmM (v x)) :
-    H.defectStress v = 4 * ∫ z, ∑ a, ∑ c, effStress ((H.g z.1).inv *ᵥ cv (z.2 : Rm m)) a c
-      * v z.1 a c ∂H.muPhys := by
-  rw [stress_identity_physStress H hv hvs hvsym, ← integral_const_mul]
-  refine integral_congr_ae (Eventually.of_forall fun z => ?_)
-  simp only [effStress_eq_quarter_physStress, Finset.mul_sum]
-  exact Finset.sum_congr rfl fun _ _ => Finset.sum_congr rfl fun _ _ => by ring
+  have he := Eventually.of_forall (f := ae H.muPhys) fun z =>
+    neg_dqMetric_eq_physStress (H.g z.1) (v z.1) (cv (z.2 : Rm m))
+  exact ⟨(H.integrable_contraction hv hvs).congr he, integral_congr_ae he⟩
 
 /-- **Pointwise dominant energy for the physical stress**: `ξ(v) ξ(w) ≥ 0` for a null `ξ` and
 future causal `v`, `w`. -/
 lemma physStress_dominant (b : LorentzMetric m) {ξ : Cov m} (hq : qb_g b ξ = 0) (v w : Cov m)
     (hv : IsFutureCausal b v) (hw : IsFutureCausal b w) :
     0 ≤ ∑ α, ∑ β, physStress ξ α β * v α * w β := by
-  have h := (nullDust_stress b hq).2.2 v w hv hw
-  have e : ∑ α, ∑ β, physStress ξ α β * v α * w β
-      = 4 * ∑ α, ∑ β, effStress ξ α β * v α * w β := by
-    simp only [effStress_eq_quarter_physStress, Finset.mul_sum]
-    exact Finset.sum_congr rfl fun _ _ => Finset.sum_congr rfl fun _ _ => by ring
-  rw [e]; linarith
+  exact (nullDust_stress b hq).2.2 v w hv hw
 
 /-- The dominant energy condition `μ`-almost everywhere (no integrability needed). -/
 theorem physStress_dominant_ae (g : (Fin m → ℝ) → LorentzMetric m)
@@ -340,11 +302,7 @@ theorem lemma31_geometric_coverage (hm : (m : ℝ) ≠ 2) (α β : ℝ) :
 
 end Lemma31
 
-/-! ### `[C3]`/`[C4]`: Proposition 28 with integrable integrands and `‖B_i‖_∞ ≤ B_sup(i)` -/
-
-section RepairedMixed
-
-open scoped SchwartzMap
+section Domination
 
 variable {α : Type*} [MeasurableSpace α] {μ : Measure α}
 
@@ -353,195 +311,10 @@ variable {α : Type*} [MeasurableSpace α] {μ : Measure α}
 theorem integrable_of_dom3 {a b c : ℝ≥0∞} (habc : a⁻¹ + b⁻¹ + c⁻¹ = 1)
     {f g h e : α → ℝ} (hf : MemLp f a μ) (hg : MemLp g b μ) (hh : MemLp h c μ)
     (hem : AEStronglyMeasurable e μ) (he : ∀ᵐ x ∂μ, |e x| ≤ |f x * g x * h x|) :
-    Integrable e μ := by
-  have : ENNReal.HolderTriple a b (a⁻¹ + b⁻¹)⁻¹ := ENNReal.HolderTriple.of a b
-  have : ENNReal.HolderTriple (a⁻¹ + b⁻¹)⁻¹ c 1 := ⟨by rw [inv_inv, habc, inv_one]⟩
-  have hfg : eLpNorm (fun x => f x * g x) (a⁻¹ + b⁻¹)⁻¹ μ ≤ eLpNorm f a μ * eLpNorm g b μ := by
-    simpa using eLpNorm_le_eLpNorm_mul_eLpNorm_of_norm (μ := μ) (p := a) (q := b)
-      (fun x y : ℝ => x * y) 1 continuous_mul hf.aestronglyMeasurable hg.aestronglyMeasurable
-      (Eventually.of_forall fun x => by simp [norm_mul])
-  have hfgh : eLpNorm (fun x => f x * g x * h x) 1 μ
-      ≤ eLpNorm (fun x => f x * g x) (a⁻¹ + b⁻¹)⁻¹ μ * eLpNorm h c μ := by
-    have := eLpNorm_le_eLpNorm_mul_eLpNorm_of_norm (μ := μ) (p := (a⁻¹ + b⁻¹)⁻¹) (q := c) (r := 1)
-      (f := fun x => f x * g x) (g := h) (fun x y : ℝ => x * y) 1 continuous_mul
-      (hf.aestronglyMeasurable.mul hg.aestronglyMeasurable) hh.aestronglyMeasurable
-      (Eventually.of_forall fun x => by simp [norm_mul])
-    rwa [ENNReal.coe_one, one_mul] at this
-  have hfin : eLpNorm (fun x => f x * g x * h x) 1 μ < ∞ :=
-    hfgh.trans_lt (ENNReal.mul_lt_top (hfg.trans_lt (ENNReal.mul_lt_top hf.eLpNorm_lt_top
-      hg.eLpNorm_lt_top)) hh.eLpNorm_lt_top)
-  have hmem : MemLp (fun x => f x * g x * h x) 1 μ := hfin
-  have hint : Integrable (fun x => f x * g x * h x) μ := memLp_one_iff_integrable.1 hmem
-  exact hint.norm.mono' hem (he.mono fun x hx => by simpa [Real.norm_eq_abs] using hx)
+    Integrable e μ :=
+  (norm_integral_le_holder3 habc hf hg hh hem he).1
 
-variable {m : ℕ}
-
-/-- **The repaired concrete data of Proposition 28** (`[C3]`/`[C4]`): `ConcreteMixedData` together
-with the **integrability of the tested integrand** `mix_i` (so that the testing identity `split`
-and the conclusion are statements about genuine Lebesgue integrals, not about the junk value `0`),
-the measurability of the three error integrands, and the **link `‖B_i‖_∞ ≤ B_sup(i)`** between the
-commutator coefficient and the vanishing constant used in the `E₃` domination. -/
-structure RepairedMixedData (m : ℕ) (p : ℝ) (H : Type*) [NormedAddCommGroup H]
-    [InnerProductSpace ℝ H] extends ConcreteMixedData m p H where
-  mix_int : ∀ i, Integrable (mix i) volume
-  e₁_meas : ∀ i, AEStronglyMeasurable (e₁ i) volume
-  e₂_meas : ∀ i, AEStronglyMeasurable (e₂ i) volume
-  e₃_meas : ∀ i, AEStronglyMeasurable (e₃ i) volume
-  B_le_Bsup : ∀ i x, ‖B i x‖ ≤ Bsup i
-
-namespace RepairedMixedData
-
-variable {p : ℝ} {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
-  (D : RepairedMixedData m p H)
-
-/-- `E₁` is a genuine Lebesgue integral. -/
-theorem e₁_integrable (i : ℕ) : Integrable (D.e₁ i) volume :=
-  integrable_of_dom3 (M19_forcing_exponents D.hp) (D.toConcreteMixedData.toMixedTestInputs.mStar_mem i)
-    (memLp_of_le_ofReal (D.toConcreteMixedData.toMixedTestInputs.sqF_le i))
-    (memLp_of_le_ofReal (D.toConcreteMixedData.toMixedTestInputs.sqA_le i)) (D.e₁_meas i) (D.dom₁ i)
-
-/-- `E₂` is a genuine Lebesgue integral. -/
-theorem e₂_integrable (i : ℕ) : Integrable (D.e₂ i) volume := by
-  have hexp : (ENNReal.ofReal (p / 2))⁻¹ + (ENNReal.ofReal (p / (p - 3)))⁻¹
-      + (ENNReal.ofReal p)⁻¹ = 1 := by
-    rw [add_comm (ENNReal.ofReal (p / 2))⁻¹]; exact M19_forcing_exponents D.hp
-  exact integrable_of_dom3 hexp
-    (memLp_of_le_ofReal (D.toConcreteMixedData.toMixedTestInputs.sqComm_le i))
-    (D.toConcreteMixedData.toMixedTestInputs.mStar_mem i)
-    (memLp_of_le_ofReal (D.toConcreteMixedData.toMixedTestInputs.sqA_le i)) (D.e₂_meas i) (D.dom₂ i)
-
-/-- `E₃` is a genuine Lebesgue integral. -/
-theorem e₃_integrable (i : ℕ) : Integrable (D.e₃ i) volume := by
-  set I := D.toConcreteMixedData.toMixedTestInputs
-  have hBdm : MemLp (fun x => I.Bsup i * I.dm i x) (ENNReal.ofReal (p / (p - 2))) volume :=
-    (memLp_of_le_ofReal (I.dm_le i)).const_smul (I.Bsup i)
-  exact integrable_of_dom3 (M19_freeze_exponents D.hp) hBdm (memLp_of_le_ofReal (I.sqX_le i))
-    (memLp_of_le_ofReal (I.sqA_le i)) (D.e₃_meas i) (D.dom₃ i)
-
-/-- The forcing coefficient is uniformly small: `‖B_i‖_∞ → 0`. -/
-theorem tendsto_B_sup : Tendsto (fun i => ⨆ x, ‖D.B i x‖) atTop (𝓝 0) := by
-  refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds D.Bsup_lim
-    (fun i => ?_) (fun i => ciSup_le fun x => D.B_le_Bsup i x)
-  have hbdd : BddAbove (Set.range fun x : EuclideanSpace ℝ (Fin m) => ‖D.B i x‖) := by
-    refine ⟨D.Bsup i, ?_⟩
-    rintro _ ⟨x, rfl⟩
-    exact D.B_le_Bsup i x
-  exact (norm_nonneg (D.B i 0)).trans (le_ciSup hbdd (0 : EuclideanSpace ℝ (Fin m)))
-
-end RepairedMixedData
-
-/-- **`M19_repaired_tendsto_zero`**: for repaired data, the tested integrands are integrable, the
-three error integrands are integrable, and `∫ mix_i → 0`. -/
-theorem M19_repaired_tendsto_zero {p : ℝ} {H : Type*} [NormedAddCommGroup H]
-    [InnerProductSpace ℝ H] (D : RepairedMixedData m p H) :
-    (∀ i, Integrable (D.mix i) volume ∧ Integrable (D.e₁ i) volume ∧ Integrable (D.e₂ i) volume ∧
-      Integrable (D.e₃ i) volume) ∧ Tendsto (fun i => ∫ x, D.mix i x) atTop (𝓝 0) :=
-  ⟨fun i => ⟨D.mix_int i, D.e₁_integrable i, D.e₂_integrable i, D.e₃_integrable i⟩,
-    M19_concrete_tendsto_zero D.toConcreteMixedData⟩
-
-section Witness
-
-variable (m)
-
-lemma norm_vanW_le (i : ℕ) (x : EuclideanSpace ℝ (Fin m)) :
-    ‖vanW m i x‖ ≤ 1 / ((i : ℝ) + 1) := by
-  have h := norm_bumpSchwartz_le (capBump m) x
-  have hc : vanW m i x = ((1 / ((i : ℝ) + 1) : ℝ) : ℂ) * capW m x := rfl
-  rw [hc, norm_mul, Complex.norm_real, Real.norm_of_nonneg (by positivity)]
-  calc 1 / ((i : ℝ) + 1) * ‖capW m x‖ ≤ 1 / ((i : ℝ) + 1) * 1 := by
-        gcongr; exact h
-    _ = _ := mul_one _
-
-lemma lipschitz_vanW (i : ℕ) : LipschitzWith (lipW m) (⇑(vanW m i)) := by
-  have hL : LipschitzWith (lipW m) (⇑(capW m)) := Classical.choose_spec (exists_lipschitz_capW m)
-  have h1 : ‖(((1 / ((i : ℝ) + 1) : ℝ) : ℂ))‖ ≤ 1 := by
-    rw [Complex.norm_real, Real.norm_of_nonneg (by positivity), div_le_one (by positivity)]
-    linarith [(Nat.cast_nonneg i : (0 : ℝ) ≤ i)]
-  refine LipschitzWith.of_dist_le_mul fun x y => ?_
-  have hc : ∀ z, vanW m i z = (((1 / ((i : ℝ) + 1) : ℝ) : ℂ)) • capW m z := fun _ => rfl
-  rw [hc, hc, dist_smul₀]
-  calc ‖(((1 / ((i : ℝ) + 1) : ℝ) : ℂ))‖ * dist (capW m x) (capW m y)
-      ≤ 1 * (lipW m * dist x y) :=
-        mul_le_mul h1 (hL.dist_le_mul x y) dist_nonneg zero_le_one
-    _ = lipW m * dist x y := one_mul _
-
-/-- **The repaired witness**: as `mixedWitness`, but with the **shrinking** commutator coefficient
-`B_i = (i + 1)⁻¹ χ₀`, so that `‖B_i‖_∞ ≤ (i + 1)⁻¹ = B_sup(i)`, and with the tested integrand
-`mix_i = −m* |R₀ F| |R₀ u|` proved integrable by Hölder. -/
-def repairedMixedWitness (hm : 1 ≤ m) : RepairedMixedData m 4 ℝ where
-  toConcreteMixedData :=
-    { mixedWitness m hm with
-      B := fun i => ⇑(vanW m i)
-      B_lip := lipschitz_vanW m
-      B_bdd := fun i x => (norm_vanW_le m i x).trans (by
-        show 1 / ((i : ℝ) + 1) ≤ 1
-        rw [div_le_one (by positivity)]; linarith [(Nat.cast_nonneg i : (0 : ℝ) ≤ i)])
-      dom₂ := fun _ => Eventually.of_forall fun _ => by
-        show |(0 : ℝ)| ≤ _; rw [abs_zero]; exact abs_nonneg _ }
-  mix_int i := by
-    let I := (mixedWitness m hm).toMixedTestInputs
-    have h := integrable_of_dom3 (μ := (volume : Measure (EuclideanSpace ℝ (Fin m))))
-      (M19_forcing_exponents (by norm_num : (3 : ℝ) < 4)) (I.mStar_mem i)
-      (memLp_of_le_ofReal (I.sqF_le i)) (memLp_of_le_ofReal (I.sqA_le i))
-      (e := fun x => I.mStar i x * I.sqF i x * I.sqA i x)
-      (((I.mStar_mem i).aestronglyMeasurable.mul
-        (memLp_of_le_ofReal (I.sqF_le i)).aestronglyMeasurable).mul
-        (memLp_of_le_ofReal (I.sqA_le i)).aestronglyMeasurable)
-      (Eventually.of_forall fun _ => le_rfl)
-    exact h.neg
-  e₁_meas i := by
-    let I := (mixedWitness m hm).toMixedTestInputs
-    have h : AEStronglyMeasurable (fun x => I.mStar i x * I.sqF i x * I.sqA i x) volume :=
-      ((I.mStar_mem i).aestronglyMeasurable.mul
-        (memLp_of_le_ofReal (I.sqF_le i)).aestronglyMeasurable).mul
-        (memLp_of_le_ofReal (I.sqA_le i)).aestronglyMeasurable
-    exact h
-  e₂_meas _ := aestronglyMeasurable_const
-  e₃_meas _ := aestronglyMeasurable_const
-  B_le_Bsup i x := norm_vanW_le m i x
-
-/-- The repaired witness on `ℝ⁴`: nonzero inputs, `‖B_0‖_∞ = 1 = B_sup(0)` (attained at the
-origin), integrable `mix_i`, and the conclusion of Proposition 28. -/
-theorem exists_repairedMixed_witness :
-    ∃ D : RepairedMixedData 4 4 ℝ, D.wA 0 0 = 1 ∧ D.u 0 0 = 1 ∧ D.Bsup 0 = 1 ∧ ‖D.B 0 0‖ = 1 ∧
-      (∀ i, Integrable (D.mix i) volume) ∧ Tendsto (fun i => ∫ x, D.mix i x) atTop (𝓝 0) := by
-  have h0 : capW 4 (0 : EuclideanSpace ℝ (Fin 4)) = 1 := capW_eq_one 4 (by simp)
-  refine ⟨repairedMixedWitness 4 (by norm_num), ?_, h0, by simp [repairedMixedWitness,
-    mixedWitness], ?_, fun i => ((M19_repaired_tendsto_zero _).1 i).1, (M19_repaired_tendsto_zero _).2⟩
-  · show ((1 / (((0 : ℕ) : ℝ) + 1) : ℝ) : ℂ) • capW 4 0 = 1
-    rw [h0]; simp
-  · show ‖((1 / (((0 : ℕ) : ℝ) + 1) : ℝ) : ℂ) • capW 4 0‖ = 1
-    rw [h0]; simp
-
-/-- **`badMix_not_integrable`** (`[C3]`): the unrepaired `ConcreteMixedData` admits instances whose
-tested integrand is **not integrable** (here `mix_i ≡ 1` on `ℝ⁴`, `E_j = 0`, `𝒜 = 0`): the testing
-identity holds only because the Bochner integral of a non-integrable function is `0`, so the
-conclusion `∫ mix_i → 0` of `M19_concrete_tendsto_zero` carries no information. -/
-theorem badMix_not_integrable :
-    ∃ D : ConcreteMixedData 4 4 ℝ, (∀ i, ¬ Integrable (D.mix i) volume) ∧
-      (∀ i, ∫ x, D.mix i x = 0) ∧ Tendsto (fun i => ∫ x, D.mix i x) atTop (𝓝 0) := by
-  let D : ConcreteMixedData 4 4 ℝ :=
-    { mixedWitness 4 (by norm_num) with
-      mix := fun _ _ => 1
-      e₁ := fun _ _ => 0
-      split := fun _ => by
-        have h1 : ∫ _x : EuclideanSpace ℝ (Fin 4), (1 : ℝ) = 0 := by
-          rw [integral_const, measureReal_def, measure_univ_of_isAddLeftInvariant]; simp
-        simp [mixedWitness, h1]
-      dom₁ := fun _ => Eventually.of_forall fun _ => by rw [abs_zero]; exact abs_nonneg _ }
-  have hint : ∀ i, ¬ Integrable (D.mix i) volume := fun i h => by
-    have h' : Integrable (fun _ : EuclideanSpace ℝ (Fin 4) => (1 : ℝ)) volume := h
-    rcases integrable_const_iff.1 h' with h1 | h1
-    · exact one_ne_zero h1
-    · have h2 := h1.measure_univ_lt_top
-      rw [measure_univ_of_isAddLeftInvariant] at h2
-      exact lt_irrefl _ h2
-  have h0 : ∀ i, ∫ x, D.mix i x = 0 := fun i => integral_undef (hint i)
-  exact ⟨D, hint, h0, by simp only [h0]; exact tendsto_const_nhds⟩
-
-end Witness
-
-end RepairedMixed
+end Domination
 
 /-! ### `[C6]`: Proposition 16 `(M12)` with the high part `X₁ = −(1 − S_j)Λ⁻¹F` -/
 
@@ -641,8 +414,8 @@ local notation "E" => EuclideanSpace ℝ (Fin m)
 lemma re_I_mul (z : ℂ) : (Complex.I * z).re = -z.im := by simp [Complex.mul_re]
 
 /-- The Fourier transform of a real function is Hermitian: `conj 𝓕f(ξ) = 𝓕f(−ξ)`. -/
-lemma conj_fourier_of_real {f : E → ℂ} (hf : ∀ x, conj (f x) = f x) (ξ : E) :
-    conj (𝓕 f ξ) = 𝓕 f (-ξ) := by
+lemma conj_fourier_of_real {f : 𝓢(E, ℂ)} (hf : ∀ x, conj (f x) = f x) (ξ : E) :
+    conj (𝓕 (⇑f) ξ) = 𝓕 (⇑f) (-ξ) := by
   rw [Real.fourier_eq, Real.fourier_eq, ← integral_conj]
   refine integral_congr_ae (Eventually.of_forall fun v => ?_)
   simp only [Circle.smul_def, smul_eq_mul, map_mul, hf, inner_neg_right, neg_neg]
@@ -651,21 +424,33 @@ lemma conj_fourier_of_real {f : E → ℂ} (hf : ∀ x, conj (f x) = f x) (ξ : 
 
 /-- **Conjugation of the trilinear form** on real inputs:
 `conj Λ_σ(f₁, f₂, f₃) = Λ_{σ^♯}(f₁, f₂, f₃)` with `σ^♯(ξ₁, ξ₂) = conj σ(−ξ₁, −ξ₂)`. -/
-theorem triForm_conj (σ : E → E → ℂ) {f₁ f₂ f₃ : E → ℂ} (h₁ : ∀ x, conj (f₁ x) = f₁ x)
-    (h₂ : ∀ x, conj (f₂ x) = f₂ x) (h₃ : ∀ x, conj (f₃ x) = f₃ x) :
+theorem triForm_conj (σ : E → E → ℂ) {f₁ f₂ f₃ : 𝓢(E, ℂ)} (h₁ : ∀ x, conj (f₁ x) = f₁ x)
+    (h₂ : ∀ x, conj (f₂ x) = f₂ x) (h₃ : ∀ x, conj (f₃ x) = f₃ x)
+    (hi : Integrable (fun ξ : E × E => σ ξ.1 ξ.2 * 𝓕 (⇑f₁) ξ.1 * 𝓕 (⇑f₂) ξ.2 *
+      𝓕 (⇑f₃) (-(ξ.1 + ξ.2)))) :
+    Integrable (fun ξ : E × E => conj (σ (-ξ.1) (-ξ.2)) * 𝓕 (⇑f₁) ξ.1 * 𝓕 (⇑f₂) ξ.2 *
+      𝓕 (⇑f₃) (-(ξ.1 + ξ.2))) ∧
     conj (triForm σ f₁ f₂ f₃) = triForm (fun ξ₁ ξ₂ => conj (σ (-ξ₁) (-ξ₂))) f₁ f₂ f₃ := by
-  set G : E × E → ℂ := fun ξ => conj (σ (-ξ.1) (-ξ.2)) * 𝓕 f₁ ξ.1 * 𝓕 f₂ ξ.2
-    * 𝓕 f₃ (-(ξ.1 + ξ.2)) with hG
+  set G : E × E → ℂ := fun ξ => conj (σ (-ξ.1) (-ξ.2)) * 𝓕 (⇑f₁) ξ.1 * 𝓕 (⇑f₂) ξ.2
+    * 𝓕 (⇑f₃) (-(ξ.1 + ξ.2)) with hG
   unfold triForm
   rw [← integral_conj]
-  have hpt : ∀ ξ : E × E, conj (σ ξ.1 ξ.2 * 𝓕 f₁ ξ.1 * 𝓕 f₂ ξ.2 * 𝓕 f₃ (-(ξ.1 + ξ.2)))
+  have hpt : ∀ ξ : E × E, conj (σ ξ.1 ξ.2 * 𝓕 (⇑f₁) ξ.1 * 𝓕 (⇑f₂) ξ.2 * 𝓕 (⇑f₃) (-(ξ.1 + ξ.2)))
       = G (-ξ) := fun ξ => by
     simp only [hG, map_mul, conj_fourier_of_real h₁, conj_fourier_of_real h₂,
       conj_fourier_of_real h₃, Prod.fst_neg, Prod.snd_neg, neg_neg, neg_add]
-  simp only [hpt]
   have hmp : MeasurePreserving (fun z : E × E => -z) (volume : Measure (E × E)) volume :=
     (Measure.measurePreserving_neg (volume : Measure E)).prod
       (Measure.measurePreserving_neg (volume : Measure E))
+  have him : Integrable (G ∘ fun z : E × E => -z) := by
+    let Z := fun ξ : E × E => σ ξ.1 ξ.2 * 𝓕 (⇑f₁) ξ.1 * 𝓕 (⇑f₂) ξ.2 *
+      𝓕 (⇑f₃) (-(ξ.1 + ξ.2))
+    have hz : Integrable (fun z => conj (Z z)) :=
+      hi.mono (Complex.continuous_conj.comp_aestronglyMeasurable hi.aestronglyMeasurable)
+        (Eventually.of_forall fun z => by rw [Complex.norm_conj])
+    exact hz.congr (Eventually.of_forall hpt)
+  refine ⟨(hmp.integrable_comp_emb (MeasurableEquiv.neg (E × E)).measurableEmbedding).mp him,?_⟩
+  simp only [hpt]
   exact hmp.integral_comp (MeasurableEquiv.neg (E × E)).measurableEmbedding G
 
 /-- **Real inputs and an odd real symbol give a purely imaginary form**: if
@@ -674,9 +459,11 @@ the collar) and the inputs are real, then `Re Λ_σ(f₁, f₂, f₃) = 0`. So t
 `Re Λ` vanishes identically on the physical (real) fields, and the physical pairing is
 `Re(i Λ) = −Im Λ`. -/
 theorem triForm_re_eq_zero (σ : E → E → ℂ) (hσ : ∀ ξ₁ ξ₂, conj (σ (-ξ₁) (-ξ₂)) = -σ ξ₁ ξ₂)
-    {f₁ f₂ f₃ : E → ℂ} (h₁ : ∀ x, conj (f₁ x) = f₁ x) (h₂ : ∀ x, conj (f₂ x) = f₂ x)
-    (h₃ : ∀ x, conj (f₃ x) = f₃ x) : (triForm σ f₁ f₂ f₃).re = 0 := by
-  have h := triForm_conj σ h₁ h₂ h₃
+    {f₁ f₂ f₃ : 𝓢(E, ℂ)} (h₁ : ∀ x, conj (f₁ x) = f₁ x) (h₂ : ∀ x, conj (f₂ x) = f₂ x)
+    (h₃ : ∀ x, conj (f₃ x) = f₃ x)
+    (hi : Integrable (fun ξ : E × E => σ ξ.1 ξ.2 * 𝓕 (⇑f₁) ξ.1 * 𝓕 (⇑f₂) ξ.2 *
+      𝓕 (⇑f₃) (-(ξ.1 + ξ.2)))) : (triForm σ f₁ f₂ f₃).re = 0 := by
+  have h := (triForm_conj σ h₁ h₂ h₃ hi).2
   simp only [hσ] at h
   have hneg : triForm (fun ξ₁ ξ₂ => -σ ξ₁ ξ₂) f₁ f₂ f₃ = -triForm σ f₁ f₂ f₃ := by
     unfold triForm
@@ -686,137 +473,6 @@ theorem triForm_re_eq_zero (σ : E → E → ℂ) (hσ : ∀ ξ₁ ξ₂, conj (
   have := congrArg Complex.re h
   simp only [Complex.conj_re, Complex.neg_re] at this
   linarith
-
-namespace CollarCaplocData
-
-variable {q : ℝ} {ι : Type*} [DecidableEq ι] (D : CollarCaplocData m q ι)
-
-/-- **The physical collar pairing** `T^♯_{i,K}(Φ_{γγ'}) = Re(i Λ_{Φ_{γγ'}}(u_i, u_i, u_i))
-= −Im Λ_{Φ_{γγ'}}(u_i, u_i, u_i)`. -/
-def pairingI (i K : ℕ) (δ : ℝ) (γ γ' : ι) : ℝ :=
-  (Complex.I * triForm (D.sym K δ γ γ') (D.u i) (D.u i) (D.u i)).re
-
-lemma pairingI_eq (i K : ℕ) (δ : ℝ) (γ γ' : ι) :
-    D.pairingI i K δ γ γ' = -(triForm (D.sym K δ γ γ') (D.u i) (D.u i) (D.u i)).im :=
-  re_I_mul _
-
-/-- **`DiagonalCollarInputs` for the physical pairing**: Lemma 20 bounds `|Λ|`, hence also
-`|Re(i Λ)| ≤ ‖i Λ‖ = ‖Λ‖`. -/
-def toInputsI : DiagonalCollarInputs m q ι :=
-  { D.toInputs with
-    Diag := fun i K δ => ∑ pr ∈ D.pairs δ, D.pairingI i K δ pr.1 pr.2
-    T := D.pairingI
-    diag_eq := fun _ _ _ => rfl
-    caploc := fun i K δ _ _ _ pr _ => by
-      refine (Complex.abs_re_le_norm _).trans ?_
-      rw [norm_mul, Complex.norm_I, one_mul]
-      have h := caploc_trilinear_bound_three (D.smooth K δ pr.1 pr.2) (D.supp K δ pr.1 pr.2)
-        (D.deriv_le K δ pr.1 pr.2) (D.L₁_sa δ pr.1 pr.2) (D.L₂_sa δ pr.1 pr.2) (D.c₁ δ pr.1 pr.2)
-        (D.c₂ δ pr.1 pr.2) D.φ D.φ_one (D.χa δ pr.1) (D.χb δ pr.2) (D.χc δ pr.2)
-        (D.insert K δ pr.1 pr.2) (D.u i) (D.u i) (D.u i)
-      refine h.trans (le_of_eq ?_)
-      dsimp only [toInputs] }
-
-/-- **Theorem 32 for the physical pairing**: whenever `2^{3−K} ≤ δ ≤ 1`,
-`|Σ_{(γ,γ')} Re(i Λ_{Φ_{γγ'}}(u_i, u_i, u_i))| ≤ C_diag δ^{1−(m−1)/(q−2)}`. -/
-theorem collar_boundI (i K : ℕ) {δ : ℝ} (hδ0 : 0 < δ) (hδ1 : δ ≤ 1)
-    (hK : 8 * (1 / 2 : ℝ) ^ K ≤ δ) :
-    |∑ pr ∈ D.pairs δ, D.pairingI i K δ pr.1 pr.2|
-      ≤ D.toInputsI.Cdiag * δ ^ (1 - ((m : ℝ) - 1) / (q - 2)) :=
-  D.toInputsI.diag_bound i K hδ0 hδ1 hK
-
-lemma toInputsI_Cdiag : D.toInputsI.Cdiag = D.toInputs.Cdiag := rfl
-
-/-- **The unrepaired pairing is identically zero on real data with odd symbols**. -/
-theorem pairing_eq_zero_of_real_odd (hu : ∀ i x, conj (D.u i x) = D.u i x)
-    (hodd : ∀ K δ γ γ' ξ₁ ξ₂, conj (D.sym K δ γ γ' (-ξ₁) (-ξ₂)) = -D.sym K δ γ γ' ξ₁ ξ₂)
-    (i K : ℕ) (δ : ℝ) (γ γ' : ι) : D.pairing i K δ γ γ' = 0 :=
-  triForm_re_eq_zero _ (hodd K δ γ γ') (hu i) (hu i) (hu i)
-
-end CollarCaplocData
-
-/-- `Re(i ·)` in the concrete collar: Theorem 32 with Lemma 20 and `(M13)` derived, for the
-physical pairing. -/
-theorem ConcreteCollarData.collar_boundI {q : ℝ} {ι : Type*} [DecidableEq ι]
-    (D : ConcreteCollarData m q ι) (i K : ℕ) {δ : ℝ} (hδ0 : 0 < δ) (hδ1 : δ ≤ 1)
-    (hK : 8 * (1 / 2 : ℝ) ^ K ≤ δ) :
-    |∑ pr ∈ D.pairs δ, D.toCollarCaplocData.pairingI i K δ pr.1 pr.2|
-      ≤ D.toCollarCaplocData.toInputs.Cdiag * δ ^ (1 - ((m : ℝ) - 1) / (q - 2)) :=
-  D.toCollarCaplocData.collar_boundI i K hδ0 hδ1 hK
-
-section TwoCaps
-
-variable (m)
-
-lemma card_filter_twoPairs_le (γ : ℕ) (f : ℕ × ℕ → ℕ) (hf : ∀ k, f (k, k) = k) :
-    (({(0, 0), (1, 1)} : Finset (ℕ × ℕ)).filter fun pr => f pr = γ).card ≤ 1 := by
-  rw [Finset.card_le_one]
-  intro a ha b hb
-  simp only [Finset.mem_filter, Finset.mem_insert, Finset.mem_singleton] at ha hb
-  rcases ha with ⟨rfl | rfl, ha⟩ <;> rcases hb with ⟨rfl | rfl, hb⟩ <;>
-    simp_all
-
-/-- **A two-cap concrete collar witness** (`[C7]`, `N = 2`): caps `{0, 1}`, active pairs
-`{(0, 0), (1, 1)}` (`M_ov = 1`), overlap constant `A_ov = 2`, cap count `N₀ = 2`, otherwise as
-`concreteCollarWitness`. -/
-def twoCapCollarWitness (hm : 1 ≤ m) : ConcreteCollarData m 6 ℕ :=
-  { concreteCollarWitness m hm with
-    caps := fun _ => {0, 1}
-    pairs := fun _ => {(0, 0), (1, 1)}
-    pairs_sub := fun _ => by
-      intro pr hpr
-      simp only [Finset.mem_insert, Finset.mem_singleton] at hpr
-      rcases hpr with rfl | rfl <;> simp
-    partners_fst := fun _ γ => card_filter_twoPairs_le γ Prod.fst fun _ => rfl
-    partners_snd := fun _ γ => card_filter_twoPairs_le γ Prod.snd fun _ => rfl
-    Aov := 2
-    Aov_pos := two_pos
-    overlap_a := fun _ ξ => by
-      rw [Finset.sum_pair (by norm_num)]
-      have : ‖capW m ξ‖ ^ 2 ≤ 1 :=
-        pow_le_one₀ (norm_nonneg _) (norm_bumpSchwartz_le (capBump m) ξ)
-      show ‖capW m ξ‖ ^ 2 + ‖capW m ξ‖ ^ 2 ≤ 2
-      linarith
-    overlap_b := fun _ ξ => by
-      rw [Finset.sum_pair (by norm_num)]
-      have : ‖capW m ξ‖ ^ 2 ≤ 1 :=
-        pow_le_one₀ (norm_nonneg _) (norm_bumpSchwartz_le (capBump m) ξ)
-      show ‖capW m ξ‖ ^ 2 + ‖capW m ξ‖ ^ 2 ≤ 2
-      linarith
-    overlap_c := fun _ ξ => by
-      rw [Finset.sum_pair (by norm_num)]
-      have : ‖capW m ξ‖ ^ 2 ≤ 1 :=
-        pow_le_one₀ (norm_nonneg _) (norm_bumpSchwartz_le (capBump m) ξ)
-      show ‖capW m ξ‖ ^ 2 + ‖capW m ξ‖ ^ 2 ≤ 2
-      linarith
-    Ncount := 2
-    Ncount_nonneg := zero_le_two
-    caps_card := fun δ hδ0 hδ1 => by
-      rw [Finset.card_pair (by norm_num)]
-      have h1 : 1 ≤ δ ^ (-((m : ℝ) - 1)) := by
-        refine Real.one_le_rpow_of_pos_of_le_one_of_nonpos hδ0 hδ1 ?_
-        have : (1 : ℝ) ≤ m := by exact_mod_cast hm
-        linarith
-      push_cast
-      linarith }
-
-/-- **Theorem 32 has a two-cap witness** on `ℝ⁴` (`q = 6`): two caps, two active pairs, nonzero
-joint symbol and input, and the collar bound for the **physical** pairing `Re(i Λ)`. -/
-theorem exists_twoCapCollar_witness :
-    ∃ D : ConcreteCollarData 4 6 ℕ, (D.caps (1 / 2)).card = 2 ∧ (D.pairs (1 / 2)).card = 2 ∧
-      D.Φt 0 (1 / 2) 0 0 0 = 1 / 2 ∧ D.u 0 0 = 1 ∧
-      ∀ (i K : ℕ) (δ : ℝ), 0 < δ → δ ≤ 1 → 8 * (1 / 2 : ℝ) ^ K ≤ δ →
-        |∑ pr ∈ D.pairs δ, D.toCollarCaplocData.pairingI i K δ pr.1 pr.2|
-          ≤ D.toCollarCaplocData.toInputs.Cdiag * δ ^ (1 - (((4 : ℕ) : ℝ) - 1) / (6 - 2)) := by
-  refine ⟨twoCapCollarWitness 4 (by norm_num), by simp [twoCapCollarWitness],
-    by simp [twoCapCollarWitness], ?_, ?_,
-    fun i K δ hδ0 hδ1 hK => (twoCapCollarWitness 4 (by norm_num)).collar_boundI i K hδ0 hδ1 hK⟩
-  · show ((1 / 2 : ℝ) : ℂ) • symW 4 0 = 1 / 2
-    rw [symW, bumpSchwartz_apply, (symBump 4).one_of_mem_closedBall (by simp [symBump])]
-    simp
-  · exact capW_eq_one 4 (by simp)
-
-end TwoCaps
 
 end ComplexCollar
 
@@ -863,12 +519,8 @@ second derivative of `w_k(y) = ρ⁻¹(χ_k h)(x_k + ρy)`). -/
 def rescaledForcing (F : ℝᵐ → ℝ) (ρ : ℝ) (N : ℕ) (k : Fin m → ℕ) (y : ℝᵐ) : ℝ :=
   ρ * (latBump ρ N k (cellCenter ρ N k + ρ • y) * F (cellCenter ρ N k + ρ • y))
 
-/-- **Repaired concrete shrinking-ball data** (`[M3]`/`[M4]`): `ConcreteShrinkingBall` together
-with the **differentiability** of the fields `h_i` (so the good-ball rescaling needs no extra
-hypothesis) and the **forcing** `F_i` with `∫ |F_i|^{p/2} ≤ M_F`, entering the per-ball energies
-`ballEnergyF`. -/
-structure RepairedShrinkingBall (m : ℕ) (p q : ℝ) extends ConcreteShrinkingBall m p q where
-  h_diff : ∀ i, Differentiable ℝ (h i)
+/-- Localized forcing energy for differentiable shrinking-ball data. -/
+structure RepairedShrinkingBall (m : ℕ) (p : ℝ) extends ConcreteShrinkingBall m p where
   F : ℕ → EuclideanSpace ℝ (Fin m) → ℝ
   F_meas : ∀ i, Measurable (F i)
   MF : ℝ≥0∞
@@ -877,7 +529,7 @@ structure RepairedShrinkingBall (m : ℕ) (p q : ℝ) extends ConcreteShrinkingB
 
 namespace RepairedShrinkingBall
 
-variable {p q : ℝ} (C : RepairedShrinkingBall m p q)
+variable {p : ℝ} (C : RepairedShrinkingBall m p)
 
 /-- The budget constant `C₃ + 3^m (M_p + M_F)`. -/
 def C₁F : ℝ := C.C₃ + 3 ^ m * (C.Mp.toReal + C.MF.toReal)
@@ -1008,7 +660,7 @@ end RepairedShrinkingBall
 
 end RepairedShrinking
 
-/-! ### Palomar 2: Riesz–Thorin for measurable functions -/
+/-! ### Riesz–Thorin for measurable functions -/
 
 section RieszThorinMeasurable
 

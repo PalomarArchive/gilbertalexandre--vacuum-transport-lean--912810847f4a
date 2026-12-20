@@ -29,9 +29,8 @@ The exponent algebra, the order of limits and the symbol calculus of Sections 4 
   symbol `½ (e·∂_ξP_b(n) r(n) − P_b(n) e·∂_ξ r₁(n)) + O(|λ|/|ν|)`.
 
 Norms on covectors are those of `Cov m = Fin m → ℝ` (sup norm); the analytic lemmas are stated for an
-arbitrary finite-dimensional real normed space, so the `O(ρ)` statements hold for every norm. The
-Fourier transforms, Mikhlin multipliers, Riesz–Thorin and Hölder interpolation are not formalized:
-their outputs enter as hypotheses of the limit theorems.
+arbitrary finite-dimensional real normed space, so the `O(ρ)` statements hold for every norm. These limit lemmas take analytic bounds as hypotheses. For the derivation see
+`HarmonicAnalysis.MixedM21` and `HarmonicAnalysis.M10Assembly`.
 -/
 
 @[expose] public section

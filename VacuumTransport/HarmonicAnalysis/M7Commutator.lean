@@ -16,9 +16,8 @@ public import Mathlib.MeasureTheory.Function.LpSeminorm.CompareExp
   `(p₁, p₂, p₃) = (3, 3, 3/2)` into `|∫ X · [𝔠, 𝒜] X| ≤ C Σ ‖X_i‖₃ ‖∂𝔠_{ij}‖₃ ‖X_j‖₃`, which is
   `o(1)` when `‖∂(χ̂𝔠)‖₃ → 0` and `X = ∂h` is bounded in `L³` (Proposition `prop:M8`).
 
-The Littlewood–Paley proof of `(M7)` itself (Bony split `I + II + III`, Lemmas `lem:maj`(2)–(4),
-`lem:sq`, `lem:vec`, `lem:hajlasz`) is not formalized here: `(M7)` enters as the hypothesis
-`CommutatorEstimate` of the corollaries.
+The corollaries use `CommutatorEstimate`. The full proof for smooth test functions
+is in `BonyCommutatorComplete`.
 -/
 
 @[expose] public section

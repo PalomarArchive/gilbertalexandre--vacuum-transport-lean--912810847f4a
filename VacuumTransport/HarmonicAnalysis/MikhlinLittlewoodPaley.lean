@@ -28,10 +28,8 @@ public import Mathlib.Analysis.Distribution.SchwartzSpace.Fourier
   `Σ_i ε_i K_i` satisfies the hypotheses of `mikhlin_kernel_Lp`, uniformly in the number of
   pieces (Khintchine plus the uniform Mikhlin bound).
 
-Not formalized here: the derivation of the kernel hypotheses of `mikhlin_kernel_Lp` from the
-symbol estimates `|∂^α m(ξ)| ≤ M|ξ|^{-|α|}` (Fourier integration by parts on the dyadic pieces
-`m ψ(2^{-j}·)`, the dyadic summation and the `L²` Plancherel bound), and the reverse
-Littlewood–Paley inequality.
+For the passage from symbol bounds to the kernel estimate see `MikhlinSymbol`.
+`SharpMikhlin` proves the multiplier estimate at order `⌊m / 2⌋ + 1`.
 -/
 
 @[expose] public section

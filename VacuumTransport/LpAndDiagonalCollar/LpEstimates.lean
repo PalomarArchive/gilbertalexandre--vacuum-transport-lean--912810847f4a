@@ -17,16 +17,8 @@ Mathlib's `MeasureTheory.eLpNorm` and Bochner integrals.
 * **Prop. M13** (`eLpNorm_count_prod_rpow`, `M13_capSum_le`): on `Y = Γ × α` with counting × `μ`
   measure, `‖𝒯f‖_{L^q(Y)}^q = Σ_γ ‖(𝒯f)_γ‖_q^q`, and the Riesz–Thorin bound on `Y` cubes to
   `Σ_γ ‖χ_γ(D̂)f‖₃³ ≤ C₂^{3(1−θ)} C_q^{3θ} N_δ^{1/(q−2)} ‖f‖₃³`.
-* **Prop. M19** (`norm_integral_le_holder3`, `M19_forcing_bound`, `M19_commutator_bound`,
-  `M19_holderTriple_t`, `M19_holderConjugate_t`, `skew_freezing_cancel`, `M19_tendsto_zero`): the
-  Hölder triples `(p/(p−3), p/2, p)` and `(t, p, p)`, `t = p/(p−2)`, with their `ENNReal.HolderTriple`
-  instances; the skew freezing identity `2⟨X, 𝔠𝒜X⟩ = ⟨X, [𝔠, 𝒜]X⟩` on any real inner-product space;
-  and `Σ_k ∫ C_b ∂w_k · ∂V_k → 0` from `MixedTestInputs`.
-
-What is not formalized: the Mikhlin multiplier bounds that produce the three pieces of M12, the
-Riesz–Thorin theorem itself (its output is the hypothesis `hRT` of `M13_capSum_le`), and the pointwise
-square-function, maximal-function and Hajłasz dominations of M19 (the fields `dom₁`–`dom₃`, `comm` of
-`MixedTestInputs`). Everything downstream of those inputs is proved with genuine `eLpNorm`s.
+* The Hölder triples and the skew freezing identity are used for individual products.
+  The band-summed testing argument is in `HarmonicAnalysis/MixedM19`.
 -/
 
 @[expose] public section
@@ -272,8 +264,8 @@ variable {α : Type*} [MeasurableSpace α] {μ : Measure α}
 `|e| ≤ |f g h|` a.e., then `|∫ e| ≤ ‖f‖_a ‖g‖_b ‖h‖_c`. -/
 theorem norm_integral_le_holder3 {a b c : ℝ≥0∞} (habc : a⁻¹ + b⁻¹ + c⁻¹ = 1)
     {f g h e : α → ℝ} (hf : MemLp f a μ) (hg : MemLp g b μ) (hh : MemLp h c μ)
-    (he : ∀ᵐ x ∂μ, |e x| ≤ |f x * g x * h x|) :
-    ‖∫ x, e x ∂μ‖ ≤ (eLpNorm f a μ * eLpNorm g b μ * eLpNorm h c μ).toReal := by
+    (hm : AEStronglyMeasurable e μ) (he : ∀ᵐ x ∂μ, |e x| ≤ |f x * g x * h x|) :
+    Integrable e μ ∧ ‖∫ x, e x ∂μ‖ ≤ (eLpNorm f a μ * eLpNorm g b μ * eLpNorm h c μ).toReal := by
   have : ENNReal.HolderTriple a b (a⁻¹ + b⁻¹)⁻¹ := ENNReal.HolderTriple.of a b
   have : ENNReal.HolderTriple (a⁻¹ + b⁻¹)⁻¹ c 1 := ⟨by rw [inv_inv, habc, inv_one]⟩
   have hfg : eLpNorm (fun x => f x * g x) (a⁻¹ + b⁻¹)⁻¹ μ ≤ eLpNorm f a μ * eLpNorm g b μ := by
@@ -289,6 +281,10 @@ theorem norm_integral_le_holder3 {a b c : ℝ≥0∞} (habc : a⁻¹ + b⁻¹ + 
     rwa [ENNReal.coe_one, one_mul] at this
   have hfin : eLpNorm f a μ * eLpNorm g b μ * eLpNorm h c μ ≠ ⊤ :=
     ENNReal.mul_ne_top (ENNReal.mul_ne_top hf.ne hg.ne) hh.ne
+  have hmem : MemLp (fun x => f x * g x * h x) 1 μ :=
+    (hfgh.trans (mul_le_mul_left hfg _)).trans_lt (lt_top_iff_ne_top.2 hfin)
+  have hint := memLp_one_iff_integrable.mp hmem
+  refine ⟨hint.norm.mono' hm (he.mono fun x hx => by simpa [Real.norm_eq_abs] using hx), ?_⟩
   refine (norm_integral_le_lintegral_norm e).trans (ENNReal.toReal_mono hfin ?_)
   calc ∫⁻ x, ENNReal.ofReal ‖e x‖ ∂μ ≤ ∫⁻ x, ‖f x * g x * h x‖ₑ ∂μ :=
         lintegral_mono_ae (he.mono fun x hx => by
@@ -357,7 +353,9 @@ theorem M19_forcing_bound {p : ℝ} (hp : 3 < p) {mStar sqF sqA : α → ℝ}
     (hA : MemLp sqA (ENNReal.ofReal p) μ) :
     ‖∫ x, mStar x * sqF x * sqA x ∂μ‖ ≤ (eLpNorm mStar (ENNReal.ofReal (p / (p - 3))) μ
       * eLpNorm sqF (ENNReal.ofReal (p / 2)) μ * eLpNorm sqA (ENNReal.ofReal p) μ).toReal :=
-  norm_integral_le_holder3 (M19_forcing_exponents hp) hm hF hA (Eventually.of_forall fun _ => le_rfl)
+  (norm_integral_le_holder3 (M19_forcing_exponents hp) hm hF hA
+    ((hm.aestronglyMeasurable.mul hF.aestronglyMeasurable).mul hA.aestronglyMeasurable)
+    (Eventually.of_forall fun _ => le_rfl)).2
 
 /-- **The projection commutator `E₂` of Prop. M19**: with `t = p/(p−2)`, first
 `‖m* Sq(𝒜_r w_k)‖_t ≤ ‖m*‖_{p/(p−3)} ‖Sq(𝒜_r w_k)‖_p` (`M19_holderTriple_t`), then the pairing of
@@ -404,60 +402,6 @@ theorem skew_freezing_cancel {H : Type*} [NormedAddCommGroup H] [InnerProductSpa
     rw [real_inner_comm, hA, hc]
   rw [inner_sub_right, h]; ring
 
-/-- **The analytic inputs of Prop. M19** on a measure space `(α, μ)` and a real inner-product space
-`H` (the `L²` pairing of the frozen term). The split `Σ_k ∫ C_b ∂w_k · ∂V_k = −E₁ − E₂ − E₃ − E₄`
-comes from testing the band-localized equation against `V_k`. The fields `dom₁`–`dom₃` and `comm`
-are the pointwise square-function, maximal-function and Hajłasz kernel dominations (Cauchy–Schwarz
-in `k`, `(M18)`, `(M20)`, the vector Bernstein bound); they are hypotheses. The Hölder steps, the skew
-cancellation and the limit are proved in `M19_tendsto_zero`. -/
-structure MixedTestInputs (μ : Measure α) (p : ℝ) (H : Type*) [NormedAddCommGroup H]
-    [InnerProductSpace ℝ H] where
-  hp : 3 < p
-  /-- Integrand of `Σ_k ∫ C_b ∂w_k · ∂V_k`. -/
-  mix : ℕ → α → ℝ
-  /-- Integrands of the forcing `E₁`, the projection commutator `E₂` and the `∂m_k` part of `E₃`. -/
-  e₁ : ℕ → α → ℝ
-  e₂ : ℕ → α → ℝ
-  e₃ : ℕ → α → ℝ
-  /-- The high–high frozen part `∫ X_k · 𝔠_k 𝒜_{r,k} X_k = ⟨X, 𝔠 𝒜 X⟩`. -/
-  X : ℕ → H
-  c : ℕ → H →L[ℝ] H
-  A : ℕ → H →L[ℝ] H
-  c_symm : ∀ i x y, inner ℝ (c i x) y = inner ℝ x (c i y)
-  A_skew : ∀ i x y, inner ℝ (A i x) y = -inner ℝ x (A i y)
-  split : ∀ i, ∫ x, mix i x ∂μ = -(∫ x, e₁ i x ∂μ) - (∫ x, e₂ i x ∂μ) - (∫ x, e₃ i x ∂μ)
-    - inner ℝ (X i) (c i (A i (X i)))
-  /-- `m* = sup_k |m_k|`, `Sq(d_kF)`, `Sq(𝒜_r w_k)`, `Sq(2^k[d_k, B]∂w)`, `sup_k |∂m_k|`, `Sq(∂w_k)`,
-  `Sq(Ξ_k * |∂w_k|)` and `M♯ = 𝓜(sup_k |∂𝔠_k|)`. -/
-  mStar : ℕ → α → ℝ
-  sqF : ℕ → α → ℝ
-  sqA : ℕ → α → ℝ
-  sqComm : ℕ → α → ℝ
-  dm : ℕ → α → ℝ
-  sqX : ℕ → α → ℝ
-  sqXi : ℕ → α → ℝ
-  Msharp : ℕ → α → ℝ
-  /-- `‖B_i‖_∞`. -/
-  Bsup : ℕ → ℝ
-  dom₁ : ∀ i, ∀ᵐ x ∂μ, |e₁ i x| ≤ |mStar i x * sqF i x * sqA i x|
-  dom₂ : ∀ i, ∀ᵐ x ∂μ, |e₂ i x| ≤ |sqComm i x * mStar i x * sqA i x|
-  dom₃ : ∀ i, ∀ᵐ x ∂μ, |e₃ i x| ≤ |Bsup i * dm i x * sqX i x * sqA i x|
-  comm : ∀ i, |inner ℝ (X i) (c i (A i (X i)) - A i (c i (X i)))|
-    ≤ ∫ x, |Msharp i x * sqX i x * sqXi i x| ∂μ
-  K : ℝ
-  K_nonneg : 0 ≤ K
-  mStar_lim : Tendsto (fun i => eLpNorm (mStar i) (ENNReal.ofReal (p / (p - 3))) μ) atTop (𝓝 0)
-  Msharp_lim : Tendsto (fun i => eLpNorm (Msharp i) (ENNReal.ofReal (p / (p - 2))) μ) atTop (𝓝 0)
-  Bsup_lim : Tendsto Bsup atTop (𝓝 0)
-  mStar_mem : ∀ i, MemLp (mStar i) (ENNReal.ofReal (p / (p - 3))) μ
-  Msharp_mem : ∀ i, MemLp (Msharp i) (ENNReal.ofReal (p / (p - 2))) μ
-  sqF_le : ∀ i, eLpNorm (sqF i) (ENNReal.ofReal (p / 2)) μ ≤ ENNReal.ofReal K
-  sqA_le : ∀ i, eLpNorm (sqA i) (ENNReal.ofReal p) μ ≤ ENNReal.ofReal K
-  sqComm_le : ∀ i, eLpNorm (sqComm i) (ENNReal.ofReal (p / 2)) μ ≤ ENNReal.ofReal K
-  dm_le : ∀ i, eLpNorm (dm i) (ENNReal.ofReal (p / (p - 2))) μ ≤ ENNReal.ofReal K
-  sqX_le : ∀ i, eLpNorm (sqX i) (ENNReal.ofReal p) μ ≤ ENNReal.ofReal K
-  sqXi_le : ∀ i, eLpNorm (sqXi i) (ENNReal.ofReal p) μ ≤ ENNReal.ofReal K
-
 lemma memLp_of_le_ofReal {f : α → ℝ} {q : ℝ≥0∞} {K : ℝ} (h : eLpNorm f q μ ≤ ENNReal.ofReal K) :
     MemLp f q μ := h.trans_lt ENNReal.ofReal_lt_top
 
@@ -469,89 +413,6 @@ lemma toReal_mul3_le {x y z : ℝ≥0∞} {a K : ℝ} (hK : 0 ≤ K) (ha : x.toR
   have hz' := ENNReal.toReal_le_of_le_ofReal hK hz
   have ha0 : 0 ≤ a := ENNReal.toReal_nonneg.trans ha
   gcongr
-
-/-- **Prop. M19 (`eq:M19`)**: under `MixedTestInputs`, `Σ_k ∫ C_b ∂w_k · ∂V_k → 0`. The forcing and
-the projection commutator are bounded by the Hölder triple `(p/(p−3), p/2, p)`; the `∂m_k` part of
-the frozen coefficient by `(t, p, p)`, `t = p/(p−2)`; the high–high part equals
-`½ ⟨X, [𝔠, 𝒜]X⟩` by `skew_freezing_cancel` and is bounded by `(t, p, p)` again. The two
-vanishing factors are `‖m*‖_{p/(p−3)} → 0` and `‖M♯‖_t → 0`, plus `‖B_i‖_∞ → 0`. -/
-theorem M19_tendsto_zero {p : ℝ} {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
-    (D : MixedTestInputs μ p H) : Tendsto (fun i => ∫ x, D.mix i x ∂μ) atTop (𝓝 0) := by
-  have hp := D.hp
-  set pM := ENNReal.ofReal (p / (p - 3))
-  set pT := ENNReal.ofReal (p / (p - 2))
-  set a : ℕ → ℝ := fun i => (eLpNorm (D.mStar i) pM μ).toReal
-  set b : ℕ → ℝ := fun i => (eLpNorm (D.Msharp i) pT μ).toReal
-  have hK := D.K_nonneg
-  have hexp₂ : (ENNReal.ofReal (p / 2))⁻¹ + pM⁻¹ + (ENNReal.ofReal p)⁻¹ = 1 := by
-    rw [add_comm (ENNReal.ofReal (p / 2))⁻¹]; exact M19_forcing_exponents hp
-  have h₁ : ∀ i, |∫ x, D.e₁ i x ∂μ| ≤ a i * D.K * D.K := fun i => by
-    rw [← Real.norm_eq_abs]
-    exact (norm_integral_le_holder3 (M19_forcing_exponents hp) (D.mStar_mem i)
-      (memLp_of_le_ofReal (D.sqF_le i)) (memLp_of_le_ofReal (D.sqA_le i)) (D.dom₁ i)).trans
-      (toReal_mul3_le hK le_rfl (D.sqF_le i) (D.sqA_le i))
-  have h₂ : ∀ i, |∫ x, D.e₂ i x ∂μ| ≤ a i * D.K * D.K := fun i => by
-    rw [← Real.norm_eq_abs]
-    refine (norm_integral_le_holder3 hexp₂ (memLp_of_le_ofReal (D.sqComm_le i)) (D.mStar_mem i)
-      (memLp_of_le_ofReal (D.sqA_le i)) (D.dom₂ i)).trans ?_
-    rw [show eLpNorm (D.sqComm i) (ENNReal.ofReal (p / 2)) μ * eLpNorm (D.mStar i) pM μ
-        * eLpNorm (D.sqA i) (ENNReal.ofReal p) μ = eLpNorm (D.mStar i) pM μ
-        * eLpNorm (D.sqA i) (ENNReal.ofReal p) μ * eLpNorm (D.sqComm i) (ENNReal.ofReal (p / 2)) μ
-        by ring]
-    exact toReal_mul3_le hK le_rfl (D.sqA_le i) (D.sqComm_le i)
-  have h₃ : ∀ i, |∫ x, D.e₃ i x ∂μ| ≤ abs (D.Bsup i) * D.K * D.K * D.K := fun i => by
-    rw [← Real.norm_eq_abs]
-    have hBdm : eLpNorm (fun x => D.Bsup i * D.dm i x) pT μ
-        = ‖D.Bsup i‖ₑ * eLpNorm (D.dm i) pT μ := by
-      rw [show (fun x => D.Bsup i * D.dm i x) = D.Bsup i • D.dm i from rfl]
-      exact eLpNorm_const_smul _ _ _ _
-    have hmem : MemLp (fun x => D.Bsup i * D.dm i x) pT μ := by
-      rw [MemLp, hBdm]
-      exact ENNReal.mul_lt_top eNorm_lt_top (memLp_of_le_ofReal (D.dm_le i))
-    refine (norm_integral_le_holder3 (M19_freeze_exponents hp) hmem
-      (memLp_of_le_ofReal (D.sqX_le i)) (memLp_of_le_ofReal (D.sqA_le i)) (D.dom₃ i)).trans ?_
-    rw [hBdm]
-    refine toReal_mul3_le hK ?_ (D.sqX_le i) (D.sqA_le i)
-    rw [ENNReal.toReal_mul, toReal_eNorm, Real.norm_eq_abs]
-    exact mul_le_mul_of_nonneg_left (ENNReal.toReal_le_of_le_ofReal hK (D.dm_le i)) (abs_nonneg _)
-  have h₄ : ∀ i, |inner ℝ (D.X i) (D.c i (D.A i (D.X i)))| ≤ 1 / 2 * (b i * D.K * D.K) := fun i => by
-    have hcan := skew_freezing_cancel (D.c i) (D.A i) (D.c_symm i) (D.A_skew i) (D.X i)
-    have hint : ∫ x, |D.Msharp i x * D.sqX i x * D.sqXi i x| ∂μ ≤ b i * D.K * D.K := by
-      have := norm_integral_le_holder3 (M19_freeze_exponents hp) (D.Msharp_mem i)
-        (memLp_of_le_ofReal (D.sqX_le i)) (memLp_of_le_ofReal (D.sqXi_le i))
-        (e := fun x => |D.Msharp i x * D.sqX i x * D.sqXi i x|)
-        (Eventually.of_forall fun x => by rw [abs_abs])
-      rw [Real.norm_eq_abs, abs_of_nonneg (integral_nonneg fun _ => abs_nonneg _)] at this
-      exact this.trans (toReal_mul3_le hK le_rfl (D.sqX_le i) (D.sqXi_le i))
-    have := (D.comm i).trans hint
-    rw [← hcan, abs_mul, abs_two] at this
-    linarith
-  -- the bound and its limit
-  have hbound : ∀ i, ‖∫ x, D.mix i x ∂μ‖ ≤ a i * D.K * D.K + a i * D.K * D.K
-      + abs (D.Bsup i) * D.K * D.K * D.K + 1 / 2 * (b i * D.K * D.K) := fun i => by
-    rw [Real.norm_eq_abs, D.split i]
-    have e1 := h₁ i; have e2 := h₂ i; have e3 := h₃ i; have e4 := h₄ i
-    have t1 := abs_sub (-(∫ x, D.e₁ i x ∂μ) - (∫ x, D.e₂ i x ∂μ) - (∫ x, D.e₃ i x ∂μ))
-      (inner ℝ (D.X i) (D.c i (D.A i (D.X i))))
-    have t2 := abs_sub (-(∫ x, D.e₁ i x ∂μ) - (∫ x, D.e₂ i x ∂μ)) (∫ x, D.e₃ i x ∂μ)
-    have t3 := abs_sub (-(∫ x, D.e₁ i x ∂μ)) (∫ x, D.e₂ i x ∂μ)
-    rw [abs_neg] at t3
-    linarith
-  have ha : Tendsto a atTop (𝓝 0) := by
-    have := (ENNReal.tendsto_toReal ENNReal.zero_ne_top).comp D.mStar_lim
-    rw [ENNReal.toReal_zero] at this
-    exact this
-  have hb : Tendsto b atTop (𝓝 0) := by
-    have := (ENNReal.tendsto_toReal ENNReal.zero_ne_top).comp D.Msharp_lim
-    rw [ENNReal.toReal_zero] at this
-    exact this
-  have hB : Tendsto (fun i => abs (D.Bsup i)) atTop (𝓝 0) := by
-    simpa using D.Bsup_lim.abs
-  refine squeeze_zero_norm hbound ?_
-  have := ((((ha.mul_const D.K).mul_const D.K).add ((ha.mul_const D.K).mul_const D.K)).add
-    (((hB.mul_const D.K).mul_const D.K).mul_const D.K)).add
-      (((hb.mul_const D.K).mul_const D.K).const_mul (1 / 2))
-  simpa using this
 
 end Mixed
 
@@ -651,59 +512,6 @@ theorem exists_skew_freezing_witness :
       Complex.add_re, Complex.add_im, Complex.I_re, Complex.I_im, Complex.one_re, Complex.one_im,
       map_add, map_one, Complex.conj_I]
     norm_num
-
-/-- **`MixedTestInputs` is satisfiable with a nonzero mixed pairing**: on a point mass, with the
-forcing `E₁ = 1/(i+1)` dominated by `m* = 1/(i+1)`, `∫ mix_0 = −1`. -/
-theorem exists_MixedTestInputs_witness :
-    ∃ D : MixedTestInputs (Measure.dirac ()) 4 ℝ, ∫ x, D.mix 0 x ∂(Measure.dirac ()) = -1 := by
-  have hconst : ∀ (c : ℝ) (q : ℝ≥0∞), q ≠ 0 →
-      eLpNorm (fun _ : Unit => c) q (Measure.dirac ()) = ‖c‖ₑ := fun c q hq => eLpNorm_const_dirac c hq
-  have hq1 : ENNReal.ofReal (4 / (4 - 3)) ≠ 0 := by norm_num
-  have hq2 : ENNReal.ofReal (4 / (4 - 2)) ≠ 0 := by norm_num
-  have hq3 : ENNReal.ofReal (4 / 2) ≠ 0 := by norm_num
-  have hq4 : ENNReal.ofReal 4 ≠ 0 := by norm_num
-  refine ⟨{
-    hp := by norm_num
-    mix := fun i _ => -(1 / ((i : ℝ) + 1))
-    e₁ := fun i _ => 1 / ((i : ℝ) + 1)
-    e₂ := fun _ _ => 0
-    e₃ := fun _ _ => 0
-    X := fun _ => 0
-    c := fun _ => 0
-    A := fun _ => 0
-    c_symm := fun _ _ _ => by simp
-    A_skew := fun _ _ _ => by simp
-    split := fun i => by simp
-    mStar := fun i _ => 1 / ((i : ℝ) + 1)
-    sqF := fun _ _ => 1
-    sqA := fun _ _ => 1
-    sqComm := fun _ _ => 0
-    dm := fun _ _ => 0
-    sqX := fun _ _ => 0
-    sqXi := fun _ _ => 0
-    Msharp := fun _ _ => 0
-    Bsup := fun _ => 0
-    dom₁ := fun _ => Eventually.of_forall fun _ => by simp
-    dom₂ := fun _ => Eventually.of_forall fun _ => by simp
-    dom₃ := fun _ => Eventually.of_forall fun _ => by simp
-    comm := fun _ => by simp
-    K := 1
-    K_nonneg := zero_le_one
-    mStar_lim := ?_
-    Msharp_lim := by simp [hconst _ _ hq2]
-    Bsup_lim := tendsto_const_nhds
-    mStar_mem := fun i => by rw [MemLp, hconst _ _ hq1]; exact eNorm_lt_top
-    Msharp_mem := fun i => by rw [MemLp, hconst _ _ hq2]; exact eNorm_lt_top
-    sqF_le := fun _ => by rw [hconst _ _ hq3]; simp
-    sqA_le := fun _ => by rw [hconst _ _ hq4]; simp
-    sqComm_le := fun _ => by rw [hconst _ _ hq3]; simp
-    dm_le := fun _ => by rw [hconst _ _ hq2]; simp
-    sqX_le := fun _ => by rw [hconst _ _ hq4]; simp
-    sqXi_le := fun _ => by rw [hconst _ _ hq4]; simp }, ?_⟩
-  · simp_rw [hconst _ _ hq1, enorm_inv_succ]
-    have := ENNReal.tendsto_ofReal tendsto_one_div_add_atTop_nhds_zero_nat
-    rwa [ENNReal.ofReal_zero] at this
-  · simp
 
 end Witnesses
 

@@ -4,37 +4,12 @@ public import VacuumTransport.Microlocal.Localization
 public import VacuumTransport.CotangentAndMain
 
 /-!
-# Theorem 1 from PDE-level microlocal inputs
+# The ordinary trace of a scalar wave defect
 
-`HarmonicMicrolocalHypothesis` (in `VacuumTransport.CotangentAndMain`) postulates the measure `μ`
-together with its finiteness on compacts, its support on Euclidean unit covectors and on the null
-cone `{q_g = 0}`, and the two-variation identity. Here `μ` is **constructed** and those support
-properties are **derived**:
-
-* `μ = tr M` is the trace (`traceMeasure`) of the matrix defect measure `M` of the components
-  `u_α` of `∂(g_i − g)`, produced by Gérard's theorem (`exists_matrixDefectMeasure`) along a
-  subsequence; it is finite (`isFiniteMeasure_traceMeasure`) and carried by unit covectors
-  (`ae_euclid_unit`).
-* Null-cone support (`HarmonicPDEHypothesis.null_support`) follows from the localization theorem
-  `IsDefectMeasure.ae_quad_eq_zero` applied to each diagonal entry, given the characteristic
-  compactness `wave_compact`.
-
-`HarmonicPDEHypothesis.toMicrolocal` then produces a `HarmonicMicrolocalHypothesis`, whence
-Theorem 1 (`HarmonicPDEHypothesis.transport_equation`, `HarmonicPDEHypothesis.stress_form`).
-
-## Named analytic inputs that are not derived here
-
-* `weaklyNull`: `u_α = ∂(g_i − g)_α ⇀ 0` in `L²` (from `g_i → g` uniformly and the `L^p`,
-  `p > 3`, bound on `∂g_i`, by integration by parts against test functions).
-* `wave_compact`: `θ q_g(x, D/|D|) u_α → 0` in `L²` for every cutoff `θ` — the microlocal form of
-  the `H⁻¹_loc` compactness of `g^{ab} ∂_a ∂_b (g_i − g)` that `Ric(g_i) = 0` in harmonic
-  coordinates gives through `g_i^{ab} ∂_a ∂_b g_i = Q(∂g_i, ∂g_i)` with `‖∂g_i‖_{L^p} ≤ C`,
-  `p > 3`.
-* `transport_input`: the two-variation identity `(M8)` for the **actual** defect measures, i.e.
-  that the cubic term of the Einstein expansion tends to `2∫{q_g, a} dμ`. This is the part of
-  item 3 (deriving the cubic limit from the quadratic and cubic expansion of `Ric`) that is not
-  formalized; unlike `HarmonicMicrolocalHypothesis.two_variations` it is no longer about a
-  postulated measure.
+For a finite family annihilated microlocally by the scalar wave symbol,
+localization gives null support of the sum of the diagonal measures. This
+auxiliary fact concerns the ordinary trace. The Einstein equations use the
+physical trace constructed in `VacuumSequence.ChartDefect`.
 -/
 
 @[expose] public section
@@ -107,11 +82,8 @@ variable [NeZero m]
 def ginvE (g : (Fin m → ℝ) → LorentzMetric m) (a c : Fin m) (x : Rm m) : ℝ :=
   (g (WithLp.ofLp x)).inv a c
 
-/-- **PDE-level inputs of Theorem 1** in one harmonic chart: the smooth limit metric `g`, the
-components `u_α ∈ L²(ℝ^m)` of `∂(g_i − g)`, weakly null, annihilated microlocally by the wave
-operator of `g` (`wave_compact`), and the two-variation identity for their defect measures
-(`transport_input`). See the module docstring for the status of each field. -/
-structure HarmonicPDEHypothesis (m : ℕ) [NeZero m] (p q : ℝ) where
+/-- A finite family of weakly null fields with compact scalar wave residuals. -/
+structure ScalarWaveSequence (m : ℕ) [NeZero m] where
   g : (Fin m → ℝ) → LorentzMetric m
   inv_smooth : ContDiff ℝ ∞ fun x => matVec (g x).inv
   N : ℕ
@@ -119,17 +91,10 @@ structure HarmonicPDEHypothesis (m : ℕ) [NeZero m] (p q : ℝ) where
   weaklyNull : ∀ α, WeaklyNull (u α)
   wave_compact : ∀ (α : Fin N) (θ : Rm m → ℂ), Continuous θ → HasCompactSupport θ →
     Tendsto (fun k => quadOp (ginvE g) θ (u α k)) atTop (𝓝 0)
-  transport_input : ∀ (φ : ℕ → ℕ) (ν : (Fin N → ℂ) → Measure (Xs m)), StrictMono φ →
-    (∀ c : Fin N → ℂ, IsDefectMeasure (fun k => ∑ α, c α • u α (φ k)) (ν c)) →
-    ∀ a, IsTransportSymbol a → ∃ (cubic : ℕ → ℝ) (S₁ S₂ : ShrinkingBallData m p q),
-      Nonempty (GoodBallExtraction S₁) ∧ Nonempty (GoodBallExtraction S₂) ∧
-      Tendsto cubic atTop
-        (𝓝 (2 * ∫ z, poissonBracket (qForm fun x => (g x).inv) a z ∂traceMeasure ν)) ∧
-      Tendsto (fun i => cubic i - (S₁.Cubic i - S₂.Cubic i)) atTop (𝓝 0)
 
-namespace HarmonicPDEHypothesis
+namespace ScalarWaveSequence
 
-variable {p q : ℝ} (H : HarmonicPDEHypothesis m p q)
+variable (H : ScalarWaveSequence m)
 
 lemma continuous_inv (a c : Fin m) : Continuous fun x => (H.g x).inv a c :=
   (continuous_apply c).comp ((continuous_apply a).comp H.inv_smooth.continuous)
@@ -137,7 +102,7 @@ lemma continuous_inv (a c : Fin m) : Continuous fun x => (H.g x).inv a c :=
 lemma continuous_ginvE (a c : Fin m) : Continuous (ginvE H.g a c) :=
   (H.continuous_inv a c).comp (PiLp.continuous_ofLp 2 _)
 
-/-- **Gérard's theorem** for the components of `∂(g_i − g)`. -/
+/-- Gérard's theorem for the given scalar fields. -/
 theorem exists_defect : ∃ φ : ℕ → ℕ, StrictMono φ ∧ ∃ ν : (Fin H.N → ℂ) → Measure (Xs m),
     ∀ c : Fin H.N → ℂ, IsDefectMeasure (fun k => ∑ α, c α • H.u α (φ k)) (ν c) := by
   obtain ⟨φ, hφ, ν, hfin, hlim, -⟩ := exists_matrixDefectMeasure H.weaklyNull
@@ -179,33 +144,6 @@ theorem null_support : ∀ᵐ y ∂H.μ, qb_g (H.g y.1) y.2 = 0 := by
   filter_upwards [this] with z hz
   exact hz
 
-/-- The `HarmonicMicrolocalHypothesis` with the constructed measure. -/
-def toMicrolocal : HarmonicMicrolocalHypothesis m p q where
-  g := H.g
-  inv_smooth := H.inv_smooth
-  μ := H.μ
-  finite_compact := fun _ _ => measure_lt_top _ _
-  euclid_unit := ae_euclid_unit H.ν
-  null_support := H.null_support
-  two_variations := H.transport_input H.φ H.ν H.strictMono_φ H.isDefectMeasure_ν
-
-/-- **Theorem 1, transport**: `∫ {q_g, a} dμ = 0` for every transport symbol `a`, with `μ` the
-trace of the defect measure of `∂(g_i − g)`. -/
-theorem transport_equation {a : (Fin m → ℝ) × (Fin m → ℝ) → ℝ} (ha : IsTransportSymbol a) :
-    ∫ z, poissonBracket (qForm fun x => (H.g x).inv) a z ∂H.μ = 0 :=
-  H.toMicrolocal.transport_equation ha
-
-/-- **Theorem 1, stress**: the null-dust form of the effective stress. -/
-theorem stress_form :
-    (∀ᵐ z ∂H.μ, (∀ α β, effStress z.2 α β = effStress z.2 β α) ∧
-      ∑ α, ∑ β, (H.g z.1).inv α β * effStress z.2 α β = 0 ∧
-      ∀ v w, IsFutureCausal (H.g z.1) v → IsFutureCausal (H.g z.1) w →
-        0 ≤ ∑ α, ∑ β, effStress z.2 α β * v α * w β) ∧
-    ∀ v w : (Fin m → ℝ) → (Fin m → ℝ), (∀ x, IsFutureCausal (H.g x) (v x)) →
-      (∀ x, IsFutureCausal (H.g x) (w x)) →
-      0 ≤ ∫ z, ∑ α, ∑ β, effStress z.2 α β * v z.1 α * w z.1 β ∂H.μ :=
-  H.toMicrolocal.stress_form
-
-end HarmonicPDEHypothesis
+end ScalarWaveSequence
 
 end VacuumTransport.Microlocal

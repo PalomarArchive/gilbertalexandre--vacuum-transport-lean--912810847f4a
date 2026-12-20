@@ -29,18 +29,16 @@ in closed form; with the concrete bump `χ = θ ∈ C_c^∞` (`pwBump`) every st
   `muPhys_planeWave_ne_zero`, `muPhys_planeWave_box` (evenness), `muPhys_planeWave_compl_cone`
   (support on the null cone), `planeWave_P_mul_D` (`P_η M = 0`; `Pform_xi0_ETT`).
 * `planeWave_stress`: the exact null-dust stress `∫ ξ^aξ^b v_{ab} dμ_phys = ½ ∫ φ|χ|²` for
-  `v = φ · 1`, equal to `∫ G^{ab}(η) v_{ab}` by `stress_identity`; nonnegative for `φ ≥ 0`
-  (`planeWave_einstein_nonneg`).
+  `v = φ · 1`, equal to the limiting defect stress by `stress_identity`; nonnegative for `φ ≥ 0`
+  (`planeWave_defect_nonneg`).
 * `planeWave_transport_of_null_invariant`: `∫ {q_η, a} dμ_phys = 0` for symbols constant along
-  the null generators `±ω₀`; `planeWaveTransport` / `planeWaveTransport_vacuum`: a
-  `GaugeFreeVacuumTransport 4` with `μ_phys ≠ 0` (trivial transport symbol `𝒜 = 0`).
+  the null generators `±ω₀`.
 * `exists_nontrivial_planeWave_defect`: the packaged existence statement.
 
 ## Caveat
 
-`h_k` is compactly supported and not an exact vacuum perturbation, so transport of a general
-symbol along the null bicharacteristics is not asserted; only null-invariant symbols (and the
-trivial `𝒜 = 0` commutator package, `witnessExp`) are instantiated.
+This test sequence isolates a quadratic defect. It satisfies no vacuum hypothesis.
+The limit metric is flat, so its Einstein tensor vanishes even when the defect is nonzero.
 -/
 
 @[expose] public section
@@ -1001,20 +999,20 @@ theorem pw_m6 (χt σ : Rm 4 → ℝ) (hχ : ContDiff ℝ ((⊤ : ℕ∞) : With
   simp_rw [e, ← Finset.mul_sum, ← Complex.ofReal_sum, ← Finset.mul_sum, hker]
   simp
 
-/-- **The Einstein functional of the plane wave**:
+/-- **The quadratic defect functional of the plane wave**:
 `v ↦ Σ_{P,Q,α,β} e_P e_Q ξ₀_αξ₀_β/4 ∫ d_ηC[v(x)]^{αβ}_{PQ} |χ(x)|² dx`. -/
-def pwEinstein (v : Rm 4 → Mat 4) : ℝ :=
+def pwDefect (v : Rm 4 → Mat 4) : ℝ :=
   ∑ P : FI 4, ∑ Q : FI 4, ∑ α : Fin 4, ∑ β : Fin 4, ettE Q * ettE P * (xi0 α * xi0 β) / 4 *
     ∫ x, dBformI (minkowskiMetric : LorentzMetric 4).inv (minkowskiMetric : LorentzMetric 4).jb
       (v x) (Pi.single α 1) (Eu P) (Pi.single β 1) (Eu Q) * ‖χ x‖ ^ 2
 
-/-- **The first variation of the plane wave** converges to `pwEinstein`. -/
+/-- **The first variation of the plane wave** converges to `pwDefect`. -/
 theorem pw_first_var (v : Rm 4 → Mat 4) (hv : Continuous v) (hvs : HasCompactSupport v) :
     Tendsto (fun k => (1 / 2 : ℂ) * ∑ P, ∑ Q, ∑ α, ∑ β,
       sf ((dS (pwH χ k Q) β).toLp 2) ((dS (pwH χ k P) α).toLp 2)
         (fun x => ((dBformI (minkowskiMetric : LorentzMetric 4).inv
           (minkowskiMetric : LorentzMetric 4).jb (v x) (Pi.single α 1) (Eu P) (Pi.single β 1)
-            (Eu Q) : ℝ) : ℂ)) 1) atTop (𝓝 (pwEinstein χ v : ℂ)) := by
+            (Eu Q) : ℝ) : ℂ)) 1) atTop (𝓝 (pwDefect χ v : ℂ)) := by
   have hG : Continuous fun _ : Rm 4 => (minkowskiMetric : LorentzMetric 4).inv := continuous_const
   have hj : Continuous fun _ : Rm 4 => (minkowskiMetric : LorentzMetric 4).jb := continuous_const
   have hcont : ∀ α β P Q, Continuous fun x => dBformI (minkowskiMetric : LorentzMetric 4).inv
@@ -1036,7 +1034,7 @@ theorem pw_first_var (v : Rm 4 → Mat 4) (hv : Continuous v) (hvs : HasCompactS
         (1 / 2 : ℂ)
   refine hlim.trans (le_of_eq ?_)
   congr 1
-  simp only [pwEinstein, bumpMass]
+  simp only [pwDefect, bumpMass]
   push_cast
   simp_rw [← integral_complex_ofReal]
   push_cast
@@ -1071,7 +1069,7 @@ def planeWaveData : GaugeFreeData 4 where
   Ck_cont := fun _ _ _ _ _ => continuous_const
   Ck_unif := ⟨fun _ => 0, tendsto_const_nhds, fun _ _ _ _ _ _ => by simp [pwCk]⟩
   m6 := fun χt σ hχ hχs hσ _ P Q' => pw_m6 χ χt σ hχ hχs hσ P Q'
-  einstein := pwEinstein χ
+  defectStress := pwDefect χ
   first_var := fun v hv hvs _ => pw_first_var χ v hv hvs
 
 end Data
@@ -1530,10 +1528,9 @@ lemma neg_dqMetric_smul_one (φ : ℝ) (ξ : Cov 4) :
   ring
 
 /-- **The null-dust stress of the plane wave**: for `v = φ · 1`,
-`∫ ξ^aξ^b v_{ab} dμ_phys = ½ ∫ φ |χ|²`, and by the stress identity this is
-`∫ G^{ab}(η) v_{ab} dV`. -/
+`∫ ξ^aξ^b v_{ab} dμ_phys = ½ ∫ φ |χ|²`, the quadratic defect stress. -/
 theorem planeWave_stress (φ : Rm 4 → ℝ) (hφ : Continuous φ) (hφs : HasCompactSupport φ) :
-    (planeWaveData χ).einstein (fun x => φ x • (1 : Mat 4)) =
+    (planeWaveData χ).defectStress (fun x => φ x • (1 : Mat 4)) =
       ∫ z, -dqMetric_g ((planeWaveData χ).g z.1) (φ z.1 • (1 : Mat 4)) (cv (z.2 : Rm 4))
         ∂(planeWaveData χ).muPhys ∧
     ∫ z, -dqMetric_g ((planeWaveData χ).g z.1) (φ z.1 • (1 : Mat 4)) (cv (z.2 : Rm 4))
@@ -1585,65 +1582,31 @@ theorem planeWave_stress (φ : Rm 4 → ℝ) (hφ : Continuous φ) (hφs : HasCo
   rw [h12]
   ring
 
-/-- The plane-wave Einstein pairing is nonnegative on nonnegative trace tests. -/
-theorem planeWave_einstein_nonneg (φ : Rm 4 → ℝ) (hφ : Continuous φ) (hφs : HasCompactSupport φ)
+/-- The plane-wave defect pairing is nonnegative on nonnegative trace tests. -/
+theorem planeWave_defect_nonneg (φ : Rm 4 → ℝ) (hφ : Continuous φ) (hφs : HasCompactSupport φ)
     (hφ0 : ∀ x, 0 ≤ φ x) :
-    0 ≤ (planeWaveData χ).einstein (fun x => φ x • (1 : Mat 4)) := by
+    0 ≤ (planeWaveData χ).defectStress (fun x => φ x • (1 : Mat 4)) := by
   rw [(planeWave_stress χ φ hφ hφs).1, (planeWave_stress χ φ hφ hφs).2]
   exact mul_nonneg (by norm_num) (integral_nonneg fun x => mul_nonneg (hφ0 x) (by positivity))
 
-/-- **Transport along null rays**: if the `x`-gradient of the transport symbol is
-`η`-orthogonal to `±ω₀` on the support `{±ω₀}` (`a` constant along the null generators), then
-`∫ {q_η, a} dμ_phys = 0` (with `∂_x g = 0`). -/
-theorem planeWave_transport_of_null_invariant (ax aξ : Xs 4 → Cov 4)
-    (hax : ∀ z : Xs 4, (z.2 = om0 ∨ z.2 = om0') →
-      bdot_g (minkowskiMetric : LorentzMetric 4) (cv (z.2 : Rm 4)) (ax z) = 0) :
-    ∫ z, bracketQ ((planeWaveData χ).g z.1) (cv (z.2 : Rm 4)) (ax z) (aξ z) (fun _ => 0)
-      ∂(planeWaveData χ).muPhys = 0 := by
-  rw [muPhys_planeWave, integral_smul_measure]
-  have h0 : ∫ z, bracketQ ((planeWaveData χ).g z.1) (cv (z.2 : Rm 4)) (ax z) (aξ z) (fun _ => 0)
-      ∂pwRef χ = 0 := by
-    refine integral_eq_zero_of_ae ?_
-    filter_upwards [ae_pwRef χ] with z hz
-    simp only [bracketQ, Pi.zero_apply]
-    have hd : ∀ k : Fin 4, dqMetric_g (minkowskiMetric : LorentzMetric 4) 0 (cv (z.2 : Rm 4)) = 0 :=
-      fun k => by simp [dqMetric_g, bdot_g, contr_g, bdotI, contrI]
-    show 2 * bdot_g (minkowskiMetric : LorentzMetric 4) (cv (z.2 : Rm 4)) (ax z) -
-      ∑ k, aξ z k * dqMetric_g (minkowskiMetric : LorentzMetric 4) 0 (cv (z.2 : Rm 4)) = 0
-    rw [hax z hz, Finset.sum_eq_zero fun k _ => by rw [hd k, mul_zero]]
-    ring
-  rw [h0, smul_zero]
-
-/-! #### The full transport package -/
-
-lemma bracketForm_zero4 (b : LorentzMetric 4) (ξ : Cov 4) (U W : Mat 4) :
-    bracketForm b ξ 0 0 0 U W = 0 := bracketForm_zero b ξ U W
-
-/-- **Gauge-free vacuum transport with a nonzero physical measure**: the plane-wave data with
-the trivial transport symbol (`𝒜 = 0`), so `vacuum_transport` applies with `μ_phys ≠ 0`. -/
-def planeWaveTransport : GaugeFreeVacuumTransport 4 where
-  data := planeWaveData χ
-  gx := fun _ _ => 0
-  gx_symm := fun _ _ _ _ => rfl
-  ax := fun _ => 0
-  aξ := fun _ => 0
-  N := 1
-  exp := witnessExp
-  comm_limit := by
-    have : ∀ z : Xs 4, coefMat (bracketForm ((planeWaveData χ).g z.1) (cv (z.2 : Rm 4)) 0 0 0) =
-        0 := fun z => by ext P Q; simp [coefMat, bracketForm_zero4]
-    show Tendsto (fun _ => (0 : ℝ)) atTop (𝓝 (∫ z, (coefMat (bracketForm
-      ((planeWaveData χ).g z.1) (cv (z.2 : Rm 4)) 0 0 0) * (planeWaveData χ).MD.D z).trace.re
-        ∂(planeWaveData χ).MD.τ))
-    simp only [this, Matrix.zero_mul, Matrix.trace_zero, Complex.zero_re, integral_zero]
-    exact tendsto_const_nhds
-
-/-- Both identities of `(M2)` hold for the plane-wave package, whose `μ_phys` is nonzero. -/
-theorem planeWaveTransport_vacuum (hχ : χ ≠ 0) :
-    (planeWaveTransport χ).data.muPhys Set.univ ≠ 0 ∧
-      ∫ z, (planeWaveTransport χ).bracket z ∂(planeWaveTransport χ).data.muPhys = 0 :=
-  ⟨muPhys_planeWave_ne_zero χ hχ,
-    ((planeWaveTransport χ).vacuum_transport tendsto_const_nhds).2⟩
+/-- The derivative of a null-invariant test vanishes on the support of
+the plane-wave defect. The bracket is integrable and has zero integral. -/
+theorem planeWave_transport_of_null_invariant (a : Rm 4 × Rm 4 → ℝ)
+    (ha : ∀ z : Xs 4, (z.2 = om0 ∨ z.2 = om0') →
+      bdot_g minkowskiMetric (cv (z.2 : Rm 4)) (fun i =>
+        fderiv ℝ a (z.1,(z.2 : Rm 4)) (ev i, 0)) = 0) :
+    let f := fun z : Xs 4 => 2 * bdot_g minkowskiMetric (cv (z.2 : Rm 4)) (fun i =>
+      fderiv ℝ a (z.1,(z.2 : Rm 4)) (ev i, 0))
+    Integrable f (planeWaveData χ).muPhys ∧ (∫ z, f z ∂(planeWaveData χ).muPhys) = 0 := by
+  intro f
+  have he : f =ᵐ[(planeWaveData χ).muPhys] 0 := by
+    rw [muPhys_planeWave]
+    have hh : f =ᵐ[pwRef χ] 0 := by
+      filter_upwards [ae_pwRef χ] with z hz
+      exact mul_eq_zero_of_right 2 (ha z hz)
+    rw [Filter.EventuallyEq, ae_iff] at hh ⊢
+    rw [smul_apply, hh, smul_zero]
+  exact ⟨(integrable_zero _ _ _).congr he.symm, integral_eq_zero_of_ae he⟩
 
 end Consequences
 
@@ -1676,18 +1639,14 @@ lemma pwBump_ne_zero : pwBump ≠ 0 := fun h => by
 
 /-- **A nontrivial plane-wave defect**: there is gauge-free data on Minkowski space, with
 `h_k = (k + 1)⁻¹ θ(x) cos((k + 1)(x⁰ + x¹)) (e₂ ⊗ e₂ − e₃ ⊗ e₃)`, whose physical measure is
-`dμ_phys = ¼ θ² dx ⊗ (δ_{ω₀} + δ_{−ω₀})`: nonzero, carried by the null cone, even, and satisfying
-both identities of `(M2)` with the trivial transport symbol. -/
+`dμ_phys = ¼ θ² dx ⊗ (δ_{ω₀} + δ_{−ω₀})`: nonzero, carried by the null cone, and even. -/
 theorem exists_nontrivial_planeWave_defect :
     ∃ H : GaugeFreeData 4,
       H.muPhys = (1 / 2 : ℝ≥0∞) • pwRef pwBump ∧ H.muPhys Set.univ ≠ 0 ∧ H.muPhys H.coneᶜ = 0 ∧
-      (∀ U : Set (Rm 4), MeasurableSet U → H.muPhys (U ×ˢ {om0}) = H.muPhys (U ×ˢ {om0'})) ∧
-      ∃ V : GaugeFreeVacuumTransport 4, V.data = H ∧
-        ∫ z, V.bracket z ∂V.data.muPhys = 0 :=
+      (∀ U : Set (Rm 4), MeasurableSet U → H.muPhys (U ×ˢ {om0}) = H.muPhys (U ×ˢ {om0'})) :=
   ⟨planeWaveData pwBump, muPhys_planeWave pwBump, muPhys_planeWave_ne_zero pwBump pwBump_ne_zero,
     muPhys_planeWave_compl_cone pwBump, fun U hU => by
-      rw [(muPhys_planeWave_box pwBump U hU).1, (muPhys_planeWave_box pwBump U hU).2],
-    planeWaveTransport pwBump, rfl, (planeWaveTransport_vacuum pwBump pwBump_ne_zero).2⟩
+      rw [(muPhys_planeWave_box pwBump U hU).1, (muPhys_planeWave_box pwBump U hU).2]⟩
 
 end Bump
 

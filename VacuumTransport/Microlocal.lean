@@ -21,5 +21,6 @@ public import VacuumTransport.Microlocal.Theorem1
 * `Partition`, `DefectMeasure`, `Gerard`: Gérard's microlocal defect measures, scalar and
   matrix-valued.
 * `Localization`: support of defect measures on characteristic sets, in particular the null cone.
-* `Theorem1`: Theorem 1 from PDE-level microlocal inputs (`HarmonicPDEHypothesis`).
+* `Theorem1`: localization of the ordinary scalar wave trace. The physical trace and both
+  vacuum equations are proved in `VacuumSequence.TheoremOne`.
 -/

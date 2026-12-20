@@ -13,7 +13,8 @@ Section 2.2 of the manuscript: the analytic input of the general Bony proof of `
   `fourier_mul_schwartz` is the product rule `𝓕(f g) = 𝓕f ∗ 𝓕g`, whence the support rules
   `FAnn.mul_FBall` and `exists_of_fourier_mul_ne_zero`. `Pj`/`Sj` are the Littlewood–Paley pieces
   `ψ(2^{-j}D)`, `ϑ(2^{-j}D)`.
-* **Lemma `lem:vec`, every `1 < s < ∞`** (`vector_convolution_all_s`). The new range `1 < s < 2`
+* **Lemma `lem:vec`, countable families for every `1 < s < ∞`**
+  (`vector_convolution_countable`). The new range `1 < s < 2`
   (`lintegral_sqFun_radial_le_low`) uses the explicit test family `h_k = G_k H^{s/2 - 1}`,
   `H = Σ_k G_k²`, `G_k = Ψ_k ∗ a_k`: `Σ_k ∫ G_k h_k = ∫ H^{s/2}` and `Σ_k h_k² = H^{s-1}`, so the
   Tonelli pairing, Cauchy–Schwarz, Hölder and the case `s' = s/(s-1) > 2` give
@@ -393,10 +394,10 @@ lemma hlMaximalConst_ne_top {d : ℕ} {p : ℝ} (hp : 1 < p) :
   · exact ENNReal.rpow_ne_top_of_nonneg (by rw [ENNReal.toReal_ofReal (by linarith)]; positivity)
       ENNReal.ofReal_ne_top
 
-/-- The constant of `lem:vec` for `1 < s < 2`: `((B ∨ 1)² C_M)^{s/2}` with `C_M` the maximal
+/-- The constant of `lem:vec` for `1 < s < 2`: `(B² C_M)^{s/2}` with `C_M` the maximal
 constant at the dual exponent of `s'/2`, `s' = s/(s − 1)`. -/
 def vecConstLow (d : ℕ) (s : ℝ) (B : ℝ≥0∞) : ℝ≥0∞ :=
-  ((B ⊔ 1) ^ 2 * hlMaximalConst d (ENNReal.ofReal (s.conjExponent / 2).conjExponent)) ^ (s / 2)
+  (B ^ 2 * hlMaximalConst d (ENNReal.ofReal (s.conjExponent / 2).conjExponent)) ^ (s / 2)
 
 /-- **Lemma `lem:vec` for `1 < s < 2`**: if `|K_k| ≤ Ψ_k = ψ_k(|·|)` with `ψ_k` nonincreasing and
 `∫ Ψ_k ≤ B`, then `∫ (Σ_k (Ψ_k ∗ a_k)²)^{s/2} ≤ C ∫ (Σ_k a_k²)^{s/2}`. With
@@ -412,24 +413,32 @@ theorem lintegral_sqFun_radial_le_low [Nontrivial E] {ι : Type*} [Fintype ι] {
     ∫⁻ x, (∑ k, convMaj μ (fun z => ENNReal.ofReal (ψ k ‖z‖)) (a k) x ^ 2) ^ (s / 2) ∂μ ≤
       vecConstLow (finrank ℝ E) s B * ∫⁻ x, (∑ k, a k x ^ 2) ^ (s / 2) ∂μ := by
   classical
-  set B' := B ⊔ 1 with hB'def
-  have hB'1 : (1 : ℝ≥0∞) ≤ B' := le_sup_right
-  have hB'0 : B' ≠ 0 := (zero_lt_one.trans_le hB'1).ne'
-  have hB'top : B' ≠ ⊤ := (max_lt hBtop.lt_top ENNReal.one_lt_top).ne
-  have hBB' : ∀ k, ∫⁻ z, ENNReal.ofReal (ψ k ‖z‖) ∂μ ≤ B' := fun k => (hB k).trans le_sup_left
   set κ : ι → E → ℝ≥0∞ := fun k z => ENNReal.ofReal (ψ k ‖z‖) with hκdef
   have hκm : ∀ k, Measurable (κ k) := fun k =>
     ENNReal.measurable_ofReal.comp ((hψm k).comp measurable_norm)
   have hκsym : ∀ k (x y : E), κ k (x - y) = κ k (y - x) := fun k x y => by
     simp only [hκdef]; rw [norm_sub_rev]
-  have hmarg1 : ∀ k x, ∫⁻ y, κ k (x - y) ∂μ ≤ B' := fun k x => by
+  have hmarg1 : ∀ k x, ∫⁻ y, κ k (x - y) ∂μ ≤ B := fun k x => by
     calc ∫⁻ y, κ k (x - y) ∂μ = ∫⁻ y, κ k (y - x) ∂μ := lintegral_congr fun y => hκsym k x y
       _ = ∫⁻ z, κ k z ∂μ := lintegral_sub_right_eq_self (κ k) x
-      _ ≤ B' := hBB' k
-  have hmarg2 : ∀ k y, ∫⁻ x, κ k (x - y) ∂μ ≤ B' := fun k y => by
+      _ ≤ B := hB k
+  have hmarg2 : ∀ k y, ∫⁻ x, κ k (x - y) ∂μ ≤ B := fun k y => by
     calc ∫⁻ x, κ k (x - y) ∂μ = ∫⁻ z, κ k z ∂μ := lintegral_sub_right_eq_self (κ k) y
-      _ ≤ B' := hBB' k
+      _ ≤ B := hB k
   set G : ι → E → ℝ≥0∞ := fun k x => convMaj μ (κ k) (a k) x with hG
+  -- The zero-mass case also covers unbounded input.  No division by the kernel norm.
+  by_cases hB0 : B = 0
+  · have hzero : ∀ k x, G k x = 0 := by
+      intro k x
+      have hz := (lintegral_eq_zero_iff ((hκm k).comp
+        (show Measurable fun y : E => x - y from measurable_const.sub measurable_id))).mp
+          (le_zero_iff.mp ((hmarg1 k x).trans_eq hB0))
+      refine (lintegral_eq_zero_iff (((hκm k).comp
+        (show Measurable fun y : E => x - y from measurable_const.sub measurable_id)).mul (ha k))).mpr ?_
+      filter_upwards [hz] with y hy
+      exact (congrArg (· * a k y) hy).trans (zero_mul _)
+    change (∫⁻ x, (∑ k, G k x ^ 2) ^ (s / 2) ∂μ) ≤ _
+    simp [hzero, ENNReal.zero_rpow_of_pos (show 0 < s / 2 by linarith)]
   have hGm : ∀ k, Measurable (G k) := fun k => measurable_convMaj μ (hκm k) (ha k)
   set H : E → ℝ≥0∞ := fun x => ∑ k, G k x ^ 2 with hH
   have hHm : Measurable H := Finset.measurable_sum _ fun k _ => (hGm k).pow_const 2
@@ -447,14 +456,14 @@ theorem lintegral_sqFun_radial_le_low [Nontrivial E] {ι : Type*} [Fintype ι] {
   have hq₂1 : 1 < q₂ := by rw [hq₂]; linarith
   set CM := hlMaximalConst (finrank ℝ E) (ENNReal.ofReal q₂.conjExponent) with hCM
   have hCM0 : CM ≠ 0 := hlMaximalConst_ne_zero (Real.HolderConjugate.conjExponent hq₂1).symm.lt
-  have hBC : B' ^ 2 * CM ≠ 0 := mul_ne_zero (pow_ne_zero _ hB'0) hCM0
-  show X ≤ (B' ^ 2 * CM) ^ q * R
+  have hBC : B ^ 2 * CM ≠ 0 := mul_ne_zero (pow_ne_zero _ hB0) hCM0
+  show X ≤ (B ^ 2 * CM) ^ q * R
   by_cases hRtop : R = ⊤
   · rw [hRtop, ENNReal.mul_top (ENNReal.rpow_pos_of_nonneg (pos_iff_ne_zero.2 hBC) hq0.le).ne']
     exact le_top
   have hpow2 : ∀ t : ℝ≥0∞, (t ^ 2) ^ q = t ^ s := fun t => by
     rw [← ENNReal.rpow_natCast, ← ENNReal.rpow_mul]; congr 1; push_cast; rw [hq]; ring
-  have hGs : ∀ k, ∫⁻ x, G k x ^ s ∂μ ≤ B' ^ s * R := fun k => by
+  have hGs : ∀ k, ∫⁻ x, G k x ^ s ∂μ ≤ B ^ s * R := fun k => by
     refine (lintegral_convMaj_rpow_le μ (hκm k) (ha k) (hmarg1 k) (hmarg2 k) hs1).trans ?_
     gcongr
     refine lintegral_mono fun y => ?_
@@ -463,14 +472,14 @@ theorem lintegral_sqFun_radial_le_low [Nontrivial E] {ι : Type*} [Fintype ι] {
     exact Finset.single_le_sum (f := fun j => a j y ^ 2) (fun _ _ => zero_le)
       (Finset.mem_univ k)
   have hXfin : X ≠ ⊤ := by
-    refine ne_top_of_le_ne_top (b := ∑ _k : ι, B' ^ s * R) ?_ ?_
+    refine ne_top_of_le_ne_top (b := ∑ _k : ι, B ^ s * R) ?_ ?_
     · exact ENNReal.sum_ne_top.2 fun k _ =>
-        ENNReal.mul_ne_top (ENNReal.rpow_ne_top_of_nonneg hs0.le hB'top) hRtop
+        ENNReal.mul_ne_top (ENNReal.rpow_ne_top_of_nonneg hs0.le hBtop) hRtop
     · calc X ≤ ∫⁻ x, ∑ k, G k x ^ s ∂μ := lintegral_mono fun x => by
             refine (rpow_finset_sum_le _ _ hq0 hq1.le).trans (le_of_eq ?_)
             exact Finset.sum_congr rfl fun k _ => hpow2 _
         _ = ∑ k, ∫⁻ x, G k x ^ s ∂μ := lintegral_finsetSum _ fun k _ => (hGm k).pow_const s
-        _ ≤ ∑ _k : ι, B' ^ s * R := Finset.sum_le_sum fun k _ => hGs k
+        _ ≤ ∑ _k : ι, B ^ s * R := Finset.sum_le_sum fun k _ => hGs k
   have hHfin : ∀ᵐ x ∂μ, H x ≠ ⊤ := by
     have := ae_lt_top' (hHm.pow_const q).aemeasurable hXfin
     filter_upwards [this] with x hx hxt
@@ -534,8 +543,8 @@ theorem lintegral_sqFun_radial_le_low [Nontrivial E] {ι : Type*} [Fintype ι] {
     have := ENNReal.inner_le_Lp_mul_Lq (s := Finset.univ) (fun k => a k y) (fun k => T k y) h22
     simpa only [ENNReal.rpow_two] using this
   have hvec : ∫⁻ y, (∑ k, T k y ^ 2) ^ q₂ ∂μ ≤
-      (B' ^ 2 * CM) ^ q₂ * ∫⁻ x, (∑ k, h k x ^ 2) ^ q₂ ∂μ := by
-    have := lintegral_sqFun_radial_le μ hψ hnn hψm hBB' hhm hq₂1
+      (B ^ 2 * CM) ^ q₂ * ∫⁻ x, (∑ k, h k x ^ 2) ^ q₂ ∂μ := by
+    have := lintegral_sqFun_radial_le μ hψ hnn hψm hB hhm hq₂1
     simpa only [tsum_fintype] using this
   have hhX : ∫⁻ x, (∑ k, h k x ^ 2) ^ q₂ ∂μ = X := by
     refine lintegral_congr_ae ?_
@@ -544,7 +553,7 @@ theorem lintegral_sqFun_radial_le_low [Nontrivial E] {ι : Type*} [Fintype ι] {
     congr 1
     rw [hq₂, hs', Real.conjExponent, hq]
     field_simp [show s - 1 ≠ 0 by linarith]
-  have hmain : X ≤ (R ^ (1 / s) * (B' ^ 2 * CM) ^ (1 / 2 : ℝ)) * X ^ (1 / s') := by
+  have hmain : X ≤ (R ^ (1 / s) * (B ^ 2 * CM) ^ (1 / 2 : ℝ)) * X ^ (1 / s') := by
     calc X = ∫⁻ x, ∑ k, G k x * h k x ∂μ := by
           refine lintegral_congr_ae ?_
           filter_upwards [hHfin] with x hx
@@ -562,14 +571,14 @@ theorem lintegral_sqFun_radial_le_low [Nontrivial E] {ι : Type*} [Fintype ι] {
             rw [hA, ← ENNReal.rpow_mul]; congr 1; rw [hq]; ring
           · refine lintegral_congr fun y => ?_
             rw [hBf, ← ENNReal.rpow_mul]; congr 1; rw [hq₂]; ring
-      _ ≤ R ^ (1 / s) * ((B' ^ 2 * CM) ^ q₂ * X) ^ (1 / s') := by
+      _ ≤ R ^ (1 / s) * ((B ^ 2 * CM) ^ q₂ * X) ^ (1 / s') := by
           gcongr; rw [← hhX]; exact hvec
-      _ = (R ^ (1 / s) * (B' ^ 2 * CM) ^ (1 / 2 : ℝ)) * X ^ (1 / s') := by
+      _ = (R ^ (1 / s) * (B ^ 2 * CM) ^ (1 / 2 : ℝ)) * X ^ (1 / s') := by
           rw [ENNReal.mul_rpow_of_nonneg _ _ (by positivity), ← ENNReal.rpow_mul,
             show q₂ * (1 / s') = 1 / 2 by rw [hq₂]; field_simp [hss'.symm.pos.ne']]
           ring
-  calc X ≤ (R ^ (1 / s) * (B' ^ 2 * CM) ^ (1 / 2 : ℝ)) ^ s := le_rpow_of_le_mul_rpow hXfin hss' hmain
-    _ = (B' ^ 2 * CM) ^ q * R := by
+  calc X ≤ (R ^ (1 / s) * (B ^ 2 * CM) ^ (1 / 2 : ℝ)) ^ s := le_rpow_of_le_mul_rpow hXfin hss' hmain
+    _ = (B ^ 2 * CM) ^ q * R := by
         rw [ENNReal.mul_rpow_of_nonneg _ _ hs0.le, ← ENNReal.rpow_mul, ← ENNReal.rpow_mul,
           one_div_mul_cancel hs0.ne', ENNReal.rpow_one, mul_comm]
         congr 2; rw [hq]; ring
@@ -584,7 +593,7 @@ lemma vecConst_ne_top {d : ℕ} {s : ℝ} (hs : 1 < s) {B : ℝ≥0∞} (hB : B 
   unfold vecConst vecConstLow
   split_ifs with h1 h2
   · refine ENNReal.rpow_ne_top_of_nonneg (by linarith) (ENNReal.mul_ne_top
-      (ENNReal.pow_ne_top (max_lt hB.lt_top ENNReal.one_lt_top).ne) (hlMaximalConst_ne_top ?_))
+      (ENNReal.pow_ne_top hB) (hlMaximalConst_ne_top ?_))
     have hs' : 2 < s.conjExponent := by
       rw [Real.conjExponent, lt_div_iff₀ (by linarith)]; linarith
     exact (Real.HolderConjugate.conjExponent (show 1 < s.conjExponent / 2 by linarith)).symm.lt
@@ -628,6 +637,58 @@ theorem vector_convolution_all_s [Nontrivial E] {ι : Type*} [Fintype ι] {ψ : 
       linarith
     have := lintegral_sqFun_radial_le μ hψ hnn hψm hB ha hs2
     simpa only [tsum_fintype] using this
+
+/-- Scaling the kernel bound scales the integral constant by its `s`th power.
+This includes zero kernel mass and exponents below two. -/
+theorem vecConst_mul (d : ℕ) {s : ℝ} (hs : 1 < s) (t B : ℝ≥0∞) :
+    vecConst d s (t * B) = t ^ s * vecConst d s B := by
+  have hpow : (t ^ 2) ^ (s / 2) = t ^ s := by
+    rw [← ENNReal.rpow_natCast_mul]
+    congr 1
+    push_cast
+    ring
+  unfold vecConst vecConstLow
+  split_ifs with h h'
+  · rw [mul_pow, mul_assoc, ENNReal.mul_rpow_of_nonneg _ _ (by linarith), hpow]
+  · rw [h', ENNReal.rpow_two, mul_pow]
+  · rw [mul_pow, mul_assoc, ENNReal.mul_rpow_of_nonneg _ _ (by linarith), hpow]
+
+/-- **Lemma `lem:vec` for countable families**, including `1 < s ≤ 2`.
+The same finite constant controls every finite subfamily, so monotone convergence
+applies even when the majorants are unbounded and no summability is assumed. -/
+theorem vector_convolution_countable [Nontrivial E] {ι : Type*} [Countable ι]
+    {ψ : ι → ℝ → ℝ} (hψ : ∀ k, AntitoneOn (ψ k) (Ici 0))
+    (hnn : ∀ k s, 0 ≤ s → 0 ≤ ψ k s) (hψm : ∀ k, Measurable (ψ k))
+    {B : ℝ≥0∞} (hBtop : B ≠ ⊤) (hB : ∀ k, ∫⁻ z, ENNReal.ofReal (ψ k ‖z‖) ∂μ ≤ B)
+    {a : ι → E → ℝ≥0∞} (ha : ∀ k, Measurable (a k)) {s : ℝ} (hs : 1 < s) :
+    ∫⁻ x, (∑' k, convMaj μ (fun z => ENNReal.ofReal (ψ k ‖z‖)) (a k) x ^ 2) ^ (s / 2) ∂μ ≤
+      vecConst (finrank ℝ E) s B * ∫⁻ x, (∑' k, a k x ^ 2) ^ (s / 2) ∂μ := by
+  classical
+  let G := fun (k : ι) (x : E) => convMaj μ (fun z => ENNReal.ofReal (ψ k ‖z‖)) (a k) x
+  let F := fun (S : Finset ι) (x : E) => (∑ k ∈ S, G k x ^ 2) ^ (s / 2)
+  have hq : 0 < s / 2 := by linarith
+  have hG : ∀ k, Measurable (G k) := fun k =>
+    measurable_convMaj μ (ENNReal.measurable_ofReal.comp ((hψm k).comp measurable_norm)) (ha k)
+  have hF : ∀ S, Measurable (F S) := fun S =>
+    (Finset.measurable_sum S fun k _ => (hG k).pow_const 2).pow_const _
+  have hmono : Monotone F := fun S T hST x =>
+    ENNReal.rpow_le_rpow (Finset.sum_le_sum_of_subset_of_nonneg hST (by intros; exact zero_le)) hq.le
+  have hlim : ∀ x, (∑' k, G k x ^ 2) ^ (s / 2) = ⨆ S, F S x := fun x => by
+    rw [tsum_eq_iSup_sum, ENNReal.iSup_rpow_of_pos hq]
+  change (∫⁻ x, (∑' k, G k x ^ 2) ^ (s / 2) ∂μ) ≤ _
+  simp_rw [hlim]
+  rw [lintegral_iSup_directed_of_measurable hF hmono.directed_le]
+  refine iSup_le fun S => ?_
+  have h := vector_convolution_all_s μ (ι := S) (ψ := fun k => ψ k) (fun k => hψ k)
+    (fun k => hnn k) (fun k => hψm k) hBtop (fun k => hB k)
+    (a := fun k => a k) (fun k => ha k) hs
+  calc (∫⁻ x, F S x ∂μ) ≤
+      vecConst (finrank ℝ E) s B * ∫⁻ x, (∑ k ∈ S, a k x ^ 2) ^ (s / 2) ∂μ := by
+        simp only [F, G, ← Finset.sum_coe_sort S]
+        exact h
+    _ ≤ _ := by
+      gcongr
+      exact sum_le_tsum S
 
 end VecAll
 
@@ -967,6 +1028,33 @@ theorem translated_square_function_Lp (hm : 1 ≤ m) {χ : E → ℂ} (hχ : IsC
     _ ≤ liminf (fun J => ∫⁻ x, G J x) atTop := lintegral_liminf_le' hGm
     _ ≤ _ := liminf_le_of_frequently_le' (Frequently.of_forall fun J =>
         sq_finset hm hχ hχL hB a hs _ f)
+
+/-- **Uniform translated square function.** The constant is fixed before choosing
+the symbol, its seminorm bound or the translation vector. -/
+theorem translated_square_function_uniform (hm : 1 ≤ m) {s : ℝ} (hs : 1 < s) (L : ℕ) :
+    ∃ K : ℝ≥0∞, K ≠ ⊤ ∧ ∀ (χ : E → ℂ), IsCS χ →
+      (∀ η, χ η ≠ 0 → (2 : ℝ) ^ (-(L : ℤ)) ≤ ‖η‖ ∧ ‖η‖ ≤ 2 ^ (L : ℤ)) →
+      ∀ (B : ℝ), (∀ b ≤ m + 1, ∀ v, ‖iteratedFDeriv ℝ b χ v‖ ≤ B) →
+      ∀ (a : E) (f : 𝓢(E, ℂ)),
+      ∫⁻ x, (∑' k : ℤ, ‖symbolOp (fun ξ => χ ((2 : ℝ) ^ (-k) • ξ)) f
+        (x + (2 : ℝ) ^ (-k) • a)‖ₑ ^ 2) ^ (s / 2) ≤
+        K * ENNReal.ofReal (B * (1 + ‖a‖) ^ (m + 1)) ^ s * ∫⁻ x, ‖f x‖ₑ ^ s := by
+  let C := maj2Const m (m + 1) * ((2 : ℝ) ^ (L : ℤ)) ^ m
+  refine ⟨sqConst m s L C, sqConst_ne_top hs L _, fun χ hχ hχL B hB a f => ?_⟩
+  have hB0 : 0 ≤ B := (norm_nonneg _).trans (hB 0 (Nat.zero_le _) 0)
+  have he : sqConst m s L (C * B * (1 + ‖a‖) ^ (m + 1)) =
+      sqConst m s L C * ENNReal.ofReal (B * (1 + ‖a‖) ^ (m + 1)) ^ s := by
+    have hscale : C * B * (1 + ‖a‖) ^ (m + 1) * phiL1 m =
+        B * (1 + ‖a‖) ^ (m + 1) * (C * phiL1 m) := by ring
+    unfold sqConst
+    rw [hscale, ENNReal.ofReal_mul (by positivity), vecConst_mul m hs]
+    ring
+  have h := translated_square_function_Lp hm hχ hχL hB a hs f
+  have e : ∀ k : ℤ,
+      ⇑(smult (hχ.dil k).toS f) = symbolOp (fun ξ => χ ((2 : ℝ) ^ (-k) • ξ)) ⇑f :=
+    fun k => smult_eq_symbolOp _ _
+  rw [← he]
+  simpa only [e] using h
 
 /-- **`L^p` by duality against Schwartz functions**: if `|∫ f g| ≤ K ‖g‖_{p'}` for every
 Schwartz `g`, then `‖f‖_p ≤ K` (norming by simple functions approximated in `L^{p'}`). -/

@@ -42,10 +42,8 @@ public import VacuumTransport.HarmonicAnalysis.ConcreteM12M19
 
 The class `annClass R` is the single-band case of the Bony decomposition (Term III at `l = 0`):
 both `c` and `v` live at the frequency `R`, which is what makes the Bernstein pair close the
-estimate with an `R`-independent constant. The full Littlewood–Paley proof for arbitrary
-`c, v ∈ C_c^∞` (Terms I and II, Lemmas `lem:maj`(2)–(4) and `lem:sq`, and `lem:vec` for
-`1 < s < 2` by adjoint duality) is not formalized, so `(M7)` for general test functions remains
-the hypothesis `CommutatorEstimate` of the downstream corollaries.
+estimate with an `R`-independent constant. The general case, including the other two Bony terms, is
+`bony_commutator_M7_cc` in `BonyCommutatorComplete`.
 -/
 
 @[expose] public section

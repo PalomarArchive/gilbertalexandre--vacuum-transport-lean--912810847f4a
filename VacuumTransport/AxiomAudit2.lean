@@ -37,7 +37,7 @@ public import VacuumTransport.FidelityRepairs
 public import VacuumTransport.AntipodalAndEL
 
 /-!
-# Complete axiom audit (VacuumTransport, shard 2/3)
+# Complete axiom audit (VacuumTransport, shard 2)
 
 Every exported `theorem` and `lemma` in this library is checked with `#guard_msgs in #print axioms`
 to ensure it depends only on a subset of Lean's three standard axioms
@@ -156,11 +156,6 @@ info: 'VacuumTransport.eLpNorm_schwartz_eq_ofReal' depends on axioms: [propext, 
 -/
 #guard_msgs in
 #print axioms _root_.VacuumTransport.eLpNorm_schwartz_eq_ofReal
-/--
-info: 'VacuumTransport.M12_concrete_tendsto_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms _root_.VacuumTransport.M12_concrete_tendsto_zero
 /-! ### `VacuumTransport/HarmonicAnalysis/ConcreteM19AndCollar.lean` -/
 
 /--
@@ -269,16 +264,6 @@ info: 'VacuumTransport.M13_family_bound' depends on axioms: [propext, Classical.
 #guard_msgs in
 #print axioms _root_.VacuumTransport.M13_family_bound
 /--
-info: 'VacuumTransport.ConcreteCollarData.Cq_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms _root_.VacuumTransport.ConcreteCollarData.Cq_nonneg
-/--
-info: 'VacuumTransport.ConcreteCollarData.collar_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms _root_.VacuumTransport.ConcreteCollarData.collar_bound
-/--
 info: 'VacuumTransport.bumpSchwartz_apply' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
@@ -294,16 +279,6 @@ info: 'VacuumTransport.support_bumpSchwartz_subset' depends on axioms: [propext,
 #guard_msgs in
 #print axioms _root_.VacuumTransport.support_bumpSchwartz_subset
 /--
-info: 'VacuumTransport.symWBound_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms _root_.VacuumTransport.symWBound_nonneg
-/--
-info: 'VacuumTransport.norm_iteratedFDeriv_symW_le' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms _root_.VacuumTransport.norm_iteratedFDeriv_symW_le
-/--
 info: 'VacuumTransport.capW_eq_one' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
@@ -313,96 +288,6 @@ info: 'VacuumTransport.eLpNorm_fourierInv_capW_ne_top' depends on axioms: [prope
 -/
 #guard_msgs in
 #print axioms _root_.VacuumTransport.eLpNorm_fourierInv_capW_ne_top
-/--
-info: 'VacuumTransport.exists_concreteCollar_witness' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms _root_.VacuumTransport.exists_concreteCollar_witness
-/--
-info: 'VacuumTransport.eLpNorm_norm_le_of_le' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms _root_.VacuumTransport.eLpNorm_norm_le_of_le
-/--
-info: 'VacuumTransport.mikhlinConst_nonneg'' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms _root_.VacuumTransport.mikhlinConst_nonneg'
-/--
-info: 'VacuumTransport.eLpNorm_angOp_le' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms _root_.VacuumTransport.eLpNorm_angOp_le
-/--
-info: 'VacuumTransport.eLpNorm_bandOp_le' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms _root_.VacuumTransport.eLpNorm_bandOp_le
-/--
-info: 'VacuumTransport.eLpNorm_commOp_le' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms _root_.VacuumTransport.eLpNorm_commOp_le
-/--
-info: 'VacuumTransport.ofReal_mul_le_ofReal' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms _root_.VacuumTransport.ofReal_mul_le_ofReal
-/--
-info: 'VacuumTransport.ConcreteMixedData.exps' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms _root_.VacuumTransport.ConcreteMixedData.exps
-/--
-info: 'VacuumTransport.ConcreteMixedData.consts_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms _root_.VacuumTransport.ConcreteMixedData.consts_nonneg
-/--
-info: 'VacuumTransport.ConcreteMixedData.K_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms _root_.VacuumTransport.ConcreteMixedData.K_nonneg
-/--
-info: 'VacuumTransport.ConcreteMixedData.K_ge' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms _root_.VacuumTransport.ConcreteMixedData.K_ge
-/--
-info: 'VacuumTransport.M19_concrete_tendsto_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms _root_.VacuumTransport.M19_concrete_tendsto_zero
-/--
-info: 'VacuumTransport.exists_riesz_mikhlin' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms _root_.VacuumTransport.exists_riesz_mikhlin
-/--
-info: 'VacuumTransport.tendsto_eLpNorm_vanW' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms _root_.VacuumTransport.tendsto_eLpNorm_vanW
-/--
-info: 'VacuumTransport.hasCompactSupport_capW' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms _root_.VacuumTransport.hasCompactSupport_capW
-/--
-info: 'VacuumTransport.exists_lipschitz_capW' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms _root_.VacuumTransport.exists_lipschitz_capW
-/--
-info: 'VacuumTransport.le_K₀W' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms _root_.VacuumTransport.le_K₀W
-/--
-info: 'VacuumTransport.exists_concreteMixed_witness' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms _root_.VacuumTransport.exists_concreteMixed_witness
 /-! ### `VacuumTransport/HarmonicAnalysis/FullBonyM7.lean` -/
 
 /--
@@ -3247,105 +3132,6 @@ info: 'VacuumTransport.eventually_abs_le_of_tendsto_zero' depends on axioms: [pr
 -/
 #guard_msgs in
 #print axioms _root_.VacuumTransport.eventually_abs_le_of_tendsto_zero
-/--
-info: 'VacuumTransport.FlatBandInputs.perturb_I' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms _root_.VacuumTransport.FlatBandInputs.perturb_I
-/--
-info: 'VacuumTransport.FlatBandInputs.ofTendstoZero_I' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms _root_.VacuumTransport.FlatBandInputs.ofTendstoZero_I
-/--
-info: 'VacuumTransport.ShrinkingBallData.p_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms _root_.VacuumTransport.ShrinkingBallData.p_pos
-/--
-info: 'VacuumTransport.ShrinkingBallData.C₁_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms _root_.VacuumTransport.ShrinkingBallData.C₁_nonneg
-/--
-info: 'VacuumTransport.ShrinkingBallData.C₃_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms _root_.VacuumTransport.ShrinkingBallData.C₃_nonneg
-/--
-info: 'VacuumTransport.ShrinkingBallData.good_subset' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms _root_.VacuumTransport.ShrinkingBallData.good_subset
-/--
-info: 'VacuumTransport.ShrinkingBallData.bad_subset' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms _root_.VacuumTransport.ShrinkingBallData.bad_subset
-/--
-info: 'VacuumTransport.ShrinkingBallData.mem_good' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms _root_.VacuumTransport.ShrinkingBallData.mem_good
-/--
-info: 'VacuumTransport.ShrinkingBallData.mem_bad' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms _root_.VacuumTransport.ShrinkingBallData.mem_bad
-/--
-info: 'VacuumTransport.ShrinkingBallData.bad_ball_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms _root_.VacuumTransport.ShrinkingBallData.bad_ball_bound
-/--
-info: 'VacuumTransport.ShrinkingBallData.good_ball_freeze_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms _root_.VacuumTransport.ShrinkingBallData.good_ball_freeze_bound
-/--
-info: 'VacuumTransport.ShrinkingBallData.quant_split' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms _root_.VacuumTransport.ShrinkingBallData.quant_split
-/--
-info: 'VacuumTransport.ShrinkingBallData.GBsum_eq_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms _root_.VacuumTransport.ShrinkingBallData.GBsum_eq_zero
-/--
-info: 'VacuumTransport.ShrinkingBallData.GBsum_abs_le_worst' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms _root_.VacuumTransport.ShrinkingBallData.GBsum_abs_le_worst
-/--
-info: 'VacuumTransport.ShrinkingBallData.GB_of_le' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms _root_.VacuumTransport.ShrinkingBallData.GB_of_le
-/--
-info: 'VacuumTransport.ShrinkingBallData.ball_split_limsup' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms _root_.VacuumTransport.ShrinkingBallData.ball_split_limsup
-/--
-info: 'VacuumTransport.ShrinkingBallData.good_ball_flat_of_extraction' depends on axioms: [propext,
- Classical.choice,
- Quot.sound]
--/
-#guard_msgs in
-#print axioms _root_.VacuumTransport.ShrinkingBallData.good_ball_flat_of_extraction
-/--
-info: 'VacuumTransport.ShrinkingBallData.shrinkingBall_cubic_tendsto_zero' depends on axioms: [propext,
- Classical.choice,
- Quot.sound]
--/
-#guard_msgs in
-#print axioms _root_.VacuumTransport.ShrinkingBallData.shrinkingBall_cubic_tendsto_zero
-/--
-info: 'VacuumTransport.exists_shrinkingBall_witness' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms _root_.VacuumTransport.exists_shrinkingBall_witness
 /-! ### `VacuumTransport/LpAndDiagonalCollar/DiagonalCollar.lean` -/
 
 /--
@@ -3419,16 +3205,6 @@ info: 'VacuumTransport.sum_pairs_snd_le' depends on axioms: [propext, Classical.
 #guard_msgs in
 #print axioms _root_.VacuumTransport.sum_pairs_snd_le
 /--
-info: 'VacuumTransport.DiagonalCollarInputs.diag_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms _root_.VacuumTransport.DiagonalCollarInputs.diag_bound
-/--
-info: 'VacuumTransport.flat_cubic_tendsto_zero_of_collar' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms _root_.VacuumTransport.flat_cubic_tendsto_zero_of_collar
-/--
 info: 'VacuumTransport.exists_euler_witness' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
@@ -3438,16 +3214,6 @@ info: 'VacuumTransport.exists_separated_witness' depends on axioms: [propext, Cl
 -/
 #guard_msgs in
 #print axioms _root_.VacuumTransport.exists_separated_witness
-/--
-info: 'VacuumTransport.exists_DiagonalCollarInputs_witness' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms _root_.VacuumTransport.exists_DiagonalCollarInputs_witness
-/--
-info: 'VacuumTransport.exists_flat_collar_witness' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms _root_.VacuumTransport.exists_flat_collar_witness
 /-! ### `VacuumTransport/LpAndDiagonalCollar/FourierPDE.lean` -/
 
 /--
@@ -3673,11 +3439,6 @@ info: 'VacuumTransport.toReal_mul3_le' depends on axioms: [propext, Classical.ch
 #guard_msgs in
 #print axioms _root_.VacuumTransport.toReal_mul3_le
 /--
-info: 'VacuumTransport.M19_tendsto_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms _root_.VacuumTransport.M19_tendsto_zero
-/--
 info: 'VacuumTransport.eLpNorm_const_dirac' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
@@ -3707,11 +3468,6 @@ info: 'VacuumTransport.exists_skew_freezing_witness' depends on axioms: [propext
 -/
 #guard_msgs in
 #print axioms _root_.VacuumTransport.exists_skew_freezing_witness
-/--
-info: 'VacuumTransport.exists_MixedTestInputs_witness' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms _root_.VacuumTransport.exists_MixedTestInputs_witness
 /-! ### `VacuumTransport/Microlocal/Commutator.lean` -/
 
 /--
@@ -6250,27 +6006,12 @@ info: 'VacuumTransport.Microlocal.planeWave_stress' depends on axioms: [propext,
 #guard_msgs in
 #print axioms _root_.VacuumTransport.Microlocal.planeWave_stress
 /--
-info: 'VacuumTransport.Microlocal.planeWave_einstein_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms _root_.VacuumTransport.Microlocal.planeWave_einstein_nonneg
-/--
 info: 'VacuumTransport.Microlocal.planeWave_transport_of_null_invariant' depends on axioms: [propext,
  Classical.choice,
  Quot.sound]
 -/
 #guard_msgs in
 #print axioms _root_.VacuumTransport.Microlocal.planeWave_transport_of_null_invariant
-/--
-info: 'VacuumTransport.Microlocal.bracketForm_zero4' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms _root_.VacuumTransport.Microlocal.bracketForm_zero4
-/--
-info: 'VacuumTransport.Microlocal.planeWaveTransport_vacuum' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms _root_.VacuumTransport.Microlocal.planeWaveTransport_vacuum
 /--
 info: 'VacuumTransport.Microlocal.pwBumpFun_contDiff' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
@@ -6512,62 +6253,6 @@ info: 'VacuumTransport.Microlocal.sum_single_smul_eq' depends on axioms: [propex
 -/
 #guard_msgs in
 #print axioms _root_.VacuumTransport.Microlocal.sum_single_smul_eq
-/--
-info: 'VacuumTransport.Microlocal.HarmonicPDEHypothesis.continuous_inv' depends on axioms: [propext,
- Classical.choice,
- Quot.sound]
--/
-#guard_msgs in
-#print axioms _root_.VacuumTransport.Microlocal.HarmonicPDEHypothesis.continuous_inv
-/--
-info: 'VacuumTransport.Microlocal.HarmonicPDEHypothesis.continuous_ginvE' depends on axioms: [propext,
- Classical.choice,
- Quot.sound]
--/
-#guard_msgs in
-#print axioms _root_.VacuumTransport.Microlocal.HarmonicPDEHypothesis.continuous_ginvE
-/--
-info: 'VacuumTransport.Microlocal.HarmonicPDEHypothesis.exists_defect' depends on axioms: [propext,
- Classical.choice,
- Quot.sound]
--/
-#guard_msgs in
-#print axioms _root_.VacuumTransport.Microlocal.HarmonicPDEHypothesis.exists_defect
-/--
-info: 'VacuumTransport.Microlocal.HarmonicPDEHypothesis.strictMono_φ' depends on axioms: [propext,
- Classical.choice,
- Quot.sound]
--/
-#guard_msgs in
-#print axioms _root_.VacuumTransport.Microlocal.HarmonicPDEHypothesis.strictMono_φ
-/--
-info: 'VacuumTransport.Microlocal.HarmonicPDEHypothesis.isDefectMeasure_ν' depends on axioms: [propext,
- Classical.choice,
- Quot.sound]
--/
-#guard_msgs in
-#print axioms _root_.VacuumTransport.Microlocal.HarmonicPDEHypothesis.isDefectMeasure_ν
-/--
-info: 'VacuumTransport.Microlocal.HarmonicPDEHypothesis.null_support' depends on axioms: [propext,
- Classical.choice,
- Quot.sound]
--/
-#guard_msgs in
-#print axioms _root_.VacuumTransport.Microlocal.HarmonicPDEHypothesis.null_support
-/--
-info: 'VacuumTransport.Microlocal.HarmonicPDEHypothesis.transport_equation' depends on axioms: [propext,
- Classical.choice,
- Quot.sound]
--/
-#guard_msgs in
-#print axioms _root_.VacuumTransport.Microlocal.HarmonicPDEHypothesis.transport_equation
-/--
-info: 'VacuumTransport.Microlocal.HarmonicPDEHypothesis.stress_form' depends on axioms: [propext,
- Classical.choice,
- Quot.sound]
--/
-#guard_msgs in
-#print axioms _root_.VacuumTransport.Microlocal.HarmonicPDEHypothesis.stress_form
 /-! ### `VacuumTransport/Microlocal/TwoVariationsM8.lean` -/
 
 /--
@@ -6585,55 +6270,6 @@ info: 'VacuumTransport.Microlocal.two_inner_comm' depends on axioms: [propext, C
 -/
 #guard_msgs in
 #print axioms _root_.VacuumTransport.Microlocal.two_inner_comm
-/--
-info: 'VacuumTransport.Microlocal.M8Expansion.cPair_lim' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms _root_.VacuumTransport.Microlocal.M8Expansion.cPair_lim
-/--
-info: 'VacuumTransport.Microlocal.M8Expansion.m8' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms _root_.VacuumTransport.Microlocal.M8Expansion.m8
-/--
-info: 'VacuumTransport.Microlocal.GaugeFreeVacuumTransport.transport_limit' depends on axioms: [propext,
- Classical.choice,
- Quot.sound]
--/
-#guard_msgs in
-#print axioms _root_.VacuumTransport.Microlocal.GaugeFreeVacuumTransport.transport_limit
-/--
-info: 'VacuumTransport.Microlocal.GaugeFreeVacuumTransport.vacuum_transport' depends on axioms: [propext,
- Classical.choice,
- Quot.sound]
--/
-#guard_msgs in
-#print axioms _root_.VacuumTransport.Microlocal.GaugeFreeVacuumTransport.vacuum_transport
-/--
-info: 'VacuumTransport.Microlocal.dS_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms _root_.VacuumTransport.Microlocal.dS_zero
-/--
-info: 'VacuumTransport.Microlocal.toLp_schwartz_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms _root_.VacuumTransport.Microlocal.toLp_schwartz_zero
-/--
-info: 'VacuumTransport.Microlocal.commut_zero_op' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms _root_.VacuumTransport.Microlocal.commut_zero_op
-/--
-info: 'VacuumTransport.Microlocal.bracketForm_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms _root_.VacuumTransport.Microlocal.bracketForm_zero
-/--
-info: 'VacuumTransport.Microlocal.witness_transport' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms _root_.VacuumTransport.Microlocal.witness_transport
 /-! ### `VacuumTransport/MultiscaleLimits.lean` -/
 
 /--
@@ -6671,21 +6307,6 @@ info: 'VacuumTransport.exists_small_rpow' depends on axioms: [propext, Classical
 -/
 #guard_msgs in
 #print axioms _root_.VacuumTransport.exists_small_rpow
-/--
-info: 'VacuumTransport.flat_cubic_tendsto_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms _root_.VacuumTransport.flat_cubic_tendsto_zero
-/--
-info: 'VacuumTransport.good_ball_small' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms _root_.VacuumTransport.good_ball_small
-/--
-info: 'VacuumTransport.cubic_tendsto_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms _root_.VacuumTransport.cubic_tendsto_zero
 /-! ### `VacuumTransport/ProjectedRicci.lean` -/
 
 /--
