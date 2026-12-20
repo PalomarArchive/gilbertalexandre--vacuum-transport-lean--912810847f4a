@@ -5,8 +5,8 @@ public import Mathlib
 /-!
 # Supporting multiscale `ε`–`δ` limit-order bookkeeping
 
-Supporting library module (retained in `VacuumTransport` and `VacuumTransport.AxiomAudit`, but
-omitted from the advertised `Challenge.lean` / `comparator.json` selection) formalizing only the
+Supporting library module (included in `VacuumTransport` and `VacuumTransport.AxiomAudit`)
+formalizing only the
 order of limits and exponent arithmetic of the paper. The fields of the two hypothesis structures
 below encode, as inequalities on abstract real sequences, the quantitative outputs of the paper's
 analytic propositions (Prop. comparable, Prop. BA1, the off-diagonal vanishing of Lemma offdiag

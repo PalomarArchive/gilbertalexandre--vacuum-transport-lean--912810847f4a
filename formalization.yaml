@@ -4,32 +4,60 @@ version: "v0.4"
 project:
   name: "VacuumTransport"
   description: >-
-    Lean 4 / Mathlib formalization of the finite-dimensional symbol and covariance-ideal algebra
-    (together with accompanying algebraic counterexample witnesses and supporting limit-order
-    bookkeeping) from the paper "Vacuum transport without a prescribed wavelength"
+    Lean 4 (v4.36.0) / Mathlib (v4.36.0) companion to the preprint "Vacuum
+    transport without a prescribed wavelength"
     (https://doi.org/10.5281/zenodo.25190471; Hexagon 2612.03419,
-    https://hexagonmath.org/abs/2612.03419). The paper shows that if smooth vacuum Lorentzian
-    metrics in dimension m ≥ 4 converge locally uniformly to a smooth Lorentzian metric with first
-    derivatives locally bounded in L^p for some p > 3, then, along a subsequence, the physical
-    transverse trace of the quadratic microlocal defect is an even nonnegative measure on null
-    covectors whose second moment is the Einstein tensor of the limit and which is invariant under
-    the null geodesic flow. For the Minkowski metric diag(-1, 1, ..., 1), the 16 advertised
-    theorems in Challenge.lean / comparator.json prove unconditionally: the ΓΓ polarization of the
-    Einstein action Hessian symbol (Lemma 2) and its identification with the trace-reversed
-    linearized Ricci symbol; the gauge kernel off the light cone; on the cone, the transverse
-    trace-free part (M4), the ξ-derivative case of (M5), positivity of the transverse screen norm
-    and a six-dimensional symmetric kernel at one null covector in m = 4; the projected Ricci
-    identity, no-division filter transfer, collinearity of null triangles and antipodal
-    second-order cancellation of Proposition 22; the infinitesimal Lorentz bilinear factorization
-    (Lemma 30(2)); pointwise membership of the reduced off-diagonal form in the covariance ideal
-    J₁ + J₂ + J₃ + J₄ on the three regions of Lemma 31; and the three Section 6.4 algebraic
-    counterexample witnesses (necessity of J₄ and normalized-versus-unnormalized symbol scaling
-    under two-scale shifts, failure of fixed-gap kernel transfer, and fourth-order harmonic
-    nonvanishing outside the quadratic radial ideal). A supporting library module
-    (VacuumTransport.MultiscaleLimits, omitted from comparator.json) takes abstract sequence
-    bounds encoding the paper's analytic propositions as hypotheses and checks the four-parameter
-    order of limits. The harmonic analysis, Gérard's defect-measure theorem, the passage from the
-    cubic to the transport identity and the assembled PDE argument are not formalized.
+    https://hexagonmath.org/abs/2612.03419). The preprint proposes a proof that
+    in a smooth chart of dimension m ≥ 4, if smooth vacuum Lorentzian metrics
+    g_i converge locally uniformly to a smooth Lorentzian metric g with first
+    derivatives bounded in L^p on compacts for some p > 3 (with no gauge choice
+    or frequency-ratio restriction), then along a subsequence the physical
+    transverse trace of the quadratic microlocal defect is an even nonnegative
+    measure μ on null covectors satisfying ∫ G^{ab}(g) v_{ab} dV_g = ∫ ξ^a ξ^b
+    v_{ab} dμ and ∫ {q_g, a} dμ = 0. Theorem 1 itself is not formalized end to
+    end; the six flagship theorems in Challenge.lean (imports only Mathlib, 668
+    lines; 2,950 #guard_msgs-audited library theorems across AxiomAudit1/2/3.lean
+    under propext, Classical.choice and Quot.sound) formalize its algebraic,
+    harmonic-analytic, and microlocal components: (1) general-Lorentzian
+    (det L ≠ 0, m ≠ 2) Hessian symbol calculus (M5) in both ξ- and
+    metric-derivative halves, projected Ricci at both symbol and Minkowski
+    operator levels, torus Ward identity, (M21) subprincipal expansion (using
+    Mathlib's sup norm on Fin m → ℝ), smooth off-diagonal covariance ideal
+    (Lemma 31) with explicit geometric coverage off the null diagonal Δ₀, and a
+    Minkowski transverse-traceless witness; (2) classical harmonic-analysis
+    foundations on ℝ^m (Riesz-Thorin complex interpolation with explicit
+    a.e.-strong measurability of values, Hörmander-kernel Calderón-Zygmund L^p
+    theorem, Mikhlin multiplier theorem from symbol estimates k ≤ m + 2,
+    two-sided Littlewood-Paley equivalence, translated Lemma sq with a-dependent
+    finite constant, and converse Lemma sq); (3) Lemma 18 for homogeneous
+    degree-zero angular caps with the δ^k vanishing gain, Proposition 19 (M13)
+    on an explicit δ-cap partition of the unit sphere (with finite L³ norm
+    conjuncts), the single-box anisotropic trilinear bound (the per-box input of
+    Lemma 20), and Theorem 32 quadratic diagonal collar vanishing; (4) radial
+    majorant convolution (Lemma maj(1)), Hajłasz pointwise Sobolev difference,
+    vector-valued square-function convolution (Lemma vec for countable families
+    at s = 2q > 2 and uniformly for finite families at every 1 < s < ∞), and the
+    full Bony paraproduct commutator estimate (M7) for all Schwartz pairs, real
+    C_c^∞ pairs, and localized pairs with ‖χ‖_∞², plus a nonlinear odd witness
+    ξ₀³/|ξ|² with positive commutator norm in every L^p; (5) Gérard's matrix
+    microlocal defect-measure theorem on L²(ℝ^m) with antipodal conjugation
+    symmetry for real sequences, gauge-free (M5) traces under the symmetrized
+    defect-symbol kernel symCoefMat(P_b(ξ)) D = 0 (with Minkowski pure-gauge
+    regression showing the ordered-unit condition fails on e₁ ⊙ e₂ while the
+    symmetrized condition admits it), and an explicit localized oscillatory 4D
+    plane-wave sequence on Minkowski space (for every Schwartz envelope χ, with
+    no field equation asserted) with closed-form defect limit (nonzero for
+    nonzero χ on suitable tests); and (6) the coordinate Einstein-Hilbert
+    Palatini identity, Lemma 2 polarization, non-constant-background
+    first-variation expansion with remainder bound uniform in the test direction
+    V, rank-one cubic vertex identification, and the symmetrized coordinate
+    vacuum Euler-Lagrange identity EL_{cd} + EL_{dc} = -√|det g| (G^{cd} +
+    G^{dc}). Supporting library modules outside comparator.json also cover
+    evenness of μ_phys for real sequences, the coordinate (M6) divergence form,
+    GaugeFreeTransportExact with computed bracket {q_g, a}, measurable
+    Riesz-Thorin, repaired (M12)/(M19)/collar and shrinking-ball interfaces,
+    cotangent invariance, Section 6.4 controls, and order-of-limits bookkeeping
+    under documented analytic hypothesis records.
   authors:
     - "Gilbert Alexandre"
   license: "Apache-2.0"
@@ -46,54 +74,111 @@ sources:
       - "Gilbert Alexandre"
     id: "https://doi.org/10.5281/zenodo.25190471"
     type: "paper"
-    location: "Sections 2, 4.5, 5.3, and 6 (Lemma 2, eqs. (M3)–(M5), Proposition 22 algebra, Lemma 30(2), Lemma 31 covariance ideal, and Section 6.4 algebraic counterexamples; plus supporting Section 3 limit-order bookkeeping in VacuumTransport.MultiscaleLimits)"
+    location: "Sections 2-6 (gravitational Hessian symbol and (M5), projected Ricci, Lemma 31, Lemma 18, Proposition 19 (M13), single-box Lemma 20, Theorem 32 symbol, translated/converse Lemma sq, Lemma vec, full Bony (M7) proof for unsmoothed symbols, gauge-free traces, plane-wave defect limit, Palatini identity, uniform first-variation expansion, cubic vertex, and symmetrized coordinate Euler-Lagrange)"
     relationship: "formalizes"
     note: >-
-      Preprint archived at Zenodo (https://doi.org/10.5281/zenodo.25190471) and Hexagon
-      2612.03419 (https://hexagonmath.org/abs/2612.03419). The 16 advertised statements in
-      Challenge.lean / comparator.json cover the pointwise, finite-dimensional symbol and ideal
-      algebra of the paper for the Minkowski metric together with the explicit algebraic
-      counterexample witnesses of Section 6.4; the supporting library module
-      VacuumTransport.MultiscaleLimits (excluded from comparator.json) records exponent arithmetic
-      and the abstract order-of-limits bookkeeping from assumed sequence inequalities. The analytic
-      argument (Mikhlin multipliers, maximal and square-function inequalities, paraproduct and
-      band-varying commutator estimates, cap interpolation, Gérard's defect-measure theorem, the
-      passage from the cubic to (M2) and the final transport identity) is not formalized. The torus
-      Ward identity, the metric-derivative case of (M5), Lemma 30(1), the expansion (M21) and
-      non-diagonal constant metrics are checked by the paper's Python verifiers rather than in
-      Lean. The paper author also maintains this formalization.
+      Preprint archived at Zenodo (https://doi.org/10.5281/zenodo.25190471) and
+      Hexagon 2612.03419 (https://hexagonmath.org/abs/2612.03419). Theorem 1 of
+      the preprint is not formalized end to end; the six flagship theorems in
+      Challenge.lean formalize the gravitational symbol, Palatini/Euler-Lagrange,
+      angular-cap, commutator, and gauge-free microlocal components of the
+      preprint alongside the classical analytical results credited separately
+      below. Supporting library modules outside comparator.json formalize
+      conditional reductions from documented hypothesis records. The paper
+      author also maintains this formalization.
     license: "CC-BY-4.0"
     author_endorsement: "participated"
+  - title: "On the existence of certain singular integrals"
+    authors:
+      - "Alberto P. Calderón"
+      - "Antoni Zygmund"
+    id: "https://doi.org/10.1007/BF02392130"
+    type: "paper"
+    location: "Calderón-Zygmund L^p singular-integral bound (Acta Math. 88, 1952)"
+    relationship: "formalizes"
+    note: >-
+      Classical singular-integral L^p theorem formalized in Theorem 2 alongside
+      Riesz-Thorin complex interpolation (Thorin 1939), Mikhlin's multiplier
+      theorem (1956), and Littlewood-Paley theory.
+  - title: "Au delà des opérateurs pseudo-différentiels"
+    authors:
+      - "Ronald R. Coifman"
+      - "Yves Meyer"
+    id: "https://www.numdam.org/item/AST_1978__57__1_0/"
+    type: "book"
+    location: "Astérisque 57 (1978), commutator estimates (and Hajłasz 1996 for pointwise Sobolev differences)"
+    relationship: "formalizes"
+    note: >-
+      Classical Coifman-Meyer / Bony paraproduct commutator framework formalized
+      for unsmoothed degree-one homogeneous symbols in Theorem 4 alongside
+      Hajłasz's pointwise Sobolev difference inequality.
+  - title: "Microlocal defect measures"
+    authors:
+      - "Patrick Gérard"
+    id: "https://doi.org/10.1080/03605309108820822"
+    type: "paper"
+    location: "Comm. Partial Differential Equations 16 (1991), 1761-1794"
+    relationship: "formalizes"
+    note: >-
+      Classical L^2 matrix-valued microlocal defect-measure existence theorem
+      with antipodal conjugation symmetry formalized in Theorem 5(i).
 
-related_formalizations: []
+related_formalizations:
+  - id: "https://github.com/fpvandoorn/carleson"
+    relationship: "related"
+    note: >-
+      The Lean Carleson project (van Doorn et al.) and derived Mathlib modules
+      formalize Hardy-Littlewood maximal functions, Calderón-Zygmund
+      decompositions, and Marcinkiewicz/real interpolation in a general metric
+      measure space setting. VacuumTransport independently implements maximal,
+      Marcinkiewicz, and Calderón-Zygmund foundations on ℝ^m and extends them to
+      Riesz-Thorin complex interpolation, Hörmander-kernel Calderón-Zygmund L^p
+      bounds, Mikhlin's multiplier theorem, two-sided/translated/converse
+      Littlewood-Paley square functions, homogeneous angular cap multipliers
+      (Lemma 18 and Proposition 19 (M13)), vector-valued convolutions, and the
+      full Bony paraproduct commutator (M7).
 
 status:
   scope: >-
-    Proved in Lean without sorry, for the Minkowski metric b = diag(-1, 1, ..., 1) on ℝ^m
-    (with m ≠ 2 where trace reversal is inverted): the ΓΓ polarization of Lemma 2 (for symmetric U,
-    with Frobenius representation frob W (Pop ξ U) = Pform ξ U W for symmetric W) and the relation
-    P_b(ξ) = -raise(trace-reversed linearized Ricci symbol); the gauge kernel off the cone (m ≠ 2,
-    q_b(ξ) ≠ 0); on the cone, the transverse trace-free properties of U° (M4) and the ξ-derivative
-    case of (M5) for m ≠ 2, nonzero null ξ, and symmetric U, W ∈ ker P_b(ξ), positivity of the
-    transverse screen norm for ξ 0 ≠ 0 and symmetric U, and symmetric kernel dimension 6 at
-    ξ = (1, 1, 0, 0) in m = 4; the projected Ricci identity (ξ ≠ 0, with Frobenius orthogonality on
-    symmetric U) and its no-division filter transfer (m ≠ 2, ξ ≠ 0); collinearity of null triangles
-    and antipodal second-order cancellation; the explicit bilinear infinitesimal Lorentz
-    factorization for symmetric U, W (Lemma 30(2)); pointwise membership of -½ σ v·∂_ξP_b(n) in
-    J₁ + J₂ + J₃ + J₄ on the three regions of Lemma 31 for m ≠ 2 as trilinear forms on symmetric
-    tensors; and the finite-dimensional counterexample witnesses of Section 6.4 (Control 1
-    witnessing necessity of J₄ on b⁻¹(e,n) ≠ 0 and divergence of N_k⁻¹-scaled versus
-    |ξ_k|⁻²-normalized symbol residuals; Control 2 witnessing failure of ker P_b(b₀ + a) →
-    ker P_b(b₀) for t ≠ 0; Control 3 witnessing nonvanishing of H₄(∂_z)δ₀ on (z₁² - z₂²)² despite
-    annihilating the ideal (z₁² + z₂²)). Supporting library module VacuumTransport.MultiscaleLimits
-    (audited in AxiomAudit.lean, omitted from Challenge.lean and comparator.json) derives exponent
-    identities and the abstract limit order (i → ∞, then K → ∞, δ ↓ 0, Υ → ∞) from assumed
-    sequence bounds. Checked by the paper's Python verifiers instead of Lean: the torus Ward
-    identity, the metric-derivative case of (M5), Lemma 30(1), the expansion (M21) and non-diagonal
-    constant metrics. Not formalized or machine-checked: the harmonic analysis (Mikhlin
-    multipliers, maximal and square-function bounds, commutator estimates, cap interpolation),
-    Gérard's defect-measure theorem, the passage from the cubic to (M2) and the final transport
-    identity.
+    Proved unconditionally in Lean without sorry across 2,950 audited library
+    theorems (AxiomAudit1/2/3.lean) and 6 flagship Challenge theorems verified
+    by 6-kernel lake comparator: (1) general-Lorentzian (det L ≠ 0, m ≠ 2)
+    symbol calculus (dP, dB certified by HasDerivAt, both halves of (M5),
+    T-independent nonnegative screen norm, symbol-level and Minkowski
+    operator-level projected Ricci, torus Ward identity, (M21) subprincipal
+    expansion in Mathlib's sup norm, smooth off-diagonal covariance ideal
+    Lemma 31 with geometric coverage off Δ₀, and Minkowski E_TT witness with
+    ⟨E_TT°, E_TT°⟩_η = 2); (2) Riesz-Thorin interpolation (with explicit
+    a.e.-strong measurability of values), Calderón-Zygmund L^p theorem, Mikhlin
+    multiplier theorem from symbol estimates (k ≤ m + 2), two-sided
+    Littlewood-Paley equivalence, translated Lemma sq (finite constant depending
+    on a), and converse Lemma sq; (3) Lemma 18 for homogeneous degree-zero
+    angular caps with δ^k vanishing gain, Proposition 19 (M13) on an explicit
+    δ-cap partition of the unit sphere (with finite L³ norm conjuncts), the
+    single-box anisotropic trilinear bound (per-box input of Lemma 20), and
+    Theorem 32 quadratic diagonal vanishing; (4) radial majorant convolution
+    (Lemma maj(1)), Hajłasz pointwise Sobolev difference, Lemma vec (countable
+    families for s = 2q > 2 and finite families uniformly for every 1 < s < ∞),
+    and full Bony paraproduct commutator (M7) for all Schwartz pairs, real
+    C_c^∞ pairs, and localized pairs with ‖χ‖_∞², plus the nonlinear odd witness
+    ξ₀³/|ξ|² with positive commutator norm in every L^p; (5) Gérard's matrix
+    microlocal defect-measure theorem on L²(ℝ^m) with antipodal conjugation
+    symmetry for real sequences, symmetrized gauge-free (M5) traces under
+    symCoefMat(P_b(ξ)) D = 0 with a Minkowski pure-gauge regression check on
+    e₁ ⊙ e₂, and an explicit localized oscillatory 4D plane-wave sequence on
+    Minkowski space (for every Schwartz envelope χ, with no field equation
+    asserted) with closed-form defect limit (nonzero for nonzero χ on suitable
+    tests); (6) coordinate Einstein-Hilbert Palatini identity, Lemma 2
+    polarization, non-constant-background first-variation expansion with
+    remainder bound uniform in V, rank-one cubic vertex identification, and
+    symmetrized coordinate vacuum Euler-Lagrange identity EL_{cd} + EL_{dc} =
+    -√|det g| (G^{cd} + G^{dc}). Not assembled end to end as a single
+    unconditional PDE theorem (Theorem 1 is not formalized end to end): passage
+    from the coordinate first variation and (M6) to the L² defect limits and
+    principal-symbol limit comm_limit, countable Lemma vec for 1 < s ≤ 2,
+    dyadic Lemma 17 and summed Lemma 20 / (M20) / (M19), shrinking-ball and
+    collar geometric inputs, and the full flat cubic lemma (M10) inside
+    Theorem 1.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: ["propext", "Classical.choice", "Quot.sound"]
@@ -103,64 +188,48 @@ automation:
     - method: "agent"
       models: ["GPT-6.3 Astra", "Gemini 4 Carbon", "Claude Opus 5.5"]
       framework: "Claude Code / Codex / Antigravity"
-      tool_setup: "Multi-agent Lean 4 formalization with build-time #guard_msgs in #print axioms, local lake comparator --paranoid replay (leanchecker-paranoid, lean4lean, nanoda, con-leche, con-ron), and CI bwrap replay (scripts/verify-comparator.sh with bundled nanoda_bin and con-ron)"
+      tool_setup: "Multi-agent Lean 4 formalization with sharded build-time #guard_msgs in #print axioms (2,950 declarations across 3 shards) and 6-kernel lake comparator --paranoid replay (Lean, leanchecker-paranoid, lean4lean, con-leche, nanoda, con-ron)"
       cost:
-        wall_time: "2 days"
+        wall_time: "5 days"
         spend_usd: "subscription-based"
         hardware: "Apple Silicon workstation + cloud API"
-      prompting_notes: "Originated from the author's as-yet unpublished philosophical work in the foundations of physics; models formulated the theorems, proofs, and Lean 4 formalization under adversarial statement-fidelity audits."
+      prompting_notes: "Formalized iteratively from the manuscript under adversarial blind-review and statement-fidelity audits."
   spend_usd: "subscription-based"
   notes: >-
-    The paper grew out of the author's unpublished philosophical work on the foundations of
-    physics, which the author provided to GPT-6.3 Astra, Gemini 4 Carbon and Claude Opus 5.5.
-    The models formulated the gauge-free multiscale transport theorem, developed the
-    harmonic-analysis proof, and produced the Python verification scripts and this Lean 4
-    package. Every audited theorem (87 in total across the five library modules) is guarded by
-    #guard_msgs in #print axioms at build time; the 16 advertised statements in Challenge.lean
-    were replayed locally on macOS arm64 through lake comparator --config comparator.json
-    --paranoid --inadvisably-no-sandbox (Lean kernel, leanchecker-paranoid, lean4lean, nanoda,
-    con-leche, con-ron) and are checked in repository CI via scripts/verify-comparator.sh (a local
-    bwrap approximation running bundled nanoda_bin and con-ron), distinct from Palomar's protected
-    verification pipeline.
+    Every audited library declaration (2,950 across AxiomAudit1/2/3.lean) is
+    guarded by #guard_msgs in #print axioms at build time; the 6 flagship
+    Challenge statements were replayed locally through 6-kernel lake comparator
+    --paranoid.
 
 fidelity:
   divergences: >-
-    (1) Metric and pairings: all algebra is for the flat Minkowski metric diag(-1, 1, ..., 1) with
-    j_b = 1, whereas the paper works with general frozen Lorentzian metrics b (non-diagonal
-    constant metrics are covered only by the Python verifiers); metric contractions (bdot, qb,
-    contr, trb, ipb) use b⁻¹ = diag η, while the operator pairing frob and normal-equation gauge
-    recovery (edot, nsq, emv, Gproj, Rproj) use the Euclidean/Frobenius inner product.
-    (2) Dimension: the general algebraic theorems take [NeZero m] (m ≥ 1) with m ≠ 2 where trace
-    reversal is inverted, whereas the paper assumes m ≥ 4. At the degenerate specialization m = 1,
-    q_b(x) = -(x 0)² admits no nonzero null covectors (so null_kernel_derivative is vacuously
-    true at m = 1 and non-vacuously inhabited for all m ≥ 3, null_triangle_collinear holds via 0,
-    and antipodal_second_order holds for all m ≥ 1 with nonlinear instances for m ≥ 2). The
-    six-dimensional null kernel is proved for m = 4 at the single null covector ξ4 = (1, 1, 0, 0).
-    (3) Symbols: P_b(ξ) is the frozen symbol obtained by substituting ∂g ↦ ξ ⊗ U into the ΓΓ
-    density (Lemma 2), with Frobenius representation frob W (Pop ξ U) = Pform ξ U W requiring
-    symmetric W; (M5) is proved only in its ξ-derivative case, and U° uses the timelike direction
-    T = ∂_0 (killing the time row when ξ 0 ≠ 0, and also the time column when U is symmetric).
-    (4) Gauge projection: for ξ ≠ 0, G_ξ and R_ξ = 1 - G_ξ are defined on all m × m matrices by
-    the paper's normal-equation recovery formula; Frobenius orthogonality R_ξ U ⊥_F {ξ ⊙ w} holds
-    on the symmetric matrix subspace. (5) The antipodal O(‖ξ ∓ l‖²) bounds use Mathlib's sup norm
-    on Fin m → ℝ, equivalent to the Euclidean norm, and assume a₁ is C² at l. (6) Lemma 30(2) and
-    Lemma 31: lorentz_identity proves the explicit bilinear factorization through Pop n W and
-    Pop n U for symmetric U, W (which induces trilinear J₂ + J₃ membership upon substituting a
-    linear first-slot variation a = w(U₁)); psi_mem_covariance_ideal proves pointwise membership
-    of the reduced form σ · (-½) v·∂_ξP_b(n)(U₂, U₃), v = U₁(n♯, ·) (after the paper's dilation
-    reduction modulo J₂ + J₃, not in Lean) in J₁ + J₂ + J₃ + J₄ for m ≠ 2 as trilinear forms on
-    symmetric tensors; annihilation of J₁, ..., J₄ by the defect pairing (Propositions 25, 28 and
-    29) is not formalized (offdiag_vanishes takes it as hypotheses). (7) Section 6.4 controls:
-    proved as explicit finite-dimensional algebraic, asymptotic and polynomial counterexample
-    witnesses accompanying the covariance-ideal and kernel/symbol theorems; their broader
-    interpretation as analytic obstructions in the PDE proof remains informal prose.
-    (8) Supporting module VacuumTransport.MultiscaleLimits (excluded from Challenge.lean and
-    comparator.json) encodes the analytic conclusions as abstract sequence hypotheses using ε–N
-    LimsupLE, a one-sided limsup bound on |Cubic_i| - |GB D ρ i|, and subsequence domination on
-    good balls without formalizing geometric balls, frozen-metric convergence, or monotonicity of
-    ρ_k. (9) In Challenge.lean the covariance ideal is phrased with Mathlib curried trilinear
-    linear maps (Spec.InCovarianceIdeal), bridged in Solution.lean to the library's IsTrilinear
-    predicate via Bridge.triLin.
+    (1) General constant Lorentzian metrics are parameterized by frames L with
+    det L ≠ 0 as b = Lᵀ η L (covering every Lorentzian signature by Sylvester's
+    law of inertia), with m ≠ 2 where trace reversal is inverted (whereas the
+    paper states m ≥ 4); the operator-level projected Ricci bound in item 1(iii)
+    is Minkowski-only, and (M21) in item 1(v) uses Mathlib's sup norm on
+    Fin m → ℝ (equivalent to Euclidean norm, changing only C). (2) Mikhlin's
+    theorem assumes k ≤ m + 2 derivatives rather than ⌊m/2⌋ + 1; the constants
+    of (M7), vec, sq and Lemma 18 are existential and finite rather than
+    explicit (and in translated sq the constant K depends on the shift a,
+    growing like (1 + |a|)^{s(m+1)} in the library's L^s-power integral bound).
+    (3) Lemma vec in item 4(iii) covers countable families for s = 2q > 2 and
+    finite families uniformly for all 1 < s < ∞ (the countable case for s ≤ 2
+    is not formalized). (4) Item 3(iii) states the single-box anisotropic
+    trilinear bound (the per-box input of Lemma 20), not the sum over dyadic
+    boxes. (5) The 4D plane-wave witness in item 5(iv) applies to every
+    Schwartz envelope χ (compactly supported only when χ is) and asserts no
+    linearized or exact vacuum field equation; the closed-form defect limit is
+    nonzero for nonzero χ on suitable tests (such as P = Q = (2, 2), α = β = 0,
+    σ = 1, ψ ≥ 0 with ψ|χ|² ≢ 0), and for a nonzero bump envelope χ its defect
+    stress functional on Minkowski space differs from ∫ G^{ab}(η) v_{ab} dV = 0.
+    (6) Item 6(vi) states the symmetrized coordinate Euler-Lagrange identity
+    EL_{cd} + EL_{dc} = -√|det g| (G^{cd} + G^{dc}) because coordEL varies g
+    along the non-symmetric unit E_{cd}, for which the ordered identity fails
+    off the diagonal; dP, dB and dC are certified as genuine derivatives by
+    HasDerivAt clauses in items 1 and 6. (7) Library modules outside
+    Challenge.lean formalize conditional reductions toward Theorem 1 whose
+    remaining analytic hypotheses are itemized in README.md.
 
 review:
   status: "agent-reviewed"
@@ -169,97 +238,42 @@ review:
     - "Gemini 4 Carbon (fresh-context Antigravity audit)"
     - "Claude Opus 5.5 (fresh-context Claude Code audit)"
   notes: >-
-    Audited in fresh-context adversarial agent sessions (separate from the proof-authoring
-    sessions, using the same three model families listed under automation.methods) against the
-    manuscript equations and statement-fidelity counterexamples; no independent human specialist
-    review has taken place. Replayed locally on macOS arm64 with lake comparator --config
-    comparator.json --paranoid --inadvisably-no-sandbox (Lean 4.36.0 kernel, leanchecker-paranoid,
-    lean4lean, nanoda, con-leche, con-ron); repository CI runs scripts/verify-comparator.sh (a
-    local Linux bwrap approximation registering bundled nanoda_bin and con-ron), distinct from
-    Palomar's protected verification pipeline.
+    Audited in fresh-context adversarial agent sessions against the manuscript
+    and Palomar Policy v10; no independent human specialist review has taken
+    place. Replayed locally through 6-kernel lake comparator --paranoid.
 
 alignment:
-  namespace: "VacuumTransport"
+  namespace: "VacuumTransport.Challenge"
   statements:
-    - source: "Lemma 2 and eq. (M3): ΓΓ polarization of the Hessian symbol"
-      lean: "VacuumTransport.Main.gammaGamma_polarization"
-      module: "Challenge / Solution (library: VacuumTransport.ActionHessian)"
+    - source: "Sections 2, 4, 6: general-Lorentzian (M5), symbol & Minkowski operator projected Ricci, torus Ward, (M21), smooth Lemma 31 covariance ideal with Δ₀ coverage, and Minkowski E_TT witness"
+      lean: "VacuumTransport.Challenge.lorentzian_M5_ricci_ward_M21_and_covariance_ideal"
+      module: "Challenge / Solution"
       status: "proved"
-      note: "ggDensity ξ U = Pform ξ U U / 2 for symmetric U, symmetry of Pform on all two-tensors, frob W (Pop ξ U) = Pform ξ U W for symmetric W, and gauge invariance Pop ξ (sym ξ v) = 0; from ggDensity_eq_half_Pform, Pform_symm, frob_Pop and Pop_gauge."
-    - source: "Lemma 2 (equivalent form) and the trace-reversal inversion of Section 2.1"
-      lean: "VacuumTransport.Main.hessian_eq_neg_raise_trRev_ricci"
-      module: "Challenge / Solution (library: VacuumTransport.ActionHessian)"
+      note: "All 7 clauses including HasDerivAt certification of dP and dB, both halves of (M5), T-independent screen norm, symbol-level and Minkowski operator-level projected Ricci, torus Ward identity, (M21) subprincipal expansion (in sup norm), smooth off-diagonal Lemma 31 ideal with exact geometric coverage off Δ₀, and Minkowski E_TT witness with ⟨E_TT°, E_TT°⟩_η = 2."
+    - source: "Section 2.2: Riesz-Thorin, Calderón-Zygmund, Mikhlin multiplier, two-sided Littlewood-Paley, translated Lemma sq, and converse Lemma sq"
+      lean: "VacuumTransport.Challenge.riesz_thorin_calderon_zygmund_mikhlin_littlewood_paley"
+      module: "Challenge / Solution"
       status: "proved"
-      note: "Pop ξ U = -raise (trRev (Ric ξ U)) for all m ≥ 1, inverted linearly as Ric ξ U = -trRevInv (raise (Pop ξ U)) for m ≠ 2; from Pop_eq_neg_raise_trRev_Ric and Ric_eq_neg_trRevInv_raise_Pop."
-    - source: "Lemma 3(2): off the cone, ker P_b(ξ) is the gauge space"
-      lean: "VacuumTransport.Main.kernel_offcone_iff"
-      module: "Challenge / Solution (library: VacuumTransport.ActionHessian)"
+      note: "Proved from scratch on ℝ^m for 1 < p < ∞ with explicit a.e.-strong measurability of Riesz-Thorin values, Mikhlin derivative order k ≤ m + 2, and translated (a-dependent finite K) and converse Lemma sq."
+    - source: "Sections 4.2 and 6: Lemma 18 homogeneous angular cap multipliers, Proposition 19 (M13) on explicit cap partition, single-box Lemma 20 trilinear bound, and Theorem 32 quadratic diagonal vanishing"
+      lean: "VacuumTransport.Challenge.caploc_trilinear_M13_cap_sum_and_diagonal_vanishing"
+      module: "Challenge / Solution"
       status: "proved"
-      note: "For m ≠ 2 and q_b(ξ) ≠ 0, Pop ξ U = 0 ↔ ∃ v, U = sym ξ v; from kernel_offcone and Pop_gauge."
-    - source: "Lemma 3(3), eqs. (M4) and (M5), ξ-derivative case"
-      lean: "VacuumTransport.Main.null_kernel_derivative"
-      module: "Challenge / Solution (library: VacuumTransport.ActionHessian)"
-      status: "proved (ξ-derivative case only)"
-      note: "For m ≠ 2, nonzero null ξ (q_b(ξ) = 0, ξ ≠ 0), and symmetric U, W ∈ ker P_b(ξ): dP ξ ζ U W is the t = 0 derivative of Pform (ξ + t • ζ) U W, U° is trace-free and ξ-transverse, and dP ξ ζ U W = -½ (2 b⁻¹(ξ, ζ)) ⟨U°, W°⟩_b; from hasDerivAt_Pform, Ucirc_trace_transverse and dP_null_kernel. The metric-derivative case is checked in Python."
-    - source: "Lemma 3: positivity of ⟨·,·⟩_b on transverse trace-free representatives"
-      lean: "VacuumTransport.Main.transverse_norm_nonneg_eq_zero_iff"
-      module: "Challenge / Solution (library: VacuumTransport.ActionHessian)"
+      note: "Lemma 18 with δ^k vanishing gain, Proposition 19 (M13) on an explicit δ-cap partition of the unit sphere with finite L³ norm conjuncts, single-box anisotropic Lemma 20 trilinear bound, and quadratic vanishing of σ(e, n) = a₁(e) - Da₁(n)e at e = ±n."
+    - source: "Section 2.2: Lemma maj(1), Hajłasz Sobolev difference, Lemma vec (all 1 < s < ∞), and full Bony paraproduct commutator (M7)"
+      lean: "VacuumTransport.Challenge.maximal_majorant_hajlasz_vector_square_and_bony_M7"
+      module: "Challenge / Solution"
+      status: "proved (Lemma vec countable for s = 2q > 2 and finite-family uniform for all 1 < s < ∞; full Bony (M7) on Schwartz, real C_c^∞, and localized pairs)"
+      note: "Includes nonlinear odd witness a₁(ξ) = ξ₀³/|ξ|² with positive commutator norm in every L^p (p ≠ 0)."
+    - source: "Section 2: Gérard's L² matrix defect-measure theorem with real-sequence antipodal symmetry, symmetrized gauge-free (M5) traces, pure-gauge regression check, and 4D Minkowski plane-wave defect limit"
+      lean: "VacuumTransport.Challenge.gerard_defect_measure_gauge_free_traces_and_plane_wave"
+      module: "Challenge / Solution"
       status: "proved"
-      note: "For ξ 0 ≠ 0 and symmetric U, ⟨U°, U°⟩_b ≥ 0 with equality iff ∃ v, U = sym ξ v; from ipb_Ucirc_nonneg and ipb_Ucirc_eq_zero_iff."
-    - source: "Lemma 3 and Section 2.2: null kernel dimension in m = 4"
-      lean: "VacuumTransport.Main.null_kernel_finrank_six"
-      module: "Challenge / Solution (library: VacuumTransport.ActionHessian)"
-      status: "proved (one null covector)"
-      note: "At ξ4 = (1, 1, 0, 0) in m = 4, q_b(ξ4) = 0 and the symmetric kernel {U | IsSymmM U ∧ Pop ξ4 U = 0} is a submodule of dimension 6; from qb_ξ4 and finrank_nullKernel4."
-    - source: "Proposition 22, Step 2: projected Ricci identity"
-      lean: "VacuumTransport.Main.projected_ricci_identity"
-      module: "Challenge / Solution (library: VacuumTransport.ProjectedRicci)"
+      note: "Constructs the positive semidefinite matrix defect measure with antipodal conjugation symmetry for real sequences, characterizes the symmetrized kernel condition symCoefMat(P_b(ξ)) D = 0 with Minkowski pure-gauge regression on e₁ ⊙ e₂, and evaluates the closed-form defect limit for localized oscillatory 4D plane waves (for every Schwartz envelope χ, with no field equation asserted; nonzero for nonzero χ on suitable tests)."
+    - source: "Section 2: coordinate Einstein-Hilbert Palatini identity, Lemma 2 polarization, uniform-in-V non-constant-background first-variation expansion, cubic vertex, and symmetrized coordinate vacuum Euler-Lagrange identity"
+      lean: "VacuumTransport.Challenge.einstein_hilbert_palatini_expansion_and_cubic_vertex"
+      module: "Challenge / Solution"
       status: "proved"
-      note: "For ξ ≠ 0, 2 R_ξ Ric'_b(ξ)U = q_b(ξ) R_ξ U and R_ξ U = 0 ↔ ∃ v, U = sym ξ v on all matrices, with Frobenius orthogonality frob (Rproj ξ U) (sym ξ w) = 0 for symmetric U; from projected_ricci, Rproj_eq_zero_iff and frob_Rproj_gauge."
-    - source: "Proposition 22, Step 2: transfer without dividing by q_b(ξ)"
-      lean: "VacuumTransport.Main.tendsto_q_Rproj_of_tendsto_Pop"
-      module: "Challenge / Solution (library: VacuumTransport.ProjectedRicci)"
-      status: "proved"
-      note: "For m ≠ 2 and ξ ≠ 0, P_b(ξ)U_i → 0 implies q_b(ξ) R_ξ U_i → 0 along any filter (via the explicit linear map QL ξ); from VacuumTransport.tendsto_q_Rproj_of_tendsto_Pop."
-    - source: "Proposition 22, Step 4: collinearity of null triangles"
-      lean: "VacuumTransport.Main.null_triangle_collinear"
-      module: "Challenge / Solution (library: VacuumTransport.ProjectedRicci)"
-      status: "proved"
-      note: "Three null covectors summing to zero are scalar multiples of a single null covector l; from VacuumTransport.null_triangle_collinear."
-    - source: "Proposition 22, Step 4: antipodal second-order cancellation"
-      lean: "VacuumTransport.Main.antipodal_second_order"
-      module: "Challenge / Solution (library: VacuumTransport.ProjectedRicci)"
-      status: "proved"
-      note: "For odd, positively 1-homogeneous a₁ that is C² at l, a₁ - fderiv ℝ a₁ l is O(‖ξ - l‖²) at l and O(‖ξ + l‖²) at -l; from antipodal_isBigO_plus and antipodal_isBigO_minus."
-    - source: "Lemma 30(2): infinitesimal Lorentz covariance"
-      lean: "VacuumTransport.Main.lorentz_identity"
-      module: "Challenge / Solution (library: VacuumTransport.SubprincipalIdeal)"
-      status: "proved (Lemma 30(2); the dilation identity Lemma 30(1) is checked in Python)"
-      note: "For symmetric U, W, b⁻¹(c,n) (a·∂_ξP_b)(n)(U,W) - b⁻¹(a,n) (c·∂_ξP_b)(n)(U,W) = -frob (lvar a c U) (Pop n W) - frob (lvar a c W) (Pop n U), a bilinear factorization through Pop n W and Pop n U that induces trilinear J₂ + J₃ membership upon substituting a linear first-slot vector a = w(U₁); from VacuumTransport.lorentz_identity."
-    - source: "Lemma 31: covariance ideal off the signed null diagonal"
-      lean: "VacuumTransport.Main.psi_mem_covariance_ideal"
-      module: "Challenge / Solution (library: VacuumTransport.SubprincipalIdeal)"
-      status: "proved (pointwise membership of the reduced form)"
-      note: "For m ≠ 2, on b⁻¹(e,n) ≠ 0, q_b(n) ≠ 0 or q_b(e) ≠ 0, the reduced form PsiRed n σ lies in J₁ + J₂ + J₃ + J₄ as trilinear forms on symmetric tensors; from psi_mem_ideal_of_bdot_ne_zero, psi_mem_ideal_of_qn_ne_zero and psi_mem_ideal_of_qe_ne_zero."
-    - source: "Section 6.4, Control 1: nonparallel three-wave beat (J₄ necessity witness)"
-      lean: "VacuumTransport.Main.control1_beat"
-      module: "Challenge / Solution (library: VacuumTransport.Counterexamples)"
-      status: "proved"
-      note: "Null covectors e, n in m = 4 with b⁻¹(e,n) = -½ (Region (i) of Lemma 31) and kernel polarizations H ∈ ker P_b(e), E ∈ ker P_b(n) annihilating J₁, J₂, J₃ on (H, E, E), yet dP n e E E = 1 and PsiRed n σ H E E = σ/2 (so at this nonparallel null pair PsiRed n σ ∉ J₁ + J₂ + J₃ for every σ ≠ 0, witnessing that J₄ cannot be omitted from the general theorem psi_mem_covariance_ideal)."
-    - source: "Section 6.4, Control 1: normalized versus unnormalized two-scale symbol residual"
-      lean: "VacuumTransport.Main.control1_limits"
-      module: "Challenge / Solution (library: VacuumTransport.Counterexamples)"
-      status: "proved"
-      note: "For ξ_k = N_k n + L_k e with 0 < N_k, 0 ≤ L_k ≤ N_k, L_k → ∞ and L_k / N_k → 0, every entry |Pop ξ_k E i j| / nsq ξ_k → 0 while |Pop ξ_k E 1 2| / N_k → ∞ (witnessing that |ξ|⁻²-normalized symbol vanishing does not bound N_k⁻¹ Pop ξ_k E)."
-    - source: "Section 6.4, Control 2: fixed-gap failure of kernel transfer"
-      lean: "VacuumTransport.Main.control2_gap"
-      module: "Challenge / Solution (library: VacuumTransport.Counterexamples)"
-      status: "proved"
-      note: "W(t) = c(t) ⊙ dx² satisfies Pop (c t) (W t) = 0 at c(t) = b₀ + t dx², yet Pop b₀ (W t) = t • Pop b₀ (dx² ⊙ dx²) ≠ 0 for t ≠ 0 (witnessing that ker P_b(b₀ + a) does not transfer to ker P_b(b₀) at fixed nonzero frequency-norm ratio |a|/|b₀| = |t|)."
-    - source: "Section 6.4, Control 3: fourth-order harmonic functional H₄(∂_z)δ₀"
-      lean: "VacuumTransport.Main.control3_H4"
-      module: "Challenge / Solution (library: VacuumTransport.Counterexamples)"
-      status: "proved"
-      note: "H₄(∂_z)δ₀ annihilates the polynomial ideal (z₁² + z₂²) ℝ[z₁, z₂] yet H₄((z₁² - z₂²)²) = 96 ≠ 0 (witnessing that annihilating (|z|²) does not kill fourth-order point functionals on homogeneous quartics)."
+      note: "Includes HasDerivAt certification of dC, coordinate Palatini identity, non-constant-background remainder bound uniform in V, rank-one cubic vertex identification, and symmetrized Euler-Lagrange identity EL_{cd} + EL_{dc} = -√|det g| (G^{cd} + G^{dc})."
 
 acknowledgements: "Mathlib community, Lean FRO, and Palomar / Comparator tooling."

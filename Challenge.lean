@@ -3,256 +3,667 @@ module
 public import Mathlib
 
 /-!
-# VacuumTransport: advertised statements
+# Vacuum transport without a prescribed wavelength: flagship statements
 
-Trusted statement surface of `VacuumTransport`, formalizing the finite-dimensional symbol/ideal
-algebra and algebraic counterexample witnesses of *Vacuum transport without a prescribed wavelength*
-(<https://doi.org/10.5281/zenodo.25190471>, Hexagon `2612.03419`
-<https://hexagonmath.org/abs/2612.03419>). Imports only Mathlib.
+**The problem.** Burnett (1989) conjectured that if vacuum metrics `g_i` converge to `g` with
+uniformly bounded first derivatives, the limit solves the Einstein–massless Vlasov system: the
+effective stress of the high-frequency waves is a nonnegative measure on null covectors, transported
+by the null geodesic flow. Huneau–Luk proved this under `𝕌(1)` symmetry in an elliptic gauge and in
+generalized wave coordinates with second-derivative bounds; in the reverse direction, Luk–Rodnianski
+constructed null dust shell limits and Touati proved the reverse conjecture for null dusts. The
+preprint *Vacuum transport without a prescribed wavelength* proposes a proof (Theorem 1, not
+formalized end to end here; the six statements below verify its algebraic, harmonic-analytic and
+microlocal components) of the forward limit for smooth vacuum `g_i → g` locally uniformly to a
+smooth Lorentzian `g`, with `sup_i ‖∂g_i‖_{L^p} < ∞`, `p > 3`, `m ≥ 4`, with no gauge, phase
+ansatz, scale ratio or second-derivative bound: the physical transverse trace of Gérard's quadratic
+defect is an even nonnegative measure `μ` on null covectors with
+`∫ G^{ab}(g) v_{ab} dV_g = ∫ ξ^a ξ^b v_{ab} dμ` and `∫ {q_g, a} dμ = 0` (`(M2)`).
 
-Everything is stated for the flat Minkowski metric `b = b⁻¹ = diag(-1, +1, …, +1)` (`j_b = 1`) on
-`ℝ^m`, with covectors `Fin m → ℝ` and two-tensors `Matrix (Fin m) (Fin m) ℝ`. Metric contractions
-(`bdot`, `qb`, `contr`, `trb`, `ipb`) use `b⁻¹ = diag η`, whereas `frob` and the normal-equation
-gauge recovery (`edot`, `nsq`, `emv`, `Gproj`, `Rproj`) use the Euclidean/Frobenius inner product.
-Every definition repeats `VacuumTransport.Defs` verbatim (including the Mathlib-only `Spec`
-covariance-ideal helpers) and is checked against `Solution.lean` by `lake comparator`. Harmonic
-analysis, Gérard's defect-measure theorem, and H-measure transport remain in the paper (and the
-abstract limit-order bookkeeping in `VacuumTransport.MultiscaleLimits` is kept in the library
-outside `Challenge.lean`).
+**The selected statements** (namespace `VacuumTransport.Challenge`, all over Mathlib-only
+definitions; a constant Lorentzian metric is `b = Lᵀ η L` with `det L ≠ 0`, inverse `b⁻¹` and
+density `j_b = |det L|`, so every constant Lorentzian metric is covered):
+1. `lorentzian_M5_ricci_ward_M21_and_covariance_ideal`: both halves of `(M5)` with the transverse
+   screen norm, the projected Ricci identity and its operator-level `L^s` form, the torus Ward
+   identity, `(M21)`, and Lemma 31 with `C^∞` coefficients and its geometric coverage off `Δ₀`.
+2. `riesz_thorin_calderon_zygmund_mikhlin_littlewood_paley`: Riesz–Thorin, Calderón–Zygmund,
+   Mikhlin, the two-sided Littlewood–Paley inequality and Lemma `sq` (translated square functions
+   and the converse inequality).
+3. `caploc_trilinear_M13_cap_sum_and_diagonal_vanishing`: Lemma 18 for homogeneous angular caps
+   (uniform, with the `δ^k` vanishing gain), Proposition 19 `(M13)` on an explicit cap partition of
+   `𝕊^{m−1}`, the single-box anisotropic trilinear bound and the diagonal vanishing of Theorem 32.
+4. `maximal_majorant_hajlasz_vector_square_and_bony_M7`: Lemma `maj`(1), Hajłasz, Lemma `vec` for
+   all `1 < s < ∞`, and the commutator estimate `(M7)` for all Schwartz and `C_c^∞` pairs (also
+   localized), with a nonzero commutator for the nonlinear odd symbol `ξ₀³/|ξ|²`.
+5. `gerard_defect_measure_gauge_free_traces_and_plane_wave`: Gérard's matrix defect measure with
+   its antipodal symmetry for real sequences, the `(M5)` traces under the symmetrized kernel
+   condition (with a Minkowski pure-gauge regression check), and an oscillatory plane-wave sequence.
+6. `einstein_hilbert_palatini_expansion_and_cubic_vertex`: Palatini, Lemma 2, the first-variation
+   expansion with a remainder uniform in the direction `V`, the cubic vertex, and the symmetrized
+   coordinate vacuum Euler–Lagrange identity.
+
+**Scope.** These are the algebraic, harmonic-analytic and microlocal components of the proof. The
+end-to-end Theorem 1 is assembled in the library only from hypothesis records (see `README.md`).
 -/
 
 @[expose] public section
 set_option autoImplicit false
 noncomputable section
 
-namespace VacuumTransport
+namespace VacuumTransport.Challenge
 
-/-! ## Minkowski contractions and the Hessian symbol (`ActionHessian`) -/
-section ActionHessian
-open Finset
+open Finset Matrix Filter Topology MeasureTheory LineDeriv
+open scoped ContDiff SchwartzMap ENNReal FourierTransform ComplexOrder
 
-/-- Covectors and (not necessarily symmetric) covariant two-tensors on `ℝ^m`. -/
+/-! ## Constant Lorentzian metrics and the `ΓΓ` Hessian symbol -/
+
 abbrev Cov (m : ℕ) := Fin m → ℝ
 abbrev Mat (m : ℕ) := Matrix (Fin m) (Fin m) ℝ
+/-- Euclidean `ℝ^m` (the `L²` and Fourier side). -/
+abbrev Eu (m : ℕ) := EuclideanSpace ℝ (Fin m)
 
-variable {m : ℕ} [NeZero m]
+variable {m : ℕ}
 
-/-- Symmetry, Minkowski signature `(-+⋯+)`, metric pairings, trace, and Frobenius inner product. -/
-def IsSymmM (U : Mat m) : Prop := ∀ a c, U a c = U c a
-def η (i : Fin m) : ℝ := if i = 0 then -1 else 1
-def bdot (x y : Cov m) : ℝ := ∑ a, η a * x a * y a
-def qb (x : Cov m) : ℝ := bdot x x
-def contr (U : Mat m) (x : Cov m) : Cov m := fun c => ∑ a, η a * x a * U a c
-def trb (U : Mat m) : ℝ := ∑ a, η a * U a a
-def ipb (U W : Mat m) : ℝ := ∑ a, ∑ c, η a * η c * U a c * W a c
+/-- Minkowski `η`, and the metric `b = Lᵀ η L` and inverse `b⁻¹ = L⁻¹ η L⁻ᵀ` of a frame `L`. -/
+def η (m : ℕ) [NeZero m] : Mat m := Matrix.diagonal fun i => if i = 0 then -1 else 1
+def bmet [NeZero m] (L : Mat m) : Mat m := Lᵀ * η m * L
+def binv [NeZero m] (L : Mat m) : Mat m := L⁻¹ * η m * Lᵀ⁻¹
+
+/-- `b⁻¹(x, y)`, `q_b`, `U(x♯, ·)`, `tr_b`, `⟨U, W⟩_b` and `x ⊙ y` (`G = b⁻¹`). -/
+def bdot (G : Mat m) (x y : Cov m) : ℝ := ∑ a, ∑ c, G a c * x a * y c
+def qb (G : Mat m) (x : Cov m) : ℝ := bdot G x x
+def contr (G U : Mat m) (x : Cov m) : Cov m := fun c => ∑ a, ∑ d, G a d * x a * U d c
+def trb (G U : Mat m) : ℝ := ∑ a, ∑ c, G a c * U a c
+def ipb (G U W : Mat m) : ℝ := ∑ a₁, ∑ a₂, ∑ c₁, ∑ c₂, G a₁ c₁ * G a₂ c₂ * U a₁ a₂ * W c₁ c₂
 def sym (x y : Cov m) : Mat m := Matrix.of fun a c => x a * y c + y a * x c
-def frob (U W : Mat m) : ℝ := ∑ a, ∑ c, U a c * W a c
 
-/-- Polarized Hessian symbol `P_b(ξ)(U, W)` of the Einstein `ΓΓ` action at `b` (`j_b = 1`). -/
-def Pform (ξ : Cov m) (U W : Mat m) : ℝ :=
-  bdot (contr U ξ) (contr W ξ) - qb ξ * ipb U W / 2 - bdot ξ (contr U ξ) * trb W / 2
-    - bdot ξ (contr W ξ) * trb U / 2 + qb ξ * trb U * trb W / 2
+/-- Two-covector Hessian form `C^{αβ}_{AB} ξ_α ζ_β U_A W_B` (density `j`), the symbol
+`P_b(ξ)(U, W)` (its diagonal) and the directional derivative `(ζ·∂_ξ P_b)(ξ)(U, W)`. -/
+def Bform (G : Mat m) (j : ℝ) (ξ : Cov m) (U : Mat m) (ζ : Cov m) (W : Mat m) : ℝ :=
+  j * (bdot G (contr G U ζ) (contr G W ξ) - bdot G ξ ζ * ipb G U W / 2
+    - bdot G ζ (contr G U ξ) * trb G W / 2 - bdot G ξ (contr G W ζ) * trb G U / 2
+    + bdot G ξ ζ * trb G U * trb G W / 2)
+def Pform (G : Mat m) (j : ℝ) (ξ : Cov m) (U W : Mat m) : ℝ := Bform G j ξ U ξ W
+def dP (G : Mat m) (j : ℝ) (ξ ζ : Cov m) (U W : Mat m) : ℝ :=
+  deriv (fun t : ℝ => Pform G j (ξ + t • ζ) U W) 0
 
-/-- Hessian operator `P_b(ξ) U` (`frob W (Pop ξ U) = Pform ξ U W` for symmetric `W`). -/
-def Pop (ξ : Cov m) (U : Mat m) : Mat m := Matrix.of fun d c =>
-  η d * η c * ((ξ d * contr U ξ c + ξ c * contr U ξ d) / 2 - qb ξ * U d c / 2
-      - trb U * ξ d * ξ c / 2)
-    + (qb ξ * trb U - bdot ξ (contr U ξ)) / 2 * (if d = c then η d else 0)
+/-- The Hessian operator `P_b(ξ)`: `Σ_{ac} W_{ac} (P_b(ξ)U)_{ac} = P_b(ξ)(U, W)` for symmetric
+`W`. -/
+def Pop (G : Mat m) (j : ℝ) (ξ : Cov m) (U : Mat m) : Mat m :=
+  j • ((1 / 2 : ℝ) • (vecMulVec (G *ᵥ ξ) (G *ᵥ contr G U ξ)
+        + vecMulVec (G *ᵥ contr G U ξ) (G *ᵥ ξ))
+      - (bdot G ξ ξ / 2) • (G * U * G) - (trb G U / 2) • vecMulVec (G *ᵥ ξ) (G *ᵥ ξ)
+      + ((bdot G ξ ξ * trb G U - bdot G ξ (contr G U ξ)) / 2) • G)
 
-/-- Directional `ξ`-derivative `(ζ·∂_ξ P_b)(ξ)(U, W)` of `Pform`. -/
-def dP (ξ ζ : Cov m) (U W : Mat m) : ℝ :=
-  bdot (contr U ζ) (contr W ξ) + bdot (contr U ξ) (contr W ζ) - bdot ξ ζ * ipb U W
-    - (bdot ζ (contr U ξ) + bdot ξ (contr U ζ)) * trb W / 2
-    - (bdot ζ (contr W ξ) + bdot ξ (contr W ζ)) * trb U / 2 + bdot ξ ζ * trb U * trb W
+/-- Linearized Ricci symbol `Ric'_b(ξ) U`. -/
+def Ric (G : Mat m) (ξ : Cov m) (U : Mat m) : Mat m :=
+  (1 / 2 : ℝ) • (qb G ξ • U + trb G U • vecMulVec ξ ξ - vecMulVec ξ (contr G U ξ)
+    - vecMulVec (contr G U ξ) ξ)
 
-/-- Index raising, Minkowski matrix `b`, linearized Ricci symbol, and trace reversal / inverse. -/
-def raise (X : Mat m) : Mat m := Matrix.of fun a c => η a * η c * X a c
-def bmat : Mat m := Matrix.of fun a c => if a = c then η a else 0
-def Ric (ξ : Cov m) (U : Mat m) : Mat m := Matrix.of fun a c =>
-  (qb ξ * U a c + trb U * ξ a * ξ c - ξ a * contr U ξ c - contr U ξ a * ξ c) / 2
-def trRev (X : Mat m) : Mat m := X - (trb X / 2) • bmat
-def trRevInv (X : Mat m) : Mat m := X - (trb X / ((m : ℝ) - 2)) • bmat
+/-- Screen representative `U°_T = U − ξ ⊙ V_T` of `(M4)` for a transversal `T` (`ξ(T) ≠ 0`). -/
+def Vg (T ξ : Cov m) (U : Mat m) : Cov m :=
+  (ξ ⬝ᵥ T)⁻¹ • (T ᵥ* U) - ((T ⬝ᵥ (U *ᵥ T)) / (2 * (ξ ⬝ᵥ T) ^ 2)) • ξ
+def Ucirc (T ξ : Cov m) (U : Mat m) : Mat m := U - sym ξ (Vg T ξ U)
 
-/-- Gauge vector `V` and transverse representative `U° = U − ξ ⊙ V` of `(M4)` (`T = ∂_0`; kills the
-time row for `ξ 0 ≠ 0`, and also the time column when `U` is symmetric). -/
-def Vg (ξ : Cov m) (U : Mat m) : Cov m := fun c => U 0 c / ξ 0 - ξ c * U 0 0 / (2 * ξ 0 ^ 2)
-def Ucirc (ξ : Cov m) (U : Mat m) : Mat m := U - sym ξ (Vg ξ U)
+/-- Lie-derivative symbol `ℓ(ξ₁, b⁻¹v; ξ₂, U) = b⁻¹(ξ₂, v) U + ξ₁ ⊙ U(v♯, ·)`. -/
+def ell (G : Mat m) (ξ₁ v ξ₂ : Cov m) (U : Mat m) : Mat m :=
+  bdot G ξ₂ v • U + sym ξ₁ (contr G U v)
 
-/-- Frozen Christoffel symbol `∂_α g_{cd} ↦ ξ_α U_{cd}` and first-derivative Einstein `ΓΓ` density. -/
-def Chr (ξ : Cov m) (U : Mat m) (c a d : Fin m) : ℝ :=
-  η c * (ξ a * U c d + ξ d * U c a - ξ c * U a d) / 2
-def ggDensity (ξ : Cov m) (U : Mat m) : ℝ :=
-  ∑ a, η a * ((∑ c, ∑ d, Chr ξ U c a d * Chr ξ U d a c) - ∑ c, Chr ξ U c a a * ∑ d, Chr ξ U d c d)
-def ξ4 : Cov 4 := ![1, 1, 0, 0]
+/-- Metric derivative `d_b B[H]` along `t ↦ b + tH` (inverse `(b + tH)⁻¹`, density
+`√|det(b + tH)|`) and the cubic vertex `V̂_b(ξ; U₁, U₂, U₃) = −Σ_cyc d_b B[U₁](ξ₂, U₂; ξ₃, U₃)`. -/
+def dB [NeZero m] (L H : Mat m) (ξ : Cov m) (U : Mat m) (ζ : Cov m) (W : Mat m) : ℝ :=
+  deriv (fun t : ℝ => Bform (bmet L + t • H)⁻¹ (Real.sqrt |(bmet L + t • H).det|) ξ U ζ W) 0
+def Vhat [NeZero m] (L : Mat m) (ξ₁ : Cov m) (U₁ : Mat m) (ξ₂ : Cov m) (U₂ : Mat m) (ξ₃ : Cov m)
+    (U₃ : Mat m) : ℝ :=
+  -(dB L U₁ ξ₂ U₂ ξ₃ U₃ + dB L U₂ ξ₃ U₃ ξ₁ U₁ + dB L U₃ ξ₁ U₁ ξ₂ U₂)
 
-end ActionHessian
+/-- **Covariance ideal with smooth coefficients** on a set `s` of pairs `(e, n)`: there are
+trilinear `Θ₁, Θ₂, Θ₃` and linear `X`, each `C^∞` in `(e, n)` on `s` for fixed arrays, with
+`Ψ(n)(U₁, U₂, U₃) = Θ₁(P_b(e)U₁, U₂, U₃) + Θ₂(U₁, P_b(n)U₂, U₃) + Θ₃(U₁, U₂, P_b(n)U₃)
++ X(U₁) (e·∂_ξ P_b)(n)(U₂, U₃)` for `(e, n) ∈ s` and symmetric `U₁, U₂, U₃`
+(`𝒥₁ + 𝒥₂ + 𝒥₃ + 𝒥₄`). -/
+def SmoothIdeal (G : Mat m) (j : ℝ) (s : Set (Cov m × Cov m))
+    (Ψ : Cov m → Mat m → Mat m → Mat m → ℝ) : Prop :=
+  ∃ (Θ₁ Θ₂ Θ₃ : Cov m → Cov m → Mat m →ₗ[ℝ] Mat m →ₗ[ℝ] Mat m →ₗ[ℝ] ℝ)
+    (X : Cov m → Cov m → Mat m →ₗ[ℝ] ℝ),
+    (∀ A B C : Mat m, ContDiffOn ℝ ∞ (fun p : Cov m × Cov m => Θ₁ p.1 p.2 A B C) s ∧
+      ContDiffOn ℝ ∞ (fun p : Cov m × Cov m => Θ₂ p.1 p.2 A B C) s ∧
+      ContDiffOn ℝ ∞ (fun p : Cov m × Cov m => Θ₃ p.1 p.2 A B C) s ∧
+      ContDiffOn ℝ ∞ (fun p : Cov m × Cov m => X p.1 p.2 A) s) ∧
+    ∀ e n : Cov m, (e, n) ∈ s → ∀ U₁ U₂ U₃ : Mat m, U₁.IsSymm → U₂.IsSymm → U₃.IsSymm →
+      Ψ n U₁ U₂ U₃ = Θ₁ e n (Pop G j e U₁) U₂ U₃ + Θ₂ e n U₁ (Pop G j n U₂) U₃
+        + Θ₃ e n U₁ U₂ (Pop G j n U₃) + X e n U₁ * dP G j n e U₂ U₃
 
-/-! ## Euclidean gauge projection, subprincipal form, negative controls, and covariance ideal -/
-section ProjectedRicci
-open Finset Filter Topology
-variable {m : ℕ} [NeZero m]
+/-- Transverse-traceless Minkowski polarization `E_TT = e₂ ⊗ e₂ − e₃ ⊗ e₃` (`m = 4`). -/
+def ETT : Mat 4 := Matrix.diagonal ![0, 0, 1, -1]
 
-/-- Euclidean pairing/norm/contraction, normal-equation gauge vector, and projections `G_ξ`, `R_ξ`
-(Frobenius-orthogonal on the symmetric matrix subspace when `ξ ≠ 0`). -/
-def edot (x y : Cov m) : ℝ := ∑ i, x i * y i
-def nsq (x : Cov m) : ℝ := edot x x
-def emv (U : Mat m) (x : Cov m) : Cov m := fun a => ∑ c, U a c * x c
-def vRec (ξ : Cov m) (U : Mat m) : Cov m :=
-  (nsq ξ)⁻¹ • (emv U ξ - (edot ξ (emv U ξ) / (2 * nsq ξ)) • ξ)
-def Gproj (ξ : Cov m) (U : Mat m) : Mat m := sym ξ (vRec ξ U)
-def Rproj (ξ : Cov m) (U : Mat m) : Mat m := U - Gproj ξ U
-end ProjectedRicci
+/-- Fourier multiplier `σ(D) f = 𝓕⁻¹(σ 𝓕f)` and the `0`-homogeneous extension `σ(ξ/|ξ|)` of a
+function on the unit sphere (zero at `ξ = 0`). -/
+def symbolOp (σ f : Eu m → ℂ) : Eu m → ℂ := 𝓕⁻ (fun ξ => σ ξ * 𝓕 f ξ)
+open Classical in
+def homExt (σ : Eu m → ℂ) (ξ : Eu m) : ℂ := if ξ = 0 then 0 else σ (‖ξ‖⁻¹ • ξ)
 
-section SubprincipalIdeal
-open Finset
-variable {m : ℕ} [NeZero m]
+/-- Euclidean gauge complement `R_w U = U − w ⊙ (Uw − ½(w·Uw) w)` at a Euclidean unit covector `w`,
+and the matrix multiplier `(S(D̂)u)_{ab} = Σ_{cd} [S(ξ̂)(E_{cd})]_{ab}(D) u_{cd}` on an `m × m`
+array of Schwartz fields (`ξ̂ = ξ/|ξ|` through `homExt`). -/
+def Rdir (w : Cov m) (U : Mat m) : Mat m := U - sym w (U *ᵥ w - ((w ⬝ᵥ (U *ᵥ w)) / 2) • w)
+def matOp (S : Cov m → Mat m → Mat m) (u : Fin m → Fin m → 𝓢(Eu m, ℂ)) (a b : Fin m) :
+    Eu m → ℂ :=
+  fun x => ∑ c, ∑ d, symbolOp (homExt fun w => ((S (fun i => w i) (Matrix.single c d 1)) a b : ℂ))
+    (u c d) x
 
-/-- Real-valued three-tensor functions (trilinearity is imposed by `𝒥₁..𝒥₄`), Lorentz variation `δ_B U`, and reduced `(M15)` form. -/
-abbrev Tri (m : ℕ) := Mat m → Mat m → Mat m → ℝ
-def lvar (a c : Cov m) (U : Mat m) : Mat m := sym a (contr U c) - sym c (contr U a)
-def PsiRed (n : Cov m) (σ : ℝ) : Tri m := fun U₁ U₂ U₃ =>
-  σ * (-(1 / 2)) * dP n (contr U₁ n) U₂ U₃
-end SubprincipalIdeal
+/-- **Core gravitational algebra for every constant Lorentzian metric** (Sections 2, 4, 6; `m ≠ 2`,
+`det L ≠ 0`, `b = Lᵀ η L`). (i) `dP` and `dB` are genuine derivatives: `t ↦ P_b(ξ + tζ)(U, W)` has
+derivative `dP` at `0`, and for symmetric `H`, `t ↦ B_{b+tH}(ξ, U; ζ, W)` has derivative `dB` at
+`0`. (ii) `(M5)`, both halves, and the screen norm: at nonzero null `ξ`, timelike `T, T'` and
+symmetric `U, W ∈ ker P_b(ξ)`, `U°_T` is trace-free and transverse,
+`(ζ·∂_ξ P_b)(ξ)(U, W) = −½ (2 b⁻¹(ξ, ζ)) j_b ⟨U°_T, W°_T⟩_b`, the derivative along `b + tH`
+(symmetric `H`) of `t ↦ P_{b+tH}(ξ)(U, W)` is `−½ (−H(ξ♯, ξ♯)) j_b ⟨U°_T, W°_T⟩_b`, the pairing does
+not depend on `T`, and `⟨U°_T, U°_T⟩_b ≥ 0` with equality iff `U = ξ ⊙ v`. (iii) Projected Ricci:
+every linear `R` killing `{ξ ⊙ v}` has `2 R Ric'_b(ξ) U = q_b(ξ) R U`, and `P_b(ξ)U_i → 0` forces
+`q_b(ξ) R U_i → 0`; at the operator level (Minkowski `η`, Euclidean gauge complement `R_ξ̂`), for
+`1 < s < ∞` there is `C` with `‖(q_η(D̂) R_D̂ u)_{ab}‖_s ≤ C Σ_{ef} ‖(P_η(D̂) u)_{ef}‖_s` for every
+array `u` of Schwartz fields. (iv) Torus Ward identity on `ξ₁ + ξ₂ + ξ₃ = 0`. (v) `(M21)`: for odd
+`r₁` the plane-wave coefficient symmetrizes, and for `C²` positively `1`-homogeneous `r₁`, on
+`‖λ‖ ≤ ‖ν‖/2` its quotient by `‖λ‖‖ν‖‖ν + λ‖` is
+`½[(λ̂·∂_ξ P_b)(ν̂) r₁(ν̂) − P_b(ν̂) Dr₁(ν̂)λ̂] + O(‖λ‖/‖ν‖)` (Mathlib's sup norm on `Fin m → ℝ`,
+equivalent to the Euclidean norm). (vi) Lemma 31: for all `α, β`,
+`α d_bP_b(n)[U₁](U₂, U₃) + β (U₁(n♯,·)·∂_ξ P_b)(n)(U₂, U₃)` has smooth ideal coefficients on each of
+`{b⁻¹(e, n) ≠ 0}`, `{q_b(n) ≠ 0}`, `{q_b(e) ≠ 0}`, and these three sets cover every Euclidean unit
+pair outside `Δ₀ = {q_b(n) = 0, e = ±n}`. (vii) Witness: for Minkowski in `m = 4`,
+`ξ = (1, 1, 0, 0)` is null, `E_TT ∈ ker P_η(ξ)` and `⟨E_TT°, E_TT°⟩_η = 2` with `T = e₀`. -/
+theorem lorentzian_M5_ricci_ward_M21_and_covariance_ideal [NeZero m] (hm : (m : ℝ) ≠ 2)
+    {L : Mat m} (hL : L.det ≠ 0) :
+    (∀ (ξ ζ : Cov m) (U W : Mat m), HasDerivAt (fun t : ℝ => Pform (binv L) |L.det| (ξ + t • ζ) U W)
+      (dP (binv L) |L.det| ξ ζ U W) 0) ∧
+    (∀ {H : Mat m}, H.IsSymm → ∀ (ξ : Cov m) (U : Mat m) (ζ : Cov m) (W : Mat m),
+      HasDerivAt (fun t : ℝ => Bform (bmet L + t • H)⁻¹ (Real.sqrt |(bmet L + t • H).det|) ξ U ζ W)
+        (dB L H ξ U ζ W) 0) ∧
+    (∀ {ξ T T' : Cov m} {U W H : Mat m} (ζ : Cov m), qb (binv L) ξ = 0 → ξ ≠ 0 →
+      T ⬝ᵥ (bmet L *ᵥ T) < 0 → T' ⬝ᵥ (bmet L *ᵥ T') < 0 → U.IsSymm → W.IsSymm → H.IsSymm →
+      Pop (binv L) |L.det| ξ U = 0 → Pop (binv L) |L.det| ξ W = 0 →
+      trb (binv L) (Ucirc T ξ U) = 0 ∧ contr (binv L) (Ucirc T ξ U) ξ = 0 ∧
+      dP (binv L) |L.det| ξ ζ U W = -(1 / 2) * (2 * bdot (binv L) ξ ζ)
+        * (|L.det| * ipb (binv L) (Ucirc T ξ U) (Ucirc T ξ W)) ∧
+      HasDerivAt (fun t : ℝ => Pform (bmet L + t • H)⁻¹ (Real.sqrt |(bmet L + t • H).det|) ξ U W)
+        (-(1 / 2) * (-bdot (binv L) (contr (binv L) H ξ) ξ)
+          * (|L.det| * ipb (binv L) (Ucirc T ξ U) (Ucirc T ξ W))) 0 ∧
+      ipb (binv L) (Ucirc T ξ U) (Ucirc T ξ W) = ipb (binv L) (Ucirc T' ξ U) (Ucirc T' ξ W) ∧
+      0 ≤ ipb (binv L) (Ucirc T ξ U) (Ucirc T ξ U) ∧
+      (ipb (binv L) (Ucirc T ξ U) (Ucirc T ξ U) = 0 ↔ ∃ v, U = sym ξ v)) ∧
+    (∀ (ξ : Cov m) (R : Mat m →ₗ[ℝ] Mat m), (∀ v, R (sym ξ v) = 0) →
+      (∀ U, (2 : ℝ) • R (Ric (binv L) ξ U) = qb (binv L) ξ • R U) ∧
+      ∀ {ι : Type} (l : Filter ι) (U : ι → Mat m),
+        Tendsto (fun i => Pop (binv L) |L.det| ξ (U i)) l (𝓝 0) →
+        Tendsto (fun i => qb (binv L) ξ • R (U i)) l (𝓝 0)) ∧
+    (∀ {s : ℝ}, 1 < s → ∃ C : ℝ, 0 ≤ C ∧ ∀ (u : Fin m → Fin m → 𝓢(Eu m, ℂ)) (a b : Fin m),
+      eLpNorm (matOp (fun w U => qb (η m) w • Rdir w U) u a b) (ENNReal.ofReal s) volume
+        ≤ ENNReal.ofReal C
+          * ∑ e, ∑ f, eLpNorm (matOp (Pop (η m) 1) u e f) (ENNReal.ofReal s) volume) ∧
+    (∀ {ξ₁ ξ₂ ξ₃ : Cov m} (v : Cov m) {U₂ U₃ : Mat m}, ξ₁ + ξ₂ + ξ₃ = 0 → U₂.IsSymm → U₃.IsSymm →
+      Vhat L ξ₁ (sym ξ₁ v) ξ₂ U₂ ξ₃ U₃
+        = -Pform (binv L) |L.det| ξ₃ (ell (binv L) ξ₁ v ξ₂ U₂) U₃
+          - Pform (binv L) |L.det| ξ₂ (ell (binv L) ξ₁ v ξ₃ U₃) U₂) ∧
+    (∀ {r₁ : Cov m → ℝ} (U₂ U₃ : Mat m), ContDiffOn ℝ 2 r₁ {x | x ≠ 0} →
+      (∀ (t : ℝ) (x : Cov m), 0 < t → r₁ (t • x) = t * r₁ x) →
+      ((∀ x, r₁ (-x) = -r₁ x) → ∀ ν l : Cov m,
+        (1 / 2) * (r₁ (-(ν + l)) * Pform (binv L) |L.det| ν U₃ U₂
+          + r₁ ν * Pform (binv L) |L.det| (-(ν + l)) U₂ U₃)
+        = (1 / 2) * (Pform (binv L) |L.det| (ν + l) U₂ U₃ * r₁ ν
+          - Pform (binv L) |L.det| ν U₂ U₃ * r₁ (ν + l))) ∧
+      ∃ C, 0 ≤ C ∧ ∀ l ν : Cov m, l ≠ 0 → ν ≠ 0 → ‖l‖ ≤ ‖ν‖ / 2 →
+        |(1 / 2) * (Pform (binv L) |L.det| (ν + l) U₂ U₃ * r₁ ν
+            - Pform (binv L) |L.det| ν U₂ U₃ * r₁ (ν + l)) / (‖l‖ * ‖ν‖ * ‖ν + l‖)
+          - (1 / 2) * (dP (binv L) |L.det| (‖ν‖⁻¹ • ν) (‖l‖⁻¹ • l) U₂ U₃ * r₁ (‖ν‖⁻¹ • ν)
+            - Pform (binv L) |L.det| (‖ν‖⁻¹ • ν) U₂ U₃ * fderiv ℝ r₁ (‖ν‖⁻¹ • ν) (‖l‖⁻¹ • l))|
+          ≤ C * (‖l‖ / ‖ν‖)) ∧
+    (∀ α β : ℝ, ∀ s ∈ ({{p | bdot (binv L) p.1 p.2 ≠ 0}, {p | qb (binv L) p.2 ≠ 0},
+        {p | qb (binv L) p.1 ≠ 0}} : Set (Set (Cov m × Cov m))),
+      SmoothIdeal (binv L) |L.det| s fun n U₁ U₂ U₃ =>
+        α * dB L U₁ n U₂ n U₃ + β * dP (binv L) |L.det| n (contr (binv L) U₁ n) U₂ U₃) ∧
+    (∀ e n : Cov m, e ⬝ᵥ e = 1 → n ⬝ᵥ n = 1 →
+      ((bdot (binv L) e n = 0 ∧ qb (binv L) n = 0 ∧ qb (binv L) e = 0) ↔
+        (qb (binv L) n = 0 ∧ (e = n ∨ e = -n)))) ∧
+    (qb (binv (1 : Mat 4)) ![1, 1, 0, 0] = 0 ∧
+      Pop (binv 1) |(1 : Mat 4).det| ![1, 1, 0, 0] ETT = 0 ∧
+      ipb (binv 1) (Ucirc (Pi.single 0 1) ![1, 1, 0, 0] ETT)
+        (Ucirc (Pi.single 0 1) ![1, 1, 0, 0] ETT) = 2) := by
+  sorry
 
-section Counterexamples
-open Finset Filter Topology MvPolynomial
-namespace Control1
-def s : ℝ := Real.sqrt 2 / 2
-def e : Cov 4 := ![s, s, 0, 0]
-def n : Cov 4 := ![s, 0, s, 0]
-def H : Mat 4 := !![0, 0, 0, 0; 0, 0, 0, 0; 0, 0, 1, 0; 0, 0, 0, -1]
-def E : Mat 4 := !![0, 0, 0, 0; 0, 1, 0, 0; 0, 0, 0, 0; 0, 0, 0, -1]
-end Control1
-namespace Control2
-variable (t : ℝ)
-def a : Cov 4 := ![0, 0, t, 0]
-def b₀ : Cov 4 := ![0, 1, 0, 0]
-def c : Cov 4 := a t + b₀
-def dx2 : Cov 4 := ![0, 0, 1, 0]
-def W : Mat 4 := sym (c t) dx2
-end Control2
-namespace Control3
-/-- Fourth-order point distribution `H₄(∂_z)δ₀ = (∂₁⁴ − 6 ∂₁²∂₂² + ∂₂⁴)(0)` on `ℝ[z₁, z₂]`. -/
-def H4 (P : MvPolynomial (Fin 2) ℝ) : ℝ :=
-  eval 0 ((pderiv 0)^[4] P) - 6 * eval 0 ((pderiv 0)^[2] ((pderiv 1)^[2] P))
-    + eval 0 ((pderiv 1)^[4] P)
-end Control3
-end Counterexamples
+/-! ## Classical harmonic analysis on `ℝ^m` -/
 
-namespace Spec
-section Ideal
-variable {m : ℕ} [NeZero m]
+/-- An a.e.-`ℂ`-linear operator from simple functions on `α` to functions on `β`. -/
+def IsAELinear {α β : Type*} [MeasurableSpace α] [MeasurableSpace β] (T : (SimpleFunc α ℂ) → β → ℂ)
+    (ν : Measure β) : Prop :=
+  (∀ f g, T (f + g) =ᵐ[ν] T f + T g) ∧ ∀ (c : ℂ) f, T (c • f) =ᵐ[ν] c • T f
 
-/-- The four covariance-ideal generators `𝒥₁..𝒥₄` and their sum on symmetric tensors. -/
-def IdealJ₁ (e : Cov m) (F : Tri m) : Prop :=
-  ∃ Θ : Mat m →ₗ[ℝ] Mat m →ₗ[ℝ] Mat m →ₗ[ℝ] ℝ, ∀ U₁ U₂ U₃, F U₁ U₂ U₃ = Θ (Pop e U₁) U₂ U₃
-def IdealJ₂ (n : Cov m) (F : Tri m) : Prop :=
-  ∃ Θ : Mat m →ₗ[ℝ] Mat m →ₗ[ℝ] Mat m →ₗ[ℝ] ℝ, ∀ U₁ U₂ U₃, F U₁ U₂ U₃ = Θ U₁ (Pop n U₂) U₃
-def IdealJ₃ (n : Cov m) (F : Tri m) : Prop :=
-  ∃ Θ : Mat m →ₗ[ℝ] Mat m →ₗ[ℝ] Mat m →ₗ[ℝ] ℝ, ∀ U₁ U₂ U₃, F U₁ U₂ U₃ = Θ U₁ U₂ (Pop n U₃)
-def IdealJ₄ (e n : Cov m) (F : Tri m) : Prop :=
-  ∃ X : Mat m →ₗ[ℝ] ℝ, ∀ U₁ U₂ U₃, F U₁ U₂ U₃ = X U₁ * dP n e U₂ U₃
-def InCovarianceIdeal (e n : Cov m) (Ψ : Tri m) : Prop :=
-  ∃ F₁ F₂ F₃ F₄ : Tri m, IdealJ₁ e F₁ ∧ IdealJ₂ n F₂ ∧ IdealJ₃ n F₃ ∧ IdealJ₄ e n F₄ ∧
-    ∀ U₁ U₂ U₃, IsSymmM U₁ → IsSymmM U₂ → IsSymmM U₃ →
-      Ψ U₁ U₂ U₃ = F₁ U₁ U₂ U₃ + F₂ U₁ U₂ U₃ + F₃ U₁ U₂ U₃ + F₄ U₁ U₂ U₃
-end Ideal
-end Spec
+/-- Convolution `(K ∗ h)(x) = ∫ K(x − y) h(y) dy` and the Hörmander condition
+`sup_y ∫_{|x| ≥ 2|y|} |K(x − y) − K(x)| dx ≤ B`. -/
+def kconv (K h : Eu m → ℂ) : Eu m → ℂ := convolution h K (ContinuousLinearMap.mul ℂ ℂ) volume
+def HormanderCondition (K : Eu m → ℂ) (B : ℝ≥0∞) : Prop :=
+  ∀ y, ∫⁻ x in {x | 2 * ‖y‖ ≤ ‖x‖}, ‖K (x - y) - K x‖ₑ ≤ B
 
-/-! ## Advertised theorems -/
-namespace Main
-section Algebra
-open Finset Filter Topology Asymptotics
-variable {m : ℕ} [NeZero m]
+/-- The Mikhlin class: `0 ≤ A`, `σ` is `C^∞` on `ℝ^m ∖ 0` and `‖ξ‖^k ‖D^k σ(ξ)‖ ≤ A` for `ξ ≠ 0`,
+`k ≤ N`. -/
+def MikhlinSymbol (σ : Eu m → ℂ) (N : ℕ) (A : ℝ) : Prop :=
+  0 ≤ A ∧ ContDiffOn ℝ ∞ σ {0}ᶜ ∧
+    ∀ k ≤ N, ∀ ξ : Eu m, ξ ≠ 0 → ‖ξ‖ ^ k * ‖iteratedFDeriv ℝ k σ ξ‖ ≤ A
 
-/-- **Lemma 2 / `(M3)`:** `ΓΓ` polarization `½ P_b(ξ)(U, U)` (symmetric `U`), symmetry of `Pform`,
-`frob W (Pop ξ U) = Pform ξ U W` (symmetric `W`), and gauge invariance `Pop ξ (ξ ⊙ v) = 0`. -/
-theorem gammaGamma_polarization (ξ : Cov m) :
-    (∀ U : Mat m, IsSymmM U → ggDensity ξ U = Pform ξ U U / 2) ∧ (∀ U W : Mat m, Pform ξ U W = Pform ξ W U) ∧
-    (∀ U W : Mat m, IsSymmM W → frob W (Pop ξ U) = Pform ξ U W) ∧ (∀ v : Cov m, Pop ξ (sym ξ v) = 0) := by sorry
-/-- **Hessian = trace-reversed linearized Ricci** (and linear recovery for `m ≠ 2`). -/
-theorem hessian_eq_neg_raise_trRev_ricci (ξ : Cov m) (U : Mat m) :
-    Pop ξ U = -raise (trRev (Ric ξ U)) ∧ ((m : ℝ) ≠ 2 → Ric ξ U = -trRevInv (raise (Pop ξ U))) := by sorry
-/-- **Off-cone kernel (`m ≠ 2`, `q_b(ξ) ≠ 0`):** `ker P_b(ξ)` is exactly `{ξ ⊙ v}`. -/
-theorem kernel_offcone_iff (hm : (m : ℝ) ≠ 2) {ξ : Cov m} (hq : qb ξ ≠ 0) (U : Mat m) :
-    Pop ξ U = 0 ↔ ∃ v : Cov m, U = sym ξ v := by sorry
-/-- **Null kernel derivative `(M5)`:** for `m ≠ 2`, nonzero null `ξ`, and symmetric `U, W ∈ ker P_b(ξ)`,
-`U°` is transverse-traceless and `(ζ·∂_ξ P_b)(ξ)(U, W) = −½ (2 b⁻¹(ξ, ζ)) ⟨U°, W°⟩_b`. -/
-theorem null_kernel_derivative (hm : (m : ℝ) ≠ 2) {ξ : Cov m} (hq : qb ξ = 0) (hξ : ξ ≠ 0)
-    {U W : Mat m} (hU : IsSymmM U) (hW : IsSymmM W) (hPU : Pop ξ U = 0) (hPW : Pop ξ W = 0) (ζ : Cov m) :
-    HasDerivAt (fun t : ℝ => Pform (ξ + t • ζ) U W) (dP ξ ζ U W) 0 ∧ trb (Ucirc ξ U) = 0 ∧
-    contr (Ucirc ξ U) ξ = 0 ∧ dP ξ ζ U W = -(1 / 2) * (2 * bdot ξ ζ) * ipb (Ucirc ξ U) (Ucirc ξ W) := by sorry
-/-- **Positive transverse screen norm (`ξ 0 ≠ 0`, symmetric `U`):** `⟨U°, U°⟩_b ≥ 0`, vanishing iff `U = ξ ⊙ v`. -/
-theorem transverse_norm_nonneg_eq_zero_iff {ξ : Cov m} (h0 : ξ 0 ≠ 0) {U : Mat m} (hU : IsSymmM U) :
-    0 ≤ ipb (Ucirc ξ U) (Ucirc ξ U) ∧ (ipb (Ucirc ξ U) (Ucirc ξ U) = 0 ↔ ∃ v : Cov m, U = sym ξ v) := by sorry
-/-- **Projected Ricci identity (Prop. 22, Step 2):** for `ξ ≠ 0`, `2 R_ξ Ric'_b(ξ) U = q_b(ξ) R_ξ U`,
-`ker R_ξ = {ξ ⊙ v}`, and `R_ξ U ⊥_F {ξ ⊙ w}` for symmetric `U`. -/
-theorem projected_ricci_identity {ξ : Cov m} (hξ : ξ ≠ 0) (U : Mat m) :
-    (2 : ℝ) • Rproj ξ (Ric ξ U) = qb ξ • Rproj ξ U ∧ (Rproj ξ U = 0 ↔ ∃ v : Cov m, U = sym ξ v) ∧
-    (IsSymmM U → ∀ w : Cov m, frob (Rproj ξ U) (sym ξ w) = 0) := by sorry
-/-- **No-division transfer:** `P_b(ξ) U_i → 0` implies `q_b(ξ) R_ξ U_i → 0` (`m ≠ 2`, `ξ ≠ 0`). -/
-theorem tendsto_q_Rproj_of_tendsto_Pop (hm : (m : ℝ) ≠ 2) {ξ : Cov m} (hξ : ξ ≠ 0)
-    {ι : Type*} {l : Filter ι} {U : ι → Mat m} (hP : Tendsto (fun i => Pop ξ (U i)) l (𝓝 0)) :
-    Tendsto (fun i => qb ξ • Rproj ξ (U i)) l (𝓝 0) := by sorry
-/-- **Collinearity of null triangles (Prop. 22, Step 4):** `ξ₁ + ξ₂ + ξ₃ = 0` null forces collinearity. -/
-theorem null_triangle_collinear {ξ₁ ξ₂ ξ₃ : Cov m} (h₁ : qb ξ₁ = 0) (h₂ : qb ξ₂ = 0)
-    (h₃ : qb ξ₃ = 0) (hs : ξ₁ + ξ₂ + ξ₃ = 0) :
-    ∃ l : Cov m, qb l = 0 ∧ ∃ c₁ c₂ c₃ : ℝ, ξ₁ = c₁ • l ∧ ξ₂ = c₂ • l ∧ ξ₃ = c₃ • l := by sorry
-/-- **Antipodal second-order cancellation** `O(‖ξ ∓ l‖²)` for odd `1`-homogeneous `a₁` that is `C²` at `l`. -/
-theorem antipodal_second_order {a₁ : Cov m → ℝ} {l : Cov m}
-    (hodd : ∀ x, a₁ (-x) = -a₁ x) (hhom : ∀ t : ℝ, 0 < t → ∀ x, a₁ (t • x) = t * a₁ x)
-    (hc : ContDiffAt ℝ 2 a₁ l) :
-    (fun x => a₁ x - fderiv ℝ a₁ l x) =O[𝓝 l] (fun x => ‖x - l‖ ^ 2) ∧
-    (fun x => a₁ x - fderiv ℝ a₁ l x) =O[𝓝 (-l)] (fun x => ‖x + l‖ ^ 2) := by sorry
-/-- **Infinitesimal Lorentz identity (Lemma 30(2)):** explicit bilinear factorization of
-`b⁻¹(c,n) (a·∂_ξ P_b)(n)(U,W) − b⁻¹(a,n) (c·∂_ξ P_b)(n)(U,W)` for symmetric `U, W`. -/
-theorem lorentz_identity (a c n : Cov m) {U W : Mat m} (hU : IsSymmM U) (hW : IsSymmM W) :
-    bdot c n * dP n a U W - bdot a n * dP n c U W = -frob (lvar a c U) (Pop n W) - frob (lvar a c W) (Pop n U) := by sorry
-/-- **Lemma 31 (covariance ideal):** for `m ≠ 2` and `b⁻¹(e,n) ≠ 0 ∨ q_b(n) ≠ 0 ∨ q_b(e) ≠ 0`,
-`Ψ ∈ 𝒥₁ + 𝒥₂ + 𝒥₃ + 𝒥₄` as trilinear forms on symmetric tensors. -/
-theorem psi_mem_covariance_ideal (hm : (m : ℝ) ≠ 2) (e n : Cov m) (σ : ℝ)
-    (hreg : bdot e n ≠ 0 ∨ qb n ≠ 0 ∨ qb e ≠ 0) : Spec.InCovarianceIdeal e n (PsiRed n σ) := by sorry
+/-- Littlewood–Paley: `φ` a smooth bump (`1` on `|ξ| ≤ 1`, `0` on `|ξ| ≥ 2`), `ψ(ξ) = φ(ξ) − φ(2ξ)`,
+`Δ_j f = ψ(2^{−j}D) f` and `S f = (Σ_{j ∈ ℤ} |Δ_j f|²)^{1/2}`. -/
+def lpBump (m : ℕ) : ContDiffBump (0 : Eu m) := ⟨1, 2, one_pos, one_lt_two⟩
+def lpPsi (ξ : Eu m) : ℝ := lpBump m ξ - lpBump m ((2 : ℝ) • ξ)
+def lpDelta (j : ℤ) (f : Eu m → ℂ) : Eu m → ℂ :=
+  kconv (𝓕⁻ (fun ξ => ((lpPsi ((2 : ℝ) ^ (-j) • ξ) : ℝ) : ℂ))) f
+def lpSquare (f : Eu m → ℂ) (x : Eu m) : ℝ≥0∞ := (∑' j : ℤ, ‖lpDelta j f x‖ₑ ^ 2) ^ (1 / 2 : ℝ)
 
-end Algebra
+/-- **Riesz–Thorin, Calderón–Zygmund, Mikhlin, Littlewood–Paley and Lemma `sq`** (Section 2.2).
+(i) Riesz–Thorin: for an a.e.-linear `T` on simple functions with a.e.-strongly measurable values
+on integrable simple `f`, a σ-finite target, `1 ≤ p₀, p₁, q₀, q₁ ≤ ∞`, bounds
+`‖T f‖_{qᵢ} ≤ Mᵢ ‖f‖_{pᵢ}` on integrable simple `f` give `‖T f‖_q ≤ M₀^{1−θ} M₁^θ ‖f‖_p`.
+(ii) Calderón–Zygmund: for `m ≥ 1`, `A > 0`, `B ≥ 0`, `1 < p < ∞` there is `C(m, A, B, p)` with
+`‖K ∗ f‖_p ≤ C ‖f‖_p` for every integrable kernel with `L²` bound `A` and Hörmander constant `B`.
+(iii) Mikhlin: `‖σ(D) f‖_p ≤ C(m, p) A ‖f‖_p` for `σ` in the Mikhlin class with `N = m + 2` and
+Schwartz `f`. (iv) Littlewood–Paley: `∫ (S f)^p ≤ C₁ ∫ |f|^p` and
+`‖f‖_p ≤ C₂ (∫ (S f)^p)^{1/p}`. (v) Lemma `sq`, translated: for `s > 1`, `L ∈ ℕ`, `B` and a
+translation `a`, one `K < ∞` bounds `∫ (Σ_{k ∈ ℤ} |χ(2^{−k}D) f(x + 2^{−k} a)|²)^{s/2} dx` by
+`K ∫ |f|^s` for every smooth `χ` supported in `2^{−L} ≤ |ξ| ≤ 2^L` with `‖D^b χ‖ ≤ B` (`b ≤ m + 1`).
+(vi) Converse: one `K < ∞` gives `‖Σ_{k ∈ F} g_k‖_s ≤ K ‖(Σ_{k ∈ F} |g_k|²)^{1/2}‖_s` for every
+finite `F ⊆ ℤ` and Schwartz `g_k` with Fourier support in `2^{k−3} ≤ |ξ| ≤ 2^{k+3}`. -/
+theorem riesz_thorin_calderon_zygmund_mikhlin_littlewood_paley :
+    (∀ {α β : Type} [MeasurableSpace α] [MeasurableSpace β] (μ : Measure α) (ν : Measure β)
+      [SigmaFinite ν] (T : (SimpleFunc α ℂ) → β → ℂ), IsAELinear T ν →
+      (∀ f : SimpleFunc α ℂ, Integrable f μ → AEStronglyMeasurable (T f) ν) →
+      ∀ {p₀ p₁ q₀ q₁ : ℝ≥0∞}, 1 ≤ p₀ → 1 ≤ p₁ → 1 ≤ q₀ → 1 ≤ q₁ → ∀ {M₀ M₁ : ℝ}, 0 ≤ M₀ → 0 ≤ M₁ →
+      (∀ f : SimpleFunc α ℂ, Integrable f μ →
+        eLpNorm (T f) q₀ ν ≤ ENNReal.ofReal M₀ * eLpNorm f p₀ μ) →
+      (∀ f : SimpleFunc α ℂ, Integrable f μ →
+        eLpNorm (T f) q₁ ν ≤ ENNReal.ofReal M₁ * eLpNorm f p₁ μ) →
+      ∀ {θ : ℝ}, θ ∈ Set.Icc (0 : ℝ) 1 → ∀ {p q : ℝ≥0∞},
+      p⁻¹ = ENNReal.ofReal (1 - θ) * p₀⁻¹ + ENNReal.ofReal θ * p₁⁻¹ →
+      q⁻¹ = ENNReal.ofReal (1 - θ) * q₀⁻¹ + ENNReal.ofReal θ * q₁⁻¹ →
+      ∀ f : SimpleFunc α ℂ, Integrable f μ →
+        eLpNorm (T f) q ν ≤ ENNReal.ofReal (M₀ ^ (1 - θ) * M₁ ^ θ) * eLpNorm f p μ) ∧
+    (∀ n : ℕ, 1 ≤ n → ∀ {A B p : ℝ}, 0 < A → 0 ≤ B → 1 < p → ∃ C : ℝ, ∀ K : Eu n → ℂ,
+      Integrable K volume →
+      (∀ h, MemLp h 2 volume →
+        eLpNorm (kconv K h) 2 volume ≤ ENNReal.ofReal A * eLpNorm h 2 volume) →
+      HormanderCondition K (ENNReal.ofReal B) → ∀ f : Eu n → ℂ, MemLp f (ENNReal.ofReal p) volume →
+        eLpNorm (kconv K f) (ENNReal.ofReal p) volume
+          ≤ ENNReal.ofReal C * eLpNorm f (ENNReal.ofReal p) volume) ∧
+    (∀ n : ℕ, 1 ≤ n → ∀ {p : ℝ}, 1 < p → ∃ C : ℝ, ∀ (σ : Eu n → ℂ) (A : ℝ), 0 < A →
+      MikhlinSymbol σ (n + 2) A → ∀ f : 𝓢(Eu n, ℂ),
+        eLpNorm (symbolOp σ f) (ENNReal.ofReal p) volume
+          ≤ ENNReal.ofReal (C * A) * eLpNorm (⇑f) (ENNReal.ofReal p) volume) ∧
+    (∀ n : ℕ, 1 ≤ n → ∀ {p : ℝ}, 1 < p → ∃ C₁ C₂ : ℝ, ∀ f : 𝓢(Eu n, ℂ),
+      ∫⁻ x, lpSquare f x ^ p ≤ ENNReal.ofReal C₁ * ∫⁻ x, ‖f x‖ₑ ^ p ∧
+      eLpNorm (⇑f) (ENNReal.ofReal p) volume
+        ≤ ENNReal.ofReal C₂ * (∫⁻ x, lpSquare f x ^ p) ^ (1 / p)) ∧
+    (∀ n : ℕ, 1 ≤ n → ∀ {s : ℝ}, 1 < s → ∀ (L : ℕ) (B : ℝ) (a : Eu n), ∃ K : ℝ≥0∞, K ≠ ⊤ ∧
+      ∀ χ : Eu n → ℂ, ContDiff ℝ ∞ χ → HasCompactSupport χ →
+      (∀ ζ, χ ζ ≠ 0 → (2 : ℝ) ^ (-(L : ℤ)) ≤ ‖ζ‖ ∧ ‖ζ‖ ≤ (2 : ℝ) ^ (L : ℤ)) →
+      (∀ b ≤ n + 1, ∀ v, ‖iteratedFDeriv ℝ b χ v‖ ≤ B) → ∀ f : 𝓢(Eu n, ℂ),
+        ∫⁻ x, (∑' k : ℤ,
+          ‖symbolOp (fun ξ => χ ((2 : ℝ) ^ (-k) • ξ)) f (x + (2 : ℝ) ^ (-k) • a)‖ₑ ^ 2) ^ (s / 2)
+          ≤ K * ∫⁻ x, ‖f x‖ₑ ^ s) ∧
+    (∀ n : ℕ, 1 ≤ n → ∀ {s : ℝ}, 1 < s → ∃ K : ℝ≥0∞, K ≠ ⊤ ∧
+      ∀ (F : Finset ℤ) (g : ℤ → 𝓢(Eu n, ℂ)),
+      (∀ k ∈ F, ∀ ξ, 𝓕 (⇑(g k)) ξ ≠ 0 → (2 : ℝ) ^ (k - 3) ≤ ‖ξ‖ ∧ ‖ξ‖ ≤ (2 : ℝ) ^ (k + 3)) →
+      eLpNorm (fun x => ∑ k ∈ F, g k x) (ENNReal.ofReal s) volume
+        ≤ K * (∫⁻ x, (∑ k ∈ F, ‖g k x‖ₑ ^ 2) ^ (s / 2)) ^ (1 / s)) := by
+  sorry
 
-section Four
-open Filter Topology MvPolynomial
+/-! ## Homogeneous caps, `(M13)` and the diagonal symbol (inputs of Theorem 32) -/
 
-/-- **Null kernel dimension in `m = 4`:** symmetric part of `ker P_b(ξ4)` has dimension `6` (`4 + 2`). -/
-theorem null_kernel_finrank_six :
-    qb ξ4 = 0 ∧ ∃ S : Submodule ℝ (Mat 4),
-      (S : Set (Mat 4)) = {U | IsSymmM U ∧ Pop ξ4 U = 0} ∧ Module.finrank ℝ S = 6 := by sorry
+/-- Gnomonic chart `θ_ν(ξ) = ⟨ξ, ν⟩⁻¹ ξ − ν` (used only where `⟨ξ, ν⟩ > 0`), the homogeneous
+degree-zero `δ`-cap symbol `χ(ξ) = ρ(δ⁻¹ θ_ν(ξ))` on `⟨ξ, ν⟩ > 0` (and `0` elsewhere), and cap
+profiles: `ρ` smooth, supported in `|u| ≤ 32`, with `‖D^k ρ‖ ≤ B` for `k ≤ m + 2`. -/
+def capChart (ν ξ : Eu m) : Eu m := (inner ℝ ξ ν)⁻¹ • ξ - ν
+def capSym (δ : ℝ) (ν : Eu m) (ρ : Eu m → ℂ) (ξ : Eu m) : ℂ :=
+  if 0 < inner ℝ ξ ν then ρ (δ⁻¹ • capChart ν ξ) else 0
+def CapProfile (ρ : Eu m → ℂ) (B : ℝ) : Prop :=
+  ContDiff ℝ ∞ ρ ∧ Function.support ρ ⊆ Metric.closedBall 0 32 ∧
+    ∀ k ≤ m + 2, ∀ u, ‖iteratedFDeriv ℝ k ρ u‖ ≤ B
 
-/-- **Control 1 (nonparallel three-wave beat, §6.4):** at null `e, n` (`b⁻¹(e,n) = −½`), `(H, E, E)`
-kills `𝒥₁, 𝒥₂, 𝒥₃` yet `dP n e E E = 1` and `PsiRed = σ / 2` (`∉ 𝒥₁ + 𝒥₂ + 𝒥₃` for `σ ≠ 0`). -/
-theorem control1_beat :
-    qb Control1.e = 0 ∧ qb Control1.n = 0 ∧ bdot Control1.e Control1.n = -(1 / 2) ∧
-    Pop Control1.e Control1.H = 0 ∧ Pop Control1.n Control1.E = 0 ∧
-    dP Control1.n Control1.e Control1.E Control1.E = 1 ∧
-    ∀ σ : ℝ, PsiRed Control1.n σ Control1.H Control1.E Control1.E = σ / 2 := by sorry
+/-- Fourier-side trilinear form `Λ_σ(f₁, f₂, f₃) = ∫∫ σ(ξ₁, ξ₂) 𝓕f₁(ξ₁) 𝓕f₂(ξ₂) 𝓕f₃(−ξ₁ − ξ₂)`
+and the joint frequency `(ξ₁, ξ₂) ∈ ℝ^{2m}`. -/
+def triForm (σ : Eu m → Eu m → ℂ) (f₁ f₂ f₃ : Eu m → ℂ) : ℂ :=
+  ∫ ξ : Eu m × Eu m, σ ξ.1 ξ.2 * 𝓕 f₁ ξ.1 * 𝓕 f₂ ξ.2 * 𝓕 f₃ (-(ξ.1 + ξ.2))
+def jn (ξ₁ ξ₂ : Eu m) : Eu (m + m) := WithLp.toLp 2 (Fin.append (fun i => ξ₁ i) (fun i => ξ₂ i))
 
-/-- **Control 1 asymptotics:** `|ξ_k|⁻² P_b(ξ_k) E → 0` while `|P_b(ξ_k) E_{12}| / N_k → ∞` (`ξ_k = N_k n + L_k e`). -/
-theorem control1_limits {N L : ℕ → ℝ} (hNpos : ∀ k, 0 < N k) (hLpos : ∀ k, 0 ≤ L k)
-    (hLN : ∀ k, L k ≤ N k) (hL : Tendsto L atTop atTop)
-    (hratio : Tendsto (fun k => L k / N k) atTop (𝓝 0)) :
-    (∀ i j, Tendsto (fun k => |Pop (N k • Control1.n + L k • Control1.e) Control1.E i j| /
-      nsq (N k • Control1.n + L k • Control1.e)) atTop (𝓝 0)) ∧
-    Tendsto (fun k => |Pop (N k • Control1.n + L k • Control1.e) Control1.E 1 2| / N k)
-      atTop atTop := by sorry
+/-- **Lemma 18, Proposition 19 `(M13)`, the single-box trilinear bound and Theorem diag**
+(Sections 4.2, 6; `m ≥ 1`, `1 < p < ∞`). (i) Lemma 18: one `C₁` gives
+`‖χ(D) f‖_p ≤ C₁ B ‖f‖_p` for every homogeneous degree-zero `δ`-cap `χ = capSym δ ν ρ` (all `δ > 0`,
+unit `ν`, profiles with bound `B`); and one `C₂` gives, for `δ ≤ 1`, `k ∈ {1, 2}` and smooth `G`
+whose derivatives of order `< k` vanish at a point `θ₀` with `|θ₀| ≤ 32δ` and whose derivatives up
+to order `m + 2 + k` are bounded by `M`, `‖(G(θ_ν) χ)(D) f‖_p ≤ C₂ M B δ^k ‖f‖_p`. (ii) `(M13)` on
+an explicit partition: for `q ≥ 3` there are `C_n, B_p, C` such that for every `δ ∈ (0, ¼]` some
+`δ`-separated set `s` of unit vectors with `#s ≤ C_n δ^{−(m−1)}` and profiles bounded by `B_p` give
+caps `χ_ν` with `Σ_ν χ_ν = 1` off `0`, values in `[0, 1]`, supports in `|ξ̂ − ν| < 2δ`, at most
+`5^m` overlapping, `Σ_ν |χ_ν|² ≤ 1`, and `Σ_ν ‖χ_ν(D)u‖₃³ ≤ C δ^{−(m−1)/(q−2)} ‖u‖₃³` for Schwartz
+`u` (every term finite). (iii) Single-box anisotropic bound: one `C` such that for `Φ̃` smooth on
+`ℝ^{2m}`, supported in `B(0, 2)`, with `‖D^b Φ̃‖ ≤ B` for `b ≤ 2m + 1`, self-adjoint automorphisms
+`L₁, L₂`, centres `c₁, c₂`, a Schwartz `φ = 1` on `B(0, 2)`, a Hölder triple
+`p₁⁻¹ + p₂⁻¹ + p₃⁻¹ = 1` (`p₁, p₂ ≥ 1`) and Schwartz inputs, the form with symbol
+`Φ̃(L₁(ξ₁ − c₁), L₂(ξ₂ − c₂))` is at most `C B ‖𝓕⁻¹φ‖₁² ‖f₁‖_{p₁} ‖f₂‖_{p₂} ‖f₃‖_{p₃}`. (iv) For
+odd, positively `1`-homogeneous `a₁ ∈ C²(E ∖ 0)`, `σ(e, n) = a₁(e) − Da₁(n)e` vanishes at `e = ±n`
+and `|σ(e, n)| ≤ M ‖e ∓ n‖²` for unit `n` and `‖e ∓ n‖ ≤ ½`. -/
+theorem caploc_trilinear_M13_cap_sum_and_diagonal_vanishing :
+    (∀ n : ℕ, 1 ≤ n → ∀ {p : ℝ}, 1 < p → ∃ C₁ C₂ : ℝ, ∀ {δ : ℝ}, 0 < δ → ∀ {ν : Eu n}, ‖ν‖ = 1 →
+      ∀ {ρ : Eu n → ℂ} {B : ℝ}, 0 < B → CapProfile ρ B →
+      (∀ f : 𝓢(Eu n, ℂ), eLpNorm (symbolOp (capSym δ ν ρ) f) (ENNReal.ofReal p) volume
+        ≤ ENNReal.ofReal (C₁ * B) * eLpNorm (⇑f) (ENNReal.ofReal p) volume) ∧
+      ∀ {G : Eu n → ℂ} {k : ℕ} {θ₀ : Eu n} {M : ℝ}, δ ≤ 1 → ContDiff ℝ ∞ G → (k = 1 ∨ k = 2) →
+        (∀ j < k, iteratedFDeriv ℝ j G θ₀ = 0) → 0 < M →
+        (∀ j ≤ n + 2 + k, ∀ x, ‖iteratedFDeriv ℝ j G x‖ ≤ M) → ‖θ₀‖ ≤ 32 * δ →
+        ∀ f : 𝓢(Eu n, ℂ),
+          eLpNorm (symbolOp (fun ξ => G (capChart ν ξ) * capSym δ ν ρ ξ) f)
+              (ENNReal.ofReal p) volume
+            ≤ ENNReal.ofReal (C₂ * M * B * δ ^ k) * eLpNorm (⇑f) (ENNReal.ofReal p) volume) ∧
+    (∀ n : ℕ, 1 ≤ n → ∀ {q : ℝ}, 3 ≤ q → ∃ Cn Bp C : ℝ, 0 < Cn ∧ 0 < Bp ∧ 0 ≤ C ∧
+      ∀ δ : ℝ, 0 < δ → δ ≤ 1 / 4 → ∃ (s : Finset (Eu n)) (ρ : Eu n → Eu n → ℂ),
+        (∀ ν ∈ s, ‖ν‖ = 1 ∧ CapProfile (ρ ν) Bp) ∧ (∀ ν ∈ s, ∀ ν' ∈ s, ν ≠ ν' → δ ≤ ‖ν - ν'‖) ∧
+        (s.card : ℝ) ≤ Cn * δ ^ (-((n : ℝ) - 1)) ∧
+        (∀ ξ : Eu n, ξ ≠ 0 → ∑ ν ∈ s, capSym δ ν (ρ ν) ξ = 1) ∧
+        (∀ ν ∈ s, ∀ ξ, ∃ r : ℝ, 0 ≤ r ∧ r ≤ 1 ∧ capSym δ ν (ρ ν) ξ = r) ∧
+        (∀ ν ∈ s, ∀ ξ, capSym δ ν (ρ ν) ξ ≠ 0 → ‖‖ξ‖⁻¹ • ξ - ν‖ < 2 * δ) ∧
+        (∀ ξ, (s.filter fun ν => capSym δ ν (ρ ν) ξ ≠ 0).card ≤ 5 ^ n) ∧
+        (∀ ξ, ∑ ν ∈ s, ‖capSym δ ν (ρ ν) ξ‖ ^ 2 ≤ 1) ∧
+        ∀ u : 𝓢(Eu n, ℂ), eLpNorm (⇑u) 3 volume ≠ ⊤ ∧
+          (∀ ν ∈ s, eLpNorm (symbolOp (capSym δ ν (ρ ν)) u) 3 volume ≠ ⊤) ∧
+          ∑ ν ∈ s, (eLpNorm (symbolOp (capSym δ ν (ρ ν)) u) 3 volume).toReal ^ 3
+            ≤ C * δ ^ (-((n : ℝ) - 1) / (q - 2)) * (eLpNorm (⇑u) 3 volume).toReal ^ 3) ∧
+    (∀ n : ℕ, ∃ C : ℝ, 0 ≤ C ∧ ∀ (Φt : Eu (n + n) → ℂ) (B : ℝ), ContDiff ℝ ∞ Φt →
+      Function.support Φt ⊆ Metric.closedBall 0 2 →
+      (∀ b ≤ n + n + 1, ∀ v, ‖iteratedFDeriv ℝ b Φt v‖ ≤ B) → ∀ L₁ L₂ : Eu n ≃L[ℝ] Eu n,
+      (∀ x y, inner ℝ (L₁ x) y = inner ℝ x (L₁ y)) → (∀ x y, inner ℝ (L₂ x) y = inner ℝ x (L₂ y)) →
+      ∀ (c₁ c₂ : Eu n) (φ : 𝓢(Eu n, ℂ)), (∀ ξ, ‖ξ‖ ≤ 2 → φ ξ = 1) →
+      ∀ {p₁ p₂ p₃ : ℝ≥0∞}, p₁⁻¹ + p₂⁻¹ + p₃⁻¹ = 1 → 1 ≤ p₁ → 1 ≤ p₂ → ∀ f₁ f₂ f₃ : 𝓢(Eu n, ℂ),
+        ‖triForm (fun ξ₁ ξ₂ => Φt (jn (L₁ (ξ₁ - c₁)) (L₂ (ξ₂ - c₂)))) f₁ f₂ f₃‖ₑ
+          ≤ ENNReal.ofReal (C * B) * (eLpNorm (𝓕⁻ (⇑φ)) 1 volume ^ 2 * eLpNorm (⇑f₁) p₁ volume
+            * eLpNorm (⇑f₂) p₂ volume * eLpNorm (⇑f₃) p₃ volume)) ∧
+    (∀ {E : Type} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E] {a₁ : E → ℝ},
+      ContDiffOn ℝ 2 a₁ {x | x ≠ 0} → (∀ (t : ℝ) (x : E), 0 < t → a₁ (t • x) = t * a₁ x) →
+      (∀ x, a₁ (-x) = -a₁ x) →
+      (∀ n : E, n ≠ 0 → a₁ n - fderiv ℝ a₁ n n = 0 ∧ a₁ (-n) - fderiv ℝ a₁ n (-n) = 0) ∧
+      ∃ M, 0 ≤ M ∧ ∀ n e : E, ‖n‖ = 1 →
+        (‖e - n‖ ≤ 1 / 2 → |a₁ e - fderiv ℝ a₁ n e| ≤ M * ‖e - n‖ ^ 2) ∧
+        (‖e + n‖ ≤ 1 / 2 → |a₁ e - fderiv ℝ a₁ n e| ≤ M * ‖e + n‖ ^ 2)) := by
+  sorry
 
-/-- **Control 2 (fixed-gap kernel transfer failure):** `W = c ⊙ dx² ∈ ker P_b(c)` has
-`P_b(b₀) W = t · P_b(b₀)(dx² ⊙ dx²)`, nonzero for `t ≠ 0`. -/
-theorem control2_gap (t : ℝ) :
-    Pop (Control2.c t) (Control2.W t) = 0 ∧
-    Pop Control2.b₀ (Control2.W t) = t • Pop Control2.b₀ (sym Control2.dx2 Control2.dx2) ∧
-    (t ≠ 0 → Pop Control2.b₀ (Control2.W t) ≠ 0) := by sorry
+/-! ## Maximal majorants, square functions and the Bony commutator `(M7)` -/
 
-/-- **Control 3 (`H₄(∂_z)δ₀`):** kills the ideal `(z₁² + z₂²) ℝ[z₁, z₂]` yet `H₄((z₁² − z₂²)²) = 96 ≠ 0`. -/
-theorem control3_H4 :
-    (∀ Q : MvPolynomial (Fin 2) ℝ, Control3.H4 ((X 0 ^ 2 + X 1 ^ 2) * Q) = 0) ∧
-    Control3.H4 ((X 0 ^ 2 - X 1 ^ 2) ^ 2) = 96 := by sorry
+/-- Centred Hardy–Littlewood maximal function `M f(x) = sup_{r > 0} |B(x, r)|⁻¹ ∫_{B(x, r)} ‖f‖`. -/
+def hlMax {F : Type*} [NormedAddCommGroup F] (f : Eu m → F) (x : Eu m) : ℝ≥0∞ :=
+  ⨆ (r : ℝ) (_ : 0 < r), (volume (Metric.ball x r))⁻¹ * ∫⁻ y in Metric.ball x r, ‖f y‖ₑ
+/-- Majorant convolution `(κ ∗ a)(x) = ∫ κ(x − y) a(y) dy` of nonnegative functions. -/
+def convMaj (κ a : Eu m → ℝ≥0∞) (x : Eu m) : ℝ≥0∞ := ∫⁻ y, κ (x - y) * a y
 
-end Four
-end Main
-end VacuumTransport
+/-- `𝒜₁ f = i a₁(D) f`, the commutator `[𝒜₁, c] v = 𝒜₁(cv) − c 𝒜₁v` of complex functions,
+`Re 𝒜₁` on real functions and `[𝒜, c] v = 𝒜(cv) − c 𝒜v` for an operator on real functions. -/
+def opA (a₁ : Eu m → ℝ) (f : Eu m → ℂ) : Eu m → ℂ := symbolOp (fun ξ => Complex.I * (a₁ ξ : ℂ)) f
+def bcomm (a₁ : Eu m → ℝ) (c v : Eu m → ℂ) : Eu m → ℂ :=
+  fun x => opA a₁ (fun y => c y * v y) x - c x * opA a₁ v x
+def realA (a₁ : Eu m → ℝ) (f : Eu m → ℝ) (x : Eu m) : ℝ := (opA a₁ (fun y => (f y : ℂ)) x).re
+def commut (A : (Eu m → ℝ) → Eu m → ℝ) (c v : Eu m → ℝ) : Eu m → ℝ :=
+  fun x => A (fun y => c y * v y) x - c x * A v x
+
+/-- **Majorants, Hajłasz, `vec` and the Bony commutator `(M7)`** (Section 2.2, `m ≥ 1` where
+stated). (i) Lemma `maj`(1): for `ψ₀ ≥ 0` nonincreasing on `[0, ∞)`,
+`∫ ψ₀(|x − y|) ‖f(y)‖ dy ≤ (∫ ψ₀(|z|) dz) M f(x)`. (ii) Hajłasz:
+`‖c(x) − c(y)‖ ≤ C(m) |x − y| (M‖Dc‖(x) + M‖Dc‖(y))` for `C¹` Banach-valued `c`. (iii) Lemma `vec`
+for radial nonincreasing `Ψ_k = ψ_k(|·|) ≥ 0` with `∫ Ψ_k ≤ B`: for countably many `k` and
+`s = 2q > 2`, `∫ (Σ_k (Ψ_k ∗ a_k)²)^q ≤ (B² C(m, q))^q ∫ (Σ_k a_k²)^q`; and for every `1 < s < ∞`,
+`∫ (Σ_k (Ψ_k ∗ a_k)²)^{s/2} ≤ K(m, s, B) ∫ (Σ_k a_k²)^{s/2}` uniformly over finite families.
+(iv) `(M7)`: for `a₁` smooth off `0` and positively homogeneous of degree one, and `1 < p₁, p₂, p₃`
+with `1/p₃ = 1/p₁ + 1/p₂`, one `C` gives `‖[𝒜₁, c] v‖_{p₃} ≤ C Σ_α ‖∂_α c‖_{p₁} ‖v‖_{p₂}` for all
+Schwartz `c, v`, `‖[Re 𝒜₁, c] v‖_{p₃} ≤ C ‖|∂c|‖_{p₁} ‖v‖_{p₂}` for all real `c, v ∈ C_c^∞`, and the
+localized form `‖[χ (Re 𝒜₁) χ, c] v‖_{p₃} ≤ B² C ‖|∂c|‖_{p₁} ‖v‖_{p₂}` for real `χ ∈ C_c^∞` with
+`|χ| ≤ B`. (v) Witness: in every dimension `≥ 2` the odd, nonlinear degree-one symbol
+`a₁(ξ) = ξ₀³/|ξ|²` (for `ξ ≠ 0`) satisfies the hypotheses of (iv) and has Schwartz `c, v` with
+`‖[𝒜₁, c] v‖_p > 0` for every `p ≠ 0`. -/
+theorem maximal_majorant_hajlasz_vector_square_and_bony_M7 :
+    (∀ n : ℕ, 1 ≤ n → ∀ {F : Type} [NormedAddCommGroup F] {ψ₀ : ℝ → ℝ}, AntitoneOn ψ₀ (Set.Ici 0) →
+      (∀ s, 0 ≤ s → 0 ≤ ψ₀ s) → ∀ f : Eu n → F, AEStronglyMeasurable f volume → ∀ x : Eu n,
+        ∫⁻ y, ENNReal.ofReal (ψ₀ ‖x - y‖) * ‖f y‖ₑ
+          ≤ (∫⁻ z : Eu n, ENNReal.ofReal (ψ₀ ‖z‖)) * hlMax f x) ∧
+    (∀ n : ℕ, ∃ C : ℝ, ∀ {F : Type} [NormedAddCommGroup F] [NormedSpace ℝ F] [CompleteSpace F]
+      (c : Eu n → F), ContDiff ℝ 1 c → ∀ x y,
+        ‖c x - c y‖ₑ
+          ≤ ENNReal.ofReal C * ‖x - y‖ₑ * (hlMax (fderiv ℝ c) x + hlMax (fderiv ℝ c) y)) ∧
+    (∀ n : ℕ, 1 ≤ n → ∀ {q : ℝ}, 1 < q → ∃ C : ℝ, ∀ {ι : Type} [Countable ι] (ψ : ι → ℝ → ℝ)
+      (a : ι → Eu n → ℝ≥0∞) (B : ℝ≥0∞), (∀ k, AntitoneOn (ψ k) (Set.Ici 0)) →
+      (∀ k r, 0 ≤ r → 0 ≤ ψ k r) → (∀ k, Measurable (ψ k)) →
+      (∀ k, ∫⁻ z : Eu n, ENNReal.ofReal (ψ k ‖z‖) ≤ B) → (∀ k, Measurable (a k)) →
+      ∫⁻ x, (∑' k, convMaj (fun z => ENNReal.ofReal (ψ k ‖z‖)) (a k) x ^ 2) ^ q
+        ≤ (B ^ 2 * ENNReal.ofReal C) ^ q * ∫⁻ x, (∑' k, a k x ^ 2) ^ q) ∧
+    (∀ n : ℕ, 1 ≤ n → ∀ {s : ℝ}, 1 < s → ∀ B : ℝ≥0∞, B ≠ ⊤ → ∃ K : ℝ≥0∞, K ≠ ⊤ ∧
+      ∀ {ι : Type} [Fintype ι] (ψ : ι → ℝ → ℝ) (a : ι → Eu n → ℝ≥0∞),
+      (∀ k, AntitoneOn (ψ k) (Set.Ici 0)) → (∀ k r, 0 ≤ r → 0 ≤ ψ k r) → (∀ k, Measurable (ψ k)) →
+      (∀ k, ∫⁻ z : Eu n, ENNReal.ofReal (ψ k ‖z‖) ≤ B) → (∀ k, Measurable (a k)) →
+      ∫⁻ x, (∑ k, convMaj (fun z => ENNReal.ofReal (ψ k ‖z‖)) (a k) x ^ 2) ^ (s / 2)
+        ≤ K * ∫⁻ x, (∑ k, a k x ^ 2) ^ (s / 2)) ∧
+    (∀ n : ℕ, 1 ≤ n → ∀ a₁ : Eu n → ℝ, ContDiffOn ℝ ∞ a₁ {0}ᶜ →
+      (∀ c : ℝ, 0 < c → ∀ ξ, a₁ (c • ξ) = c * a₁ ξ) → ∀ {p₁ p₂ p₃ : ℝ}, 1 < p₁ → 1 < p₂ → 1 < p₃ →
+      1 / p₃ = 1 / p₁ + 1 / p₂ → ∃ C : ℝ, 0 ≤ C ∧
+        (∀ c v : 𝓢(Eu n, ℂ), eLpNorm (bcomm a₁ c v) (ENNReal.ofReal p₃) volume
+          ≤ ENNReal.ofReal C * (∑ α, eLpNorm (fun x => fderiv ℝ (⇑c) x (EuclideanSpace.single α 1))
+            (ENNReal.ofReal p₁) volume) * eLpNorm (⇑v) (ENNReal.ofReal p₂) volume) ∧
+        ∀ {c v : Eu n → ℝ}, ContDiff ℝ ∞ c → HasCompactSupport c → ContDiff ℝ ∞ v →
+          HasCompactSupport v →
+          eLpNorm (commut (realA a₁) c v) (ENNReal.ofReal p₃) volume ≤ ENNReal.ofReal C
+            * eLpNorm (fun x => ‖fderiv ℝ c x‖) (ENNReal.ofReal p₁) volume
+            * eLpNorm v (ENNReal.ofReal p₂) volume ∧
+          ∀ {χ : Eu n → ℝ} {B : ℝ}, ContDiff ℝ ∞ χ → HasCompactSupport χ → (∀ x, |χ x| ≤ B) →
+            eLpNorm (commut (fun f x => χ x * realA a₁ (fun y => χ y * f y) x) c v)
+              (ENNReal.ofReal p₃) volume ≤ ENNReal.ofReal (B ^ 2 * C)
+                * eLpNorm (fun x => ‖fderiv ℝ c x‖) (ENNReal.ofReal p₁) volume
+                * eLpNorm v (ENNReal.ofReal p₂) volume) ∧
+    ∀ n : ℕ, ∃ (a₁ : Eu (n + 2) → ℝ) (c v : 𝓢(Eu (n + 2), ℂ)),
+      (∀ ξ, ξ ≠ 0 → a₁ ξ = ξ 0 ^ 3 / ‖ξ‖ ^ 2) ∧ ContDiffOn ℝ ∞ a₁ {0}ᶜ ∧
+      (∀ t : ℝ, 0 < t → ∀ ξ, a₁ (t • ξ) = t * a₁ ξ) ∧ (∀ ξ, a₁ (-ξ) = -a₁ ξ) ∧
+      (¬ ∃ w : Eu (n + 2), ∀ ξ, a₁ ξ = inner ℝ w ξ) ∧
+      ∀ p : ℝ≥0∞, p ≠ 0 → 0 < eLpNorm (bcomm a₁ c v) p volume := by
+  sorry
+
+/-! ## Microlocal defect measures -/
+
+/-- `L²(ℝ^m; ℂ)`, multiplication by `g` (zero unless `g ∈ L^∞`) and the pairing `⟨x, ψ σ(D) y⟩`
+(`σ(D) = 𝓕⁻¹ σ(ξ/|ξ|) 𝓕` with the `L²` Fourier transform). -/
+abbrev L2 (m : ℕ) := ↥(Lp ℂ 2 (volume : Measure (Eu m)))
+open Classical in
+def mulL (g : Eu m → ℂ) (f : L2 m) : L2 m :=
+  if hg : MemLp g ⊤ volume then (hg.toLp g : Lp ℂ ⊤ (volume : Measure (Eu m))) • f else 0
+def sf (x y : L2 m) (ψ σ : Eu m → ℂ) : ℂ :=
+  inner ℂ x (mulL ψ ((Lp.fourierTransformₗᵢ (Eu m) ℂ).symm
+    (mulL (homExt σ) (Lp.fourierTransformₗᵢ (Eu m) ℂ y))))
+/-- Bounded and weakly convergent to `0` in `L²`. -/
+def WeaklyNull (u : ℕ → L2 m) : Prop :=
+  (∃ C, ∀ k, ‖u k‖ ≤ C) ∧ ∀ v : L2 m, Tendsto (fun k => inner ℂ v (u k)) atTop (𝓝 0)
+
+/-- Complex matrix `β(E_P, E_Q)` of a bilinear form on arrays, its symmetrized version
+`β(Π E_P, Π E_Q)` with `Π U = ½(U + Uᵀ)` (the matrix of `β` on symmetric arrays), and the transverse
+screen pairing `⟨U°_T, W°_T⟩_b`. -/
+def coefMat (β : Mat m → Mat m → ℝ) : Matrix (Fin m × Fin m) (Fin m × Fin m) ℂ :=
+  Matrix.of fun P Q => (β (Matrix.single P.1 P.2 1) (Matrix.single Q.1 Q.2 1) : ℂ)
+def symCoefMat (β : Mat m → Mat m → ℝ) : Matrix (Fin m × Fin m) (Fin m × Fin m) ℂ :=
+  coefMat fun U W => β ((1 / 2 : ℝ) • (U + Uᵀ)) ((1 / 2 : ℝ) • (W + Wᵀ))
+def screen [NeZero m] (L : Mat m) (T ξ : Cov m) (U W : Mat m) : ℝ :=
+  ipb (binv L) (Ucirc T ξ U) (Ucirc T ξ W)
+
+/-- The pure-gauge Minkowski density `D = vec(U) vec(U)^*` with `U = e₁ ⊙ e₂` (`m = 4`). -/
+def gaugeVec : Fin 4 × Fin 4 → ℂ :=
+  fun P => (sym (Pi.single 1 1 : Cov 4) (Pi.single 2 1) P.1 P.2 : ℂ)
+def gaugeD : Matrix (Fin 4 × Fin 4) (Fin 4 × Fin 4) ℂ := vecMulVec gaugeVec (star gaugeVec)
+
+/-- The null covector `ξ₀ = e₀ + e₁` of Minkowski `ℝ⁴` and its direction `ω₀ = ξ₀/|ξ₀|`. -/
+def ξ₀ : Eu 4 := EuclideanSpace.single 0 1 + EuclideanSpace.single 1 1
+def ω₀ : Eu 4 := ‖ξ₀‖⁻¹ • ξ₀
+
+/-- **Gérard's theorem, gauge-free traces and an oscillatory plane-wave defect** (Section 2).
+(i) Gérard: every finite family of weakly null sequences in `L²(ℝ^m)` has a subsequence `φ`, a
+finite measure `τ` on `ℝ^m × 𝕊^{m−1}` and a measurable integrable density `D`, positive semidefinite
+`τ`-a.e., with `⟨u_α, ψ σ(D) u_β⟩ → ∫ ψ σ D_{αβ} dτ` along `φ` for continuous compactly supported
+`ψ` and continuous `σ`; if the sequences are real-valued, then
+`∫ ψ σ(−ω) D_{αβ} dτ = ∫ ψ σ(ω) D̄_{αβ} dτ`.
+(ii) Traces (`m ≠ 2`, `ξ ≠ 0`, timelike `T`, symmetric `H`), for Hermitian `D` on array indices with
+symmetric range: `symCoefMat(P_b(ξ)) D = 0` (`P_b(ξ)` on the symmetrized units `ΠE_P`) holds iff
+the real and imaginary arrays of every column of `D` lie in `ker P_b(ξ)`; under it
+`tr((ζ·∂_ξP_b) D) = −½ (2 b⁻¹(ξ, ζ)) j_b tr(S_T D)`
+and `tr(d_bP_b[H] D) = −½ (−H(ξ♯, ξ♯)) j_b tr(S_T D)` if `q_b(ξ) = 0`, both `0` otherwise, and
+`tr(S_T D) ≥ 0` for `D ⪰ 0` on the cone (all traces in symmetrized units). (iii) Regression: at
+Minkowski in `m = 4`, the pure-gauge `D = vec(e₁ ⊙ e₂) vec(e₁ ⊙ e₂)^*` at `ξ = e₁` satisfies the
+symmetrized condition with zero physical trace `tr((ηξ·∂_ξP_η) D)`, while the ordered-unit
+condition `coefMat(P_η(ξ)) D = 0` fails. (iv) Oscillatory plane-wave sequence on Minkowski `ℝ⁴`:
+for every Schwartz envelope `χ` (not necessarily compactly supported; `h_k` has compact support
+only when `χ` does), the localized oscillatory carriers
+`h_k^P = (k + 1)⁻¹ (E_TT)_P cos((k + 1)(x⁰ + x¹)) χ` with transverse-traceless null polarization
+`E_TT` exist as Schwartz functions, `h_k → 0` in `L²`, `∂_α h_k ⇀ 0`, and the defect limit is
+`⟨∂_β h_k^P, ψ σ(D) ∂_α h_k^Q⟩ → (E_TT)_P (E_TT)_Q ξ₀_α ξ₀_β/4 (σ(ω₀) + σ(−ω₀)) ∫ ψ |χ|²`; no field
+equation is asserted for `h_k`. -/
+theorem gerard_defect_measure_gauge_free_traces_and_plane_wave [NeZero m] :
+    (∀ {ι : Type} [Fintype ι] [DecidableEq ι] (u : ι → ℕ → L2 m), (∀ α, WeaklyNull (u α)) →
+      ∃ (φ : ℕ → ℕ) (τ : Measure (Eu m × Metric.sphere (0 : Eu m) 1))
+        (D : Eu m × Metric.sphere (0 : Eu m) 1 → Matrix ι ι ℂ),
+        StrictMono φ ∧ IsFiniteMeasure τ ∧ (∀ α β, Measurable fun z => D z α β) ∧
+        (∀ α β, Integrable (fun z => D z α β) τ) ∧ (∀ᵐ z ∂τ, (D z).PosSemidef) ∧
+        (∀ (α β : ι) (ψ σ : Eu m → ℂ), Continuous ψ → HasCompactSupport ψ → Continuous σ →
+          Tendsto (fun k => sf (u α (φ k)) (u β (φ k)) ψ σ) atTop
+            (𝓝 (∫ z, ψ z.1 * σ z.2 * D z α β ∂τ))) ∧
+        ((∀ α k, ∀ᵐ x ∂(volume : Measure (Eu m)), ((u α k : Eu m → ℂ) x).im = 0) →
+          ∀ (α β : ι) (ψ σ : Eu m → ℂ), Continuous ψ → HasCompactSupport ψ → Continuous σ →
+            ∫ z, ψ z.1 * σ (-(z.2 : Eu m)) * D z α β ∂τ
+              = ∫ z, ψ z.1 * σ z.2 * starRingEnd ℂ (D z α β) ∂τ)) ∧
+    ((m : ℝ) ≠ 2 → ∀ {L : Mat m}, L.det ≠ 0 → ∀ {ξ T : Cov m} (ζ : Cov m) {H : Mat m}, ξ ≠ 0 →
+      T ⬝ᵥ (bmet L *ᵥ T) < 0 → H.IsSymm → ∀ D : Matrix (Fin m × Fin m) (Fin m × Fin m) ℂ,
+      D.IsHermitian → (∀ y a c, (D *ᵥ y) (a, c) = (D *ᵥ y) (c, a)) →
+      (symCoefMat (Pform (binv L) |L.det| ξ) * D = 0 ↔ ∀ j,
+        Pop (binv L) |L.det| ξ (Matrix.of fun a c => (D (a, c) j).re) = 0 ∧
+        Pop (binv L) |L.det| ξ (Matrix.of fun a c => (D (a, c) j).im) = 0) ∧
+      (symCoefMat (Pform (binv L) |L.det| ξ) * D = 0 →
+        (symCoefMat (dP (binv L) |L.det| ξ ζ) * D).trace = (if qb (binv L) ξ = 0 then
+          ((-(1 / 2) * (2 * bdot (binv L) ξ ζ) * |L.det| : ℝ) : ℂ)
+            * (symCoefMat (screen L T ξ) * D).trace else 0) ∧
+        (symCoefMat (fun U W => dB L H ξ U ξ W) * D).trace = (if qb (binv L) ξ = 0 then
+          ((-(1 / 2) * (-bdot (binv L) (contr (binv L) H ξ) ξ) * |L.det| : ℝ) : ℂ)
+            * (symCoefMat (screen L T ξ) * D).trace else 0) ∧
+        (D.PosSemidef → qb (binv L) ξ = 0 →
+          ∃ r : ℝ, 0 ≤ r ∧ (symCoefMat (screen L T ξ) * D).trace = r))) ∧
+    (gaugeD.PosSemidef ∧ (∀ y a c, (gaugeD *ᵥ y) (a, c) = (gaugeD *ᵥ y) (c, a)) ∧
+      Pop (binv (1 : Mat 4)) |(1 : Mat 4).det| (Pi.single 1 1)
+        (sym (Pi.single 1 1) (Pi.single 2 1)) = 0 ∧
+      symCoefMat (Pform (binv (1 : Mat 4)) |(1 : Mat 4).det| (Pi.single 1 1)) * gaugeD = 0 ∧
+      (symCoefMat (dP (binv (1 : Mat 4)) |(1 : Mat 4).det| (Pi.single 1 1)
+        (bmet (1 : Mat 4) *ᵥ Pi.single 1 1)) * gaugeD).trace = 0 ∧
+      coefMat (Pform (binv (1 : Mat 4)) |(1 : Mat 4).det| (Pi.single 1 1)) * gaugeD ≠ 0) ∧
+    ∀ χ : 𝓢(Eu 4, ℂ),
+      (∃ h : ℕ → Fin 4 × Fin 4 → 𝓢(Eu 4, ℂ), ∀ k P x,
+        h k P x = ((((k : ℝ) + 1)⁻¹ * ETT P.1 P.2 * Real.cos (((k : ℝ) + 1) * (x 0 + x 1)) : ℝ) : ℂ)
+          * χ x) ∧
+      ∀ h : ℕ → Fin 4 × Fin 4 → 𝓢(Eu 4, ℂ), (∀ k P x,
+        h k P x = ((((k : ℝ) + 1)⁻¹ * ETT P.1 P.2 * Real.cos (((k : ℝ) + 1) * (x 0 + x 1)) : ℝ) : ℂ)
+          * χ x) →
+      (∀ P, Tendsto (fun k => ‖(h k P).toLp 2 volume‖) atTop (𝓝 0)) ∧
+      (∀ P (α : Fin 4),
+        WeaklyNull fun k => (∂_{EuclideanSpace.single α (1 : ℝ)} (h k P)).toLp 2 volume) ∧
+      ∀ (P Q : Fin 4 × Fin 4) (α β : Fin 4) (ψ σ : Eu 4 → ℂ), Continuous ψ → HasCompactSupport ψ →
+        Continuous σ → Tendsto (fun k =>
+          sf ((∂_{EuclideanSpace.single β (1 : ℝ)} (h k P)).toLp 2 volume)
+            ((∂_{EuclideanSpace.single α (1 : ℝ)} (h k Q)).toLp 2 volume) ψ σ) atTop
+          (𝓝 (((ETT P.1 P.2 * ETT Q.1 Q.2 * (ξ₀ α * ξ₀ β) / 4 : ℝ) : ℂ) * (σ ω₀ + σ (-ω₀))
+            * ∫ x, ψ x * ((‖χ x‖ ^ 2 : ℝ) : ℂ))) := by
+  sorry
+
+/-! ## The Einstein–Hilbert density -/
+
+/-- Derivative arrays `X_α = ∂_α g`, Christoffel symbols of an array, the bilinear `ΓΓ` form, the
+density `Q(X) = j G^{ab}(Γ^c_{ad}Γ^d_{bc} − Γ^c_{ab}Γ^d_{cd})` and rank-one arrays `X_α = ξ_α U`. -/
+abbrev Arr (m : ℕ) := Fin m → Mat m
+def ChrA (G : Mat m) (X : Arr m) (c a d : Fin m) : ℝ :=
+  ∑ e, G c e * (X a e d + X d e a - X e a d) / 2
+def Q2 (G : Mat m) (X Y : Arr m) : ℝ :=
+  ∑ a, ∑ b, G a b * ((∑ c, ∑ d, ChrA G X c a d * ChrA G Y d b c)
+    - ∑ c, ChrA G X c a b * ∑ d, ChrA G Y d c d)
+def Qdens (G : Mat m) (j : ℝ) (X : Arr m) : ℝ := j * Q2 G X X
+def rankOne (ξ : Cov m) (U : Mat m) : Arr m := fun α => ξ α • U
+
+/-- Coordinate calculus for a metric field `g`: `∂_i F`, `∂g`, Christoffel symbols, the Ricci tensor
+`R_{bc} = ∂_aΓ^a_{bc} − ∂_cΓ^a_{ab} + Γ^a_{ad}Γ^d_{bc} − Γ^a_{cd}Γ^d_{ab}`, the density
+`√|det g| g^{bc}R_{bc}`, and `∂_a(√|det g| W^a)` with `W^a = g^{bc}Γ^a_{bc} − g^{ab}Γ^c_{bc}`. -/
+def pdv (i : Fin m) (F : (Fin m → ℝ) → ℝ) (x : Fin m → ℝ) : ℝ :=
+  deriv (fun t : ℝ => F (x + t • Pi.single i 1)) 0
+def dgF (g : (Fin m → ℝ) → Mat m) (x : Fin m → ℝ) : Arr m :=
+  fun c => Matrix.of fun a b => pdv c (fun y => g y a b) x
+def ChrF (g : (Fin m → ℝ) → Mat m) (x : Fin m → ℝ) (a b c : Fin m) : ℝ :=
+  ChrA (g x)⁻¹ (dgF g x) a b c
+def RicF (g : (Fin m → ℝ) → Mat m) (x : Fin m → ℝ) (b c : Fin m) : ℝ :=
+  ∑ a, pdv a (fun y => ChrF g y a b c) x - ∑ a, pdv c (fun y => ChrF g y a a b) x
+    + ∑ a, ∑ d, ChrF g x a a d * ChrF g x d b c - ∑ a, ∑ d, ChrF g x a c d * ChrF g x d a b
+def scalDens (g : (Fin m → ℝ) → Mat m) (x : Fin m → ℝ) : ℝ :=
+  Real.sqrt |(g x).det| * ∑ b, ∑ c, (g x)⁻¹ b c * RicF g x b c
+def divW (g : (Fin m → ℝ) → Mat m) (x : Fin m → ℝ) : ℝ :=
+  ∑ a, pdv a (fun y => Real.sqrt |(g y).det| * (∑ b, ∑ c, (g y)⁻¹ b c * ChrA (g y)⁻¹ (dgF g y) a b c
+    - ∑ b, (g y)⁻¹ a b * ∑ c, ChrA (g y)⁻¹ (dgF g y) c b c)) x
+
+/-- Coefficient form `C(A)(X, Y)` of the density `½ C(g)(∂g, ∂g)` (`G = A⁻¹`, `j = √|det A|`), its
+metric derivative `d_A C[H] = d/dt C(A + tH)|₀`, the first-variation integrand
+`𝔉(A, X; V, Z) = ½ d_A C[V](X, X) + C(A)(X, Z)` and the `ℓ¹` size of an array. -/
+def Cform (A : Mat m) (X Y : Arr m) : ℝ := Real.sqrt |A.det| * (Q2 A⁻¹ X Y + Q2 A⁻¹ Y X)
+def dC (A H : Mat m) (X Y : Arr m) : ℝ := deriv (fun t : ℝ => Cform (A + t • H) X Y) 0
+def firstVar (A : Mat m) (X : Arr m) (V : Mat m) (Z : Arr m) : ℝ := dC A V X X / 2 + Cform A X Z
+def arrAbs (X : Arr m) : ℝ := ∑ α, ∑ a, ∑ c, |X α a c|
+
+/-- The coordinate Euler–Lagrange expression of `½ C(g)(∂g, ∂g)` in the component `g_{cd}`,
+`½ d_gC[E_{cd}](∂g, ∂g) − ∂_α C(g)(E^α_{cd}, ∂g)`, and the contravariant Einstein tensor
+`G^{ab} = g^{ac}(R_{cd} − ½ g^{ef}R_{ef} g_{cd}) g^{db}`. -/
+def coordEL (g : (Fin m → ℝ) → Mat m) (c d : Fin m) (x : Fin m → ℝ) : ℝ :=
+  dC (g x) (Matrix.single c d 1) (dgF g x) (dgF g x) / 2
+    - ∑ α, pdv α (fun y => Cform (g y) (Pi.single α (Matrix.single c d 1)) (dgF g y)) x
+def einUp (g : (Fin m → ℝ) → Mat m) (x : Fin m → ℝ) (a b : Fin m) : ℝ :=
+  ∑ c, ∑ d, (g x)⁻¹ a c
+    * (RicF g x c d - (∑ e, ∑ f, (g x)⁻¹ e f * RicF g x e f) * g x c d / 2) * (g x)⁻¹ d b
+
+/-- **The Einstein–Hilbert density: Palatini, Lemma 2, expansion, cubic vertex and the coordinate
+Euler–Lagrange identity** (Section 2). (i) Palatini: for a metric field with `C²` symmetric entries,
+at every `x` with `det g(x) ≠ 0`, `√|det g| g^{bc} R_{bc} = Q(∂g) + ∂_a(√|det g| W^a)`. (ii) Lemma 2
+(`det L ≠ 0`, symmetric `U, W`): `Q_b(ξ ⊗ U) = ½ P_b(ξ)(U, U)` and
+`Q_b(ξ ⊗ U + ζ ⊗ W) − Q_b(ξ ⊗ U) − Q_b(ζ ⊗ W) = B_b(ξ, U; ζ, W)`. (iii) `dC` is a genuine
+derivative: for `det A ≠ 0`, `t ↦ C(A + tH)(X, Y)` has derivative `d_AC[H](X, Y)` at `0`.
+(iv) Non-constant background (`det A ≠ 0`): there is `K` with, for `H` near `0`, every direction
+`V` and all arrays `X₀, Y, Z`, the third-order remainder
+`|𝔉(A + H, X₀ + Y; V, Z) − 𝔉(A, X₀; V, Z) − [d_AC[V](X₀, Y) + C(A)(Y, Z) + d_AC[H](X₀, Z)] − ½ 𝒱_A|`
+at most `K(|V|₁ ‖H‖(|X₀| + |Y|)² + ‖H‖²(|X₀| + |Y|)|Z|)`, where
+`𝒱_A = d_AC[H](Y, Z) + d_AC[H](Z, Y) + d_AC[V](Y, Y)` is the cubic vertex. (v) On rank-one
+arrays at `b`, `Σ_cyc d_bC[U₁](ξ₂ ⊗ U₂, ξ₃ ⊗ U₃) = −V̂_b(ξ; U)` for symmetric `U₁, U₂, U₃`.
+(vi) Coordinate vacuum Euler–Lagrange identity (symmetrized; the ordered component alone is not
+`−√|det g| G^{cd}` off the diagonal): for a `C²` field of symmetric matrices with `det g(x) ≠ 0`,
+`EL_{cd} + EL_{dc} = −√|det g| (G^{cd} + G^{dc})` at `x`. -/
+theorem einstein_hilbert_palatini_expansion_and_cubic_vertex [NeZero m] :
+    (∀ g : (Fin m → ℝ) → Mat m, (∀ a b, ContDiff ℝ 2 fun y => g y a b) → (∀ y, (g y).IsSymm) →
+      ∀ x, (g x).det ≠ 0 →
+        scalDens g x = Qdens (g x)⁻¹ (Real.sqrt |(g x).det|) (dgF g x) + divW g x) ∧
+    (∀ {L : Mat m}, L.det ≠ 0 → ∀ (ξ ζ : Cov m) {U W : Mat m}, U.IsSymm → W.IsSymm →
+      Qdens (binv L) |L.det| (rankOne ξ U) = Pform (binv L) |L.det| ξ U U / 2 ∧
+      Qdens (binv L) |L.det| (rankOne ξ U + rankOne ζ W) - Qdens (binv L) |L.det| (rankOne ξ U)
+        - Qdens (binv L) |L.det| (rankOne ζ W) = Bform (binv L) |L.det| ξ U ζ W) ∧
+    (∀ {A : Mat m}, A.det ≠ 0 → ∀ (H : Mat m) (X Y : Arr m),
+      HasDerivAt (fun t : ℝ => Cform (A + t • H) X Y) (dC A H X Y) 0) ∧
+    (∀ {A : Mat m}, A.det ≠ 0 → ∃ K, 0 ≤ K ∧
+      ∀ᶠ M in 𝓝 (0 : Fin m → Fin m → ℝ), ∀ (V : Mat m) (X₀ Y Z : Arr m),
+        |firstVar (A + Matrix.of M) (X₀ + Y) V Z - firstVar A X₀ V Z
+          - (dC A V X₀ Y + Cform A Y Z + dC A (Matrix.of M) X₀ Z)
+          - (dC A (Matrix.of M) Y Z + dC A (Matrix.of M) Z Y + dC A V Y Y) / 2|
+        ≤ K * ((∑ a, ∑ c, |V a c|) * ‖M‖ * (arrAbs X₀ + arrAbs Y) ^ 2
+          + ‖M‖ ^ 2 * (arrAbs X₀ + arrAbs Y) * arrAbs Z)) ∧
+    (∀ {L : Mat m}, L.det ≠ 0 → ∀ (ξ₁ ξ₂ ξ₃ : Cov m) {U₁ U₂ U₃ : Mat m}, U₁.IsSymm → U₂.IsSymm →
+      U₃.IsSymm → dC (bmet L) U₁ (rankOne ξ₂ U₂) (rankOne ξ₃ U₃)
+        + dC (bmet L) U₂ (rankOne ξ₃ U₃) (rankOne ξ₁ U₁)
+        + dC (bmet L) U₃ (rankOne ξ₁ U₁) (rankOne ξ₂ U₂)
+        = -Vhat L ξ₁ U₁ ξ₂ U₂ ξ₃ U₃) ∧
+    ∀ g : (Fin m → ℝ) → Mat m, (∀ a b, ContDiff ℝ 2 fun y => g y a b) → (∀ y, (g y).IsSymm) →
+      ∀ x, (g x).det ≠ 0 → ∀ c d : Fin m,
+        coordEL g c d x + coordEL g d c x
+          = -(Real.sqrt |(g x).det| * (einUp g x c d + einUp g x d c)) := by
+  sorry
+
+end VacuumTransport.Challenge
 end

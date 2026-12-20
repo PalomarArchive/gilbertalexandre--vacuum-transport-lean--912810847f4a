@@ -3,14 +3,11 @@ module
 public import Mathlib
 
 /-!
-# Definitions used by the advertised statements
+# Core definitions for `VacuumTransport`
 
-This module contains every definition that `Challenge.lean` mentions, and `Challenge.lean`
-restates the body of this file verbatim, in the same order. The order matters: Lean abstracts
-proofs embedded in definition bodies (for example the `Nat.AtLeastTwo` instance behind the numeral
-`2 : ℝ`) into auxiliary lemmas whose names depend on the definitions that precede them in the same
-module. Keeping all these definitions in one module makes the two copies identical kernel terms,
-which `lake comparator` requires. The other library modules import this one.
+Shared finite-dimensional vocabulary imported by the library modules: Minkowski contractions, the
+`ΓΓ` action Hessian symbol `P_b(ξ)`, the Euclidean normal-equation gauge projection `G_ξ` and
+`R_ξ = 1 - G_ξ`, the subprincipal covariance-ideal generators, and the Section 6.4 control tensors.
 -/
 
 @[expose] public section
